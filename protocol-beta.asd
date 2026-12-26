@@ -30,7 +30,14 @@
                (:file "text")
                (:file "reader")
                (:file "writer")
-               (:file "metaclass"))
+               (:file "metaclass")
+               (:file "tokenizer")
+               (:file "descriptors")
+               (:file "parser")
+               (:file "bundled")
+               (:file "linker")
+               (:file "options")
+               (:file "checks"))
   :in-order-to ((test-op (test-op "protocol-beta/test"))))
 
 (defsystem "protocol-beta/test"
@@ -49,6 +56,8 @@
                (:file "floats")
                (:file "text")
                (:file "metaclass")
+               (:file "descriptors")
+               (:file "schemas")
                (:file "docs"))
   :perform (test-op (op c)
              (symbol-call '#:cl-falsify '#:test-system

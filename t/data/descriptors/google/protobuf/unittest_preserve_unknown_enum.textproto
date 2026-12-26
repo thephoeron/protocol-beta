@@ -1,0 +1,169 @@
+file {
+  name: "google/protobuf/unittest_preserve_unknown_enum.proto"
+  package: "proto3_preserve_unknown_enum_unittest"
+  message_type {
+    name: "MyMessage"
+    field {
+      name: "e"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".proto3_preserve_unknown_enum_unittest.MyEnum"
+      json_name: "e"
+    }
+    field {
+      name: "repeated_e"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto3_preserve_unknown_enum_unittest.MyEnum"
+      json_name: "repeatedE"
+    }
+    field {
+      name: "repeated_packed_e"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto3_preserve_unknown_enum_unittest.MyEnum"
+      json_name: "repeatedPackedE"
+    }
+    field {
+      name: "repeated_packed_unexpected_e"
+      number: 4
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto3_preserve_unknown_enum_unittest.MyEnumPlusExtra"
+      json_name: "repeatedPackedUnexpectedE"
+    }
+    field {
+      name: "oneof_e_1"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".proto3_preserve_unknown_enum_unittest.MyEnum"
+      oneof_index: 0
+      json_name: "oneofE1"
+    }
+    field {
+      name: "oneof_e_2"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".proto3_preserve_unknown_enum_unittest.MyEnum"
+      oneof_index: 0
+      json_name: "oneofE2"
+    }
+    oneof_decl {
+      name: "o"
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+    }
+  }
+  message_type {
+    name: "MyMessagePlusExtra"
+    field {
+      name: "e"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".proto3_preserve_unknown_enum_unittest.MyEnumPlusExtra"
+      json_name: "e"
+    }
+    field {
+      name: "repeated_e"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto3_preserve_unknown_enum_unittest.MyEnumPlusExtra"
+      json_name: "repeatedE"
+    }
+    field {
+      name: "repeated_packed_e"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto3_preserve_unknown_enum_unittest.MyEnumPlusExtra"
+      json_name: "repeatedPackedE"
+    }
+    field {
+      name: "repeated_packed_unexpected_e"
+      number: 4
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto3_preserve_unknown_enum_unittest.MyEnumPlusExtra"
+      json_name: "repeatedPackedUnexpectedE"
+    }
+    field {
+      name: "oneof_e_1"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".proto3_preserve_unknown_enum_unittest.MyEnumPlusExtra"
+      oneof_index: 0
+      json_name: "oneofE1"
+    }
+    field {
+      name: "oneof_e_2"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".proto3_preserve_unknown_enum_unittest.MyEnumPlusExtra"
+      oneof_index: 0
+      json_name: "oneofE2"
+    }
+    oneof_decl {
+      name: "o"
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+    }
+  }
+  enum_type {
+    name: "MyEnum"
+    value {
+      name: "FOO"
+      number: 0
+    }
+    value {
+      name: "BAR"
+      number: 1
+    }
+    value {
+      name: "BAZ"
+      number: 2
+    }
+  }
+  enum_type {
+    name: "MyEnumPlusExtra"
+    value {
+      name: "E_FOO"
+      number: 0
+    }
+    value {
+      name: "E_BAR"
+      number: 1
+    }
+    value {
+      name: "E_BAZ"
+      number: 2
+    }
+    value {
+      name: "E_EXTRA"
+      number: 3
+    }
+  }
+  options {
+    objc_class_prefix: "UnknownEnums"
+    csharp_namespace: "Google.Protobuf.TestProtos"
+    features {
+      field_presence: IMPLICIT
+    }
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+}

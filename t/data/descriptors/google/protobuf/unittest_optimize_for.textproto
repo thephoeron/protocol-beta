@@ -1,0 +1,87 @@
+file {
+  name: "google/protobuf/unittest_optimize_for.proto"
+  package: "proto2_unittest"
+  dependency: "google/protobuf/unittest.proto"
+  message_type {
+    name: "TestOptimizedForSize"
+    field {
+      name: "i"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "i"
+    }
+    field {
+      name: "msg"
+      number: 19
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.ForeignMessage"
+      json_name: "msg"
+    }
+    field {
+      name: "integer_field"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      oneof_index: 0
+      json_name: "integerField"
+    }
+    field {
+      name: "string_field"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 0
+      json_name: "stringField"
+    }
+    extension_range {
+      start: 1000
+      end: 536870912
+    }
+    extension {
+      name: "test_extension"
+      extendee: ".proto2_unittest.TestOptimizedForSize"
+      number: 1234
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "testExtension"
+    }
+    extension {
+      name: "test_extension2"
+      extendee: ".proto2_unittest.TestOptimizedForSize"
+      number: 1235
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestRequiredOptimizedForSize"
+      json_name: "testExtension2"
+    }
+    oneof_decl {
+      name: "foo"
+    }
+  }
+  message_type {
+    name: "TestRequiredOptimizedForSize"
+    field {
+      name: "x"
+      number: 1
+      label: LABEL_REQUIRED
+      type: TYPE_INT32
+      json_name: "x"
+    }
+  }
+  message_type {
+    name: "TestOptionalOptimizedForSize"
+    field {
+      name: "o"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestRequiredOptimizedForSize"
+      json_name: "o"
+    }
+  }
+  options {
+    optimize_for: CODE_SIZE
+  }
+}

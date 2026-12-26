@@ -1,0 +1,26 @@
+file {
+  name: "google/protobuf/unittest_extension_set.proto"
+  package: "proto2_unittest"
+  message_type {
+    name: "TestExtensionSet"
+    extension_range {
+      start: 4
+      end: 536870912
+    }
+  }
+  message_type {
+    name: "TestExtensionSetContainer"
+    field {
+      name: "extension"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestExtensionSet"
+      json_name: "extension"
+    }
+  }
+  options {
+    optimize_for: SPEED
+    csharp_namespace: "Google.ProtocolBuffers.TestProtos"
+  }
+}

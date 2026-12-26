@@ -1,0 +1,28 @@
+file {
+  name: "google/protobuf/unittest_proto3_extensions.proto"
+  package: "protobuf_unittest"
+  dependency: "google/protobuf/descriptor.proto"
+  message_type {
+    name: "Proto3FileExtensions"
+    extension {
+      name: "singular_int"
+      extendee: ".google.protobuf.FileOptions"
+      number: 1001
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "singularInt"
+    }
+    extension {
+      name: "repeated_int"
+      extendee: ".google.protobuf.FileOptions"
+      number: 1002
+      label: LABEL_REPEATED
+      type: TYPE_INT32
+      json_name: "repeatedInt"
+    }
+  }
+  options {
+    java_outer_classname: "UnittestProto3Extensions"
+  }
+  syntax: "proto3"
+}

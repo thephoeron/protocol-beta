@@ -1,0 +1,1263 @@
+file {
+  name: "google/protobuf/unittest_custom_options.proto"
+  package: "proto2_unittest"
+  dependency: "google/protobuf/any.proto"
+  dependency: "google/protobuf/descriptor.proto"
+  message_type {
+    name: "CustomOptionLifetimesMessage"
+    field {
+      name: "removed_option"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        feature_support {
+          edition_removed: EDITION_2023
+          removal_error: "removed_option removal error"
+        }
+      }
+      json_name: "removedOption"
+    }
+    field {
+      name: "deprecated_option"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        feature_support {
+          edition_deprecated: EDITION_2023
+          deprecation_warning: "deprecated_option deprecation warning"
+        }
+      }
+      json_name: "deprecatedOption"
+    }
+    field {
+      name: "repeated_custom_option_lifetimes_enum"
+      number: 4
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto2_unittest.CustomOptionLifetimesEnum"
+      json_name: "repeatedCustomOptionLifetimesEnum"
+    }
+    field {
+      name: "nested_custom_option_lifetimes_message"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.NestedCustomOptionLifetimesMessage"
+      json_name: "nestedCustomOptionLifetimesMessage"
+    }
+    extension_range {
+      start: 100
+      end: 201
+    }
+  }
+  message_type {
+    name: "NestedCustomOptionLifetimesMessage"
+    field {
+      name: "deprecated_option"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        feature_support {
+          edition_deprecated: EDITION_2023
+          deprecation_warning: "deprecated_option deprecation warning"
+        }
+      }
+      json_name: "deprecatedOption"
+    }
+  }
+  message_type {
+    name: "TestMessageWithCustomOptions"
+    field {
+      name: "field1"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        ctype: CORD
+        [proto2_unittest.field_opt1]: 8765432109
+      }
+      json_name: "field1"
+    }
+    field {
+      name: "oneof_field"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      oneof_index: 0
+      json_name: "oneofField"
+    }
+    field {
+      name: "map_field"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMessageWithCustomOptions.MapFieldEntry"
+      options {
+        [proto2_unittest.field_opt1]: 12345
+      }
+      json_name: "mapField"
+    }
+    nested_type {
+      name: "MapFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    enum_type {
+      name: "AnEnum"
+      value {
+        name: "ANENUM_VAL1"
+        number: 1
+      }
+      value {
+        name: "ANENUM_VAL2"
+        number: 2
+        options {
+          [proto2_unittest.enum_value_opt1]: 123
+        }
+      }
+      options {
+        [proto2_unittest.enum_opt1]: -789
+      }
+    }
+    options {
+      message_set_wire_format: false
+      [proto2_unittest.message_opt1]: -56
+    }
+    oneof_decl {
+      name: "AnOneof"
+      options {
+        [proto2_unittest.oneof_opt1]: -99
+      }
+    }
+  }
+  message_type {
+    name: "CustomOptionFooRequest"
+  }
+  message_type {
+    name: "CustomOptionFooResponse"
+  }
+  message_type {
+    name: "CustomOptionFooClientMessage"
+  }
+  message_type {
+    name: "CustomOptionFooServerMessage"
+  }
+  message_type {
+    name: "DummyMessageContainingEnum"
+    enum_type {
+      name: "TestEnumType"
+      value {
+        name: "TEST_OPTION_ENUM_TYPE1"
+        number: 22
+      }
+      value {
+        name: "TEST_OPTION_ENUM_TYPE2"
+        number: -23
+      }
+    }
+  }
+  message_type {
+    name: "DummyMessageInvalidAsOptionType"
+  }
+  message_type {
+    name: "CustomOptionMinIntegerValues"
+    options {
+      [proto2_unittest.sfixed64_opt]: -9223372036854775808
+      [proto2_unittest.sfixed32_opt]: -2147483648
+      [proto2_unittest.fixed64_opt]: 0
+      [proto2_unittest.fixed32_opt]: 0
+      [proto2_unittest.sint64_opt]: -9223372036854775808
+      [proto2_unittest.sint32_opt]: -2147483648
+      [proto2_unittest.uint64_opt]: 0
+      [proto2_unittest.uint32_opt]: 0
+      [proto2_unittest.int64_opt]: -9223372036854775808
+      [proto2_unittest.int32_opt]: -2147483648
+      [proto2_unittest.bool_opt]: false
+    }
+  }
+  message_type {
+    name: "CustomOptionMaxIntegerValues"
+    options {
+      [proto2_unittest.sfixed64_opt]: 9223372036854775807
+      [proto2_unittest.sfixed32_opt]: 2147483647
+      [proto2_unittest.fixed64_opt]: 18446744073709551615
+      [proto2_unittest.fixed32_opt]: 4294967295
+      [proto2_unittest.sint64_opt]: 9223372036854775807
+      [proto2_unittest.sint32_opt]: 2147483647
+      [proto2_unittest.uint64_opt]: 18446744073709551615
+      [proto2_unittest.uint32_opt]: 4294967295
+      [proto2_unittest.int64_opt]: 9223372036854775807
+      [proto2_unittest.int32_opt]: 2147483647
+      [proto2_unittest.bool_opt]: true
+    }
+  }
+  message_type {
+    name: "CustomOptionOtherValues"
+    options {
+      [proto2_unittest.enum_opt]: TEST_OPTION_ENUM_TYPE2
+      [proto2_unittest.bytes_opt]: "Hello\000World"
+      [proto2_unittest.string_opt]: "Hello, \"World\""
+      [proto2_unittest.double_opt]: 1.2345678901234567
+      [proto2_unittest.float_opt]: 12.3456793
+      [proto2_unittest.int32_opt]: -100
+    }
+  }
+  message_type {
+    name: "SettingRealsFromPositiveInts"
+    options {
+      [proto2_unittest.double_opt]: 154
+      [proto2_unittest.float_opt]: 12
+    }
+  }
+  message_type {
+    name: "SettingRealsFromNegativeInts"
+    options {
+      [proto2_unittest.double_opt]: -154
+      [proto2_unittest.float_opt]: -12
+    }
+  }
+  message_type {
+    name: "SettingRealsFromInf"
+    options {
+      [proto2_unittest.double_opt]: inf
+      [proto2_unittest.float_opt]: inf
+    }
+  }
+  message_type {
+    name: "SettingRealsFromNegativeInf"
+    options {
+      [proto2_unittest.double_opt]: -inf
+      [proto2_unittest.float_opt]: -inf
+    }
+  }
+  message_type {
+    name: "SettingRealsFromNan"
+    options {
+      [proto2_unittest.double_opt]: nan
+      [proto2_unittest.float_opt]: nan
+    }
+  }
+  message_type {
+    name: "SettingRealsFromNegativeNan"
+    options {
+      [proto2_unittest.double_opt]: nan
+      [proto2_unittest.float_opt]: nan
+    }
+  }
+  message_type {
+    name: "ComplexOptionType1"
+    field {
+      name: "foo"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "foo"
+    }
+    field {
+      name: "foo2"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "foo2"
+    }
+    field {
+      name: "foo3"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "foo3"
+    }
+    field {
+      name: "foo4"
+      number: 4
+      label: LABEL_REPEATED
+      type: TYPE_INT32
+      json_name: "foo4"
+    }
+    field {
+      name: "my_map"
+      number: 5
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.ComplexOptionType1.MyMapEntry"
+      json_name: "myMap"
+    }
+    field {
+      name: "submsg_map"
+      number: 6
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.ComplexOptionType1.SubmsgMapEntry"
+      json_name: "submsgMap"
+    }
+    nested_type {
+      name: "MyMapEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "SubmsgMapEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".proto2_unittest.ComplexOptionType3"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    extension_range {
+      start: 100
+      end: 536870912
+    }
+  }
+  message_type {
+    name: "ComplexOptionType2"
+    field {
+      name: "bar"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.ComplexOptionType1"
+      json_name: "bar"
+    }
+    field {
+      name: "baz"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "baz"
+    }
+    field {
+      name: "fred"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.ComplexOptionType2.ComplexOptionType4"
+      json_name: "fred"
+    }
+    field {
+      name: "barney"
+      number: 4
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.ComplexOptionType2.ComplexOptionType4"
+      json_name: "barney"
+    }
+    nested_type {
+      name: "ComplexOptionType4"
+      field {
+        name: "waldo"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "waldo"
+      }
+      extension {
+        name: "complex_opt4"
+        extendee: ".google.protobuf.MessageOptions"
+        number: 7633546
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".proto2_unittest.ComplexOptionType2.ComplexOptionType4"
+        json_name: "complexOpt4"
+      }
+    }
+    extension_range {
+      start: 100
+      end: 536870912
+    }
+  }
+  message_type {
+    name: "ComplexOptionType3"
+    field {
+      name: "moo"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "moo"
+    }
+    field {
+      name: "complexoptiontype5"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_GROUP
+      type_name: ".proto2_unittest.ComplexOptionType3.ComplexOptionType5"
+      json_name: "complexoptiontype5"
+    }
+    nested_type {
+      name: "ComplexOptionType5"
+      field {
+        name: "plugh"
+        number: 3
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "plugh"
+      }
+    }
+  }
+  message_type {
+    name: "ComplexOpt6"
+    field {
+      name: "xyzzy"
+      number: 7593951
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "xyzzy"
+    }
+  }
+  message_type {
+    name: "VariousComplexOptions"
+    options {
+      [proto2_unittest.complexopt6] {
+        xyzzy: 24
+      }
+      [proto2_unittest.ComplexOptionType2.ComplexOptionType4.complex_opt4] {
+        waldo: 1971
+      }
+      [proto2_unittest.complex_opt3] {
+        moo: 9
+        ComplexOptionType5 {
+          plugh: 22
+        }
+      }
+      [proto2_unittest.complex_opt2] {
+        bar {
+          foo: 743
+          [proto2_unittest.corge] {
+            moo: 2008
+          }
+          [proto2_unittest.mooo]: 1999
+        }
+        baz: 987
+        fred {
+          waldo: 321
+        }
+        barney {
+          waldo: 101
+        }
+        barney {
+          waldo: 212
+        }
+        [proto2_unittest.garply] {
+          foo: 741
+          [proto2_unittest.corge] {
+            moo: 2121
+          }
+          [proto2_unittest.mooo]: 1998
+        }
+        [proto2_unittest.grault]: 654
+      }
+      [proto2_unittest.complex_opt1] {
+        foo: 42
+        foo4: 99
+        foo4: 88
+        my_map {
+          key: "key"
+          value: 123
+        }
+        my_map {
+          key: "other_key"
+          value: 456
+        }
+        submsg_map {
+          key: "sub_key"
+          value {
+            moo: 555
+          }
+        }
+        [proto2_unittest.corge] {
+          moo: 876
+        }
+        [proto2_unittest.mooo]: 324
+      }
+    }
+  }
+  message_type {
+    name: "AggregateMessageSet"
+    extension_range {
+      start: 4
+      end: 2147483647
+    }
+    options {
+      message_set_wire_format: true
+    }
+  }
+  message_type {
+    name: "AggregateMessageSetElement"
+    field {
+      name: "s"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "s"
+    }
+    extension {
+      name: "message_set_extension"
+      extendee: ".proto2_unittest.AggregateMessageSet"
+      number: 15447542
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.AggregateMessageSetElement"
+      json_name: "messageSetExtension"
+    }
+  }
+  message_type {
+    name: "Aggregate"
+    field {
+      name: "i"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "i"
+    }
+    field {
+      name: "s"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "s"
+    }
+    field {
+      name: "sub"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.Aggregate"
+      json_name: "sub"
+    }
+    field {
+      name: "file"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.FileOptions"
+      json_name: "file"
+    }
+    field {
+      name: "mset"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.AggregateMessageSet"
+      json_name: "mset"
+    }
+    field {
+      name: "any"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Any"
+      json_name: "any"
+    }
+    extension {
+      name: "nested"
+      extendee: ".google.protobuf.FileOptions"
+      number: 15476903
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.Aggregate"
+      json_name: "nested"
+    }
+  }
+  message_type {
+    name: "AggregateMessage"
+    field {
+      name: "fieldname"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        [proto2_unittest.fieldopt] {
+          s: "FieldAnnotation"
+        }
+      }
+      json_name: "fieldname"
+    }
+    options {
+      [proto2_unittest.msgopt] {
+        i: 101
+        s: "MessageAnnotation"
+      }
+    }
+  }
+  message_type {
+    name: "NestedOptionType"
+    nested_type {
+      name: "NestedMessage"
+      field {
+        name: "nested_field"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        options {
+          [proto2_unittest.field_opt1]: 1002
+        }
+        json_name: "nestedField"
+      }
+      options {
+        [proto2_unittest.message_opt1]: 1001
+      }
+    }
+    enum_type {
+      name: "NestedEnum"
+      value {
+        name: "NESTED_ENUM_VALUE"
+        number: 1
+        options {
+          [proto2_unittest.enum_value_opt1]: 1004
+        }
+      }
+      options {
+        [proto2_unittest.enum_opt1]: 1003
+      }
+    }
+    extension {
+      name: "nested_extension"
+      extendee: ".google.protobuf.FileOptions"
+      number: 7912573
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        [proto2_unittest.field_opt2]: 1005
+      }
+      json_name: "nestedExtension"
+    }
+  }
+  message_type {
+    name: "OldOptionType"
+    field {
+      name: "value"
+      number: 1
+      label: LABEL_REQUIRED
+      type: TYPE_ENUM
+      type_name: ".proto2_unittest.OldOptionType.TestEnum"
+      json_name: "value"
+    }
+    enum_type {
+      name: "TestEnum"
+      value {
+        name: "OLD_VALUE"
+        number: 0
+      }
+    }
+  }
+  message_type {
+    name: "NewOptionType"
+    field {
+      name: "value"
+      number: 1
+      label: LABEL_REQUIRED
+      type: TYPE_ENUM
+      type_name: ".proto2_unittest.NewOptionType.TestEnum"
+      json_name: "value"
+    }
+    enum_type {
+      name: "TestEnum"
+      value {
+        name: "OLD_VALUE"
+        number: 0
+      }
+      value {
+        name: "NEW_VALUE"
+        number: 1
+      }
+    }
+  }
+  message_type {
+    name: "TestMessageWithRequiredEnumOption"
+    options {
+      [proto2_unittest.required_enum_opt] {
+        value: OLD_VALUE
+      }
+    }
+  }
+  enum_type {
+    name: "MethodOpt1"
+    value {
+      name: "METHODOPT1_VAL1"
+      number: 1
+    }
+    value {
+      name: "METHODOPT1_VAL2"
+      number: 2
+    }
+  }
+  enum_type {
+    name: "CustomOptionLifetimesEnum"
+    value {
+      name: "CUSTOM_OPTION_ENUM_DEFAULT"
+      number: 0
+    }
+    value {
+      name: "CUSTOM_OPTION_ENUM_REMOVED_EDITION2023"
+      number: 1
+      options {
+        feature_support {
+          edition_removed: EDITION_2023
+          removal_error: "CUSTOM_OPTION_ENUM_REMOVED_EDITION2023 removal error"
+        }
+      }
+    }
+    value {
+      name: "CUSTOM_OPTION_ENUM_REMOVED_PROTO3"
+      number: 2
+      options {
+        feature_support {
+          edition_removed: EDITION_PROTO3
+          removal_error: "CUSTOM_OPTION_ENUM_REMOVED_PROTO3 removal error"
+        }
+      }
+    }
+    value {
+      name: "CUSTOM_OPTION_ENUM_VALUE3"
+      number: 3
+    }
+    value {
+      name: "CUSTOM_OPTION_ENUM_VALUE4"
+      number: 4
+    }
+  }
+  enum_type {
+    name: "AggregateEnum"
+    value {
+      name: "VALUE"
+      number: 1
+      options {
+        [proto2_unittest.enumvalopt] {
+          s: "EnumValueAnnotation"
+        }
+      }
+    }
+    options {
+      [proto2_unittest.enumopt] {
+        s: "EnumAnnotation"
+      }
+    }
+  }
+  service {
+    name: "TestServiceWithCustomOptions"
+    method {
+      name: "Foo"
+      input_type: ".proto2_unittest.CustomOptionFooRequest"
+      output_type: ".proto2_unittest.CustomOptionFooResponse"
+      options {
+        [proto2_unittest.method_opt1]: METHODOPT1_VAL2
+      }
+    }
+    options {
+      [proto2_unittest.service_opt1]: -9876543210
+    }
+  }
+  service {
+    name: "AggregateService"
+    method {
+      name: "Method"
+      input_type: ".proto2_unittest.AggregateMessage"
+      output_type: ".proto2_unittest.AggregateMessage"
+      options {
+        [proto2_unittest.methodopt] {
+          s: "MethodAnnotation"
+        }
+      }
+    }
+    options {
+      [proto2_unittest.serviceopt] {
+        s: "ServiceAnnotation"
+      }
+    }
+  }
+  extension {
+    name: "file_opt1"
+    extendee: ".google.protobuf.FileOptions"
+    number: 7736974
+    label: LABEL_OPTIONAL
+    type: TYPE_UINT64
+    json_name: "fileOpt1"
+  }
+  extension {
+    name: "message_opt1"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7739036
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    json_name: "messageOpt1"
+  }
+  extension {
+    name: "field_opt1"
+    extendee: ".google.protobuf.FieldOptions"
+    number: 7740936
+    label: LABEL_OPTIONAL
+    type: TYPE_FIXED64
+    json_name: "fieldOpt1"
+  }
+  extension {
+    name: "field_opt2"
+    extendee: ".google.protobuf.FieldOptions"
+    number: 7753913
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    default_value: "42"
+    json_name: "fieldOpt2"
+  }
+  extension {
+    name: "oneof_opt1"
+    extendee: ".google.protobuf.OneofOptions"
+    number: 7740111
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    json_name: "oneofOpt1"
+  }
+  extension {
+    name: "enum_opt1"
+    extendee: ".google.protobuf.EnumOptions"
+    number: 7753576
+    label: LABEL_OPTIONAL
+    type: TYPE_SFIXED32
+    json_name: "enumOpt1"
+  }
+  extension {
+    name: "enum_value_opt1"
+    extendee: ".google.protobuf.EnumValueOptions"
+    number: 1560678
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    json_name: "enumValueOpt1"
+  }
+  extension {
+    name: "service_opt1"
+    extendee: ".google.protobuf.ServiceOptions"
+    number: 7887650
+    label: LABEL_OPTIONAL
+    type: TYPE_SINT64
+    json_name: "serviceOpt1"
+  }
+  extension {
+    name: "method_opt1"
+    extendee: ".google.protobuf.MethodOptions"
+    number: 7890860
+    label: LABEL_OPTIONAL
+    type: TYPE_ENUM
+    type_name: ".proto2_unittest.MethodOpt1"
+    json_name: "methodOpt1"
+  }
+  extension {
+    name: "removed_option"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7733026
+    label: LABEL_OPTIONAL
+    type: TYPE_BOOL
+    options {
+      feature_support {
+        edition_removed: EDITION_2023
+        removal_error: "removed_option removal error"
+      }
+    }
+    json_name: "removedOption"
+  }
+  extension {
+    name: "deprecated_option"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7737036
+    label: LABEL_OPTIONAL
+    type: TYPE_BOOL
+    options {
+      feature_support {
+        edition_deprecated: EDITION_2023
+        deprecation_warning: "deprecated_option deprecation warning"
+      }
+    }
+    json_name: "deprecatedOption"
+  }
+  extension {
+    name: "custom_option_lifetimes_message"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7737026
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.CustomOptionLifetimesMessage"
+    json_name: "customOptionLifetimesMessage"
+  }
+  extension {
+    name: "custom_option_lifetimes_enum"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7737022
+    label: LABEL_OPTIONAL
+    type: TYPE_ENUM
+    type_name: ".proto2_unittest.CustomOptionLifetimesEnum"
+    json_name: "customOptionLifetimesEnum"
+  }
+  extension {
+    name: "repeated_custom_option_lifetimes_message"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7737021
+    label: LABEL_REPEATED
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.CustomOptionLifetimesMessage"
+    json_name: "repeatedCustomOptionLifetimesMessage"
+  }
+  extension {
+    name: "custom_nested_option"
+    extendee: ".proto2_unittest.CustomOptionLifetimesMessage"
+    number: 101
+    label: LABEL_OPTIONAL
+    type: TYPE_STRING
+    options {
+      feature_support {
+        edition_removed: EDITION_2023
+        removal_error: "custom_nested_option removal error"
+      }
+    }
+    json_name: "customNestedOption"
+  }
+  extension {
+    name: "bool_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7706090
+    label: LABEL_OPTIONAL
+    type: TYPE_BOOL
+    json_name: "boolOpt"
+  }
+  extension {
+    name: "int32_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7705709
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    json_name: "int32Opt"
+  }
+  extension {
+    name: "int64_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7705542
+    label: LABEL_OPTIONAL
+    type: TYPE_INT64
+    json_name: "int64Opt"
+  }
+  extension {
+    name: "uint32_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7704880
+    label: LABEL_OPTIONAL
+    type: TYPE_UINT32
+    json_name: "uint32Opt"
+  }
+  extension {
+    name: "uint64_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7702367
+    label: LABEL_OPTIONAL
+    type: TYPE_UINT64
+    json_name: "uint64Opt"
+  }
+  extension {
+    name: "sint32_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7701568
+    label: LABEL_OPTIONAL
+    type: TYPE_SINT32
+    json_name: "sint32Opt"
+  }
+  extension {
+    name: "sint64_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7700863
+    label: LABEL_OPTIONAL
+    type: TYPE_SINT64
+    json_name: "sint64Opt"
+  }
+  extension {
+    name: "fixed32_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7700307
+    label: LABEL_OPTIONAL
+    type: TYPE_FIXED32
+    json_name: "fixed32Opt"
+  }
+  extension {
+    name: "fixed64_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7700194
+    label: LABEL_OPTIONAL
+    type: TYPE_FIXED64
+    json_name: "fixed64Opt"
+  }
+  extension {
+    name: "sfixed32_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7698645
+    label: LABEL_OPTIONAL
+    type: TYPE_SFIXED32
+    json_name: "sfixed32Opt"
+  }
+  extension {
+    name: "sfixed64_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7685475
+    label: LABEL_OPTIONAL
+    type: TYPE_SFIXED64
+    json_name: "sfixed64Opt"
+  }
+  extension {
+    name: "float_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7675390
+    label: LABEL_OPTIONAL
+    type: TYPE_FLOAT
+    json_name: "floatOpt"
+  }
+  extension {
+    name: "double_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7673293
+    label: LABEL_OPTIONAL
+    type: TYPE_DOUBLE
+    json_name: "doubleOpt"
+  }
+  extension {
+    name: "string_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7673285
+    label: LABEL_OPTIONAL
+    type: TYPE_STRING
+    json_name: "stringOpt"
+  }
+  extension {
+    name: "bytes_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7673238
+    label: LABEL_OPTIONAL
+    type: TYPE_BYTES
+    json_name: "bytesOpt"
+  }
+  extension {
+    name: "enum_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7673233
+    label: LABEL_OPTIONAL
+    type: TYPE_ENUM
+    type_name: ".proto2_unittest.DummyMessageContainingEnum.TestEnumType"
+    json_name: "enumOpt"
+  }
+  extension {
+    name: "message_type_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7665967
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.DummyMessageInvalidAsOptionType"
+    json_name: "messageTypeOpt"
+  }
+  extension {
+    name: "mooo"
+    extendee: ".proto2_unittest.ComplexOptionType1"
+    number: 7663707
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    json_name: "mooo"
+  }
+  extension {
+    name: "corge"
+    extendee: ".proto2_unittest.ComplexOptionType1"
+    number: 7663442
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.ComplexOptionType3"
+    json_name: "corge"
+  }
+  extension {
+    name: "grault"
+    extendee: ".proto2_unittest.ComplexOptionType2"
+    number: 7650927
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    json_name: "grault"
+  }
+  extension {
+    name: "garply"
+    extendee: ".proto2_unittest.ComplexOptionType2"
+    number: 7649992
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.ComplexOptionType1"
+    json_name: "garply"
+  }
+  extension {
+    name: "complex_opt1"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7646756
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.ComplexOptionType1"
+    json_name: "complexOpt1"
+  }
+  extension {
+    name: "complex_opt2"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7636949
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.ComplexOptionType2"
+    json_name: "complexOpt2"
+  }
+  extension {
+    name: "complex_opt3"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7636463
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.ComplexOptionType3"
+    json_name: "complexOpt3"
+  }
+  extension {
+    name: "complexopt6"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7595468
+    label: LABEL_OPTIONAL
+    type: TYPE_GROUP
+    type_name: ".proto2_unittest.ComplexOpt6"
+    json_name: "complexopt6"
+  }
+  extension {
+    name: "fileopt"
+    extendee: ".google.protobuf.FileOptions"
+    number: 15478479
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.Aggregate"
+    json_name: "fileopt"
+  }
+  extension {
+    name: "msgopt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 15480088
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.Aggregate"
+    json_name: "msgopt"
+  }
+  extension {
+    name: "fieldopt"
+    extendee: ".google.protobuf.FieldOptions"
+    number: 15481374
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.Aggregate"
+    json_name: "fieldopt"
+  }
+  extension {
+    name: "enumopt"
+    extendee: ".google.protobuf.EnumOptions"
+    number: 15483218
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.Aggregate"
+    json_name: "enumopt"
+  }
+  extension {
+    name: "enumvalopt"
+    extendee: ".google.protobuf.EnumValueOptions"
+    number: 15486921
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.Aggregate"
+    json_name: "enumvalopt"
+  }
+  extension {
+    name: "serviceopt"
+    extendee: ".google.protobuf.ServiceOptions"
+    number: 15497145
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.Aggregate"
+    json_name: "serviceopt"
+  }
+  extension {
+    name: "methodopt"
+    extendee: ".google.protobuf.MethodOptions"
+    number: 15512713
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.Aggregate"
+    json_name: "methodopt"
+  }
+  extension {
+    name: "required_enum_opt"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 106161807
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.OldOptionType"
+    json_name: "requiredEnumOpt"
+  }
+  options {
+    cc_generic_services: true
+    java_generic_services: true
+    py_generic_services: true
+    [proto2_unittest.file_opt1]: 9876543210
+    [proto2_unittest.fileopt] {
+      i: 100
+      s: "FileAnnotation"
+      sub {
+        s: "NestedFileAnnotation"
+      }
+      file {
+        [proto2_unittest.fileopt] {
+          s: "FileExtensionAnnotation"
+        }
+      }
+      mset {
+        [proto2_unittest.AggregateMessageSetElement] {
+          s: "EmbeddedMessageSetElement"
+        }
+      }
+      any {
+        type_url: "type.googleapis.com/proto2_unittest.AggregateMessageSetElement"
+        value: "\n\031EmbeddedMessageSetElement"
+      }
+    }
+  }
+}

@@ -1,0 +1,489 @@
+file {
+  name: "google/protobuf/util/json_format.proto"
+  package: "proto2_unittest"
+  message_type {
+    name: "TestFlagsAndStrings"
+    field {
+      name: "A"
+      number: 1
+      label: LABEL_REQUIRED
+      type: TYPE_INT32
+      json_name: "A"
+    }
+    field {
+      name: "repeatedgroup"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_GROUP
+      type_name: ".proto2_unittest.TestFlagsAndStrings.RepeatedGroup"
+      json_name: "repeatedgroup"
+    }
+    nested_type {
+      name: "RepeatedGroup"
+      field {
+        name: "f"
+        number: 3
+        label: LABEL_REQUIRED
+        type: TYPE_STRING
+        json_name: "f"
+      }
+    }
+  }
+  message_type {
+    name: "TestBase64ByteArrays"
+    field {
+      name: "a"
+      number: 1
+      label: LABEL_REQUIRED
+      type: TYPE_BYTES
+      json_name: "a"
+    }
+  }
+  message_type {
+    name: "TestJavaScriptJSON"
+    field {
+      name: "a"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "a"
+    }
+    field {
+      name: "final"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_FLOAT
+      json_name: "final"
+    }
+    field {
+      name: "in"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "in"
+    }
+    field {
+      name: "Var"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "Var"
+    }
+  }
+  message_type {
+    name: "TestJavaScriptOrderJSON1"
+    field {
+      name: "d"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "d"
+    }
+    field {
+      name: "c"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "c"
+    }
+    field {
+      name: "x"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      json_name: "x"
+    }
+    field {
+      name: "b"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "b"
+    }
+    field {
+      name: "a"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "a"
+    }
+  }
+  message_type {
+    name: "TestJavaScriptOrderJSON2"
+    field {
+      name: "d"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "d"
+    }
+    field {
+      name: "c"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "c"
+    }
+    field {
+      name: "x"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      json_name: "x"
+    }
+    field {
+      name: "b"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "b"
+    }
+    field {
+      name: "a"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "a"
+    }
+    field {
+      name: "z"
+      number: 6
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestJavaScriptOrderJSON1"
+      json_name: "z"
+    }
+  }
+  message_type {
+    name: "TestLargeInt"
+    field {
+      name: "a"
+      number: 1
+      label: LABEL_REQUIRED
+      type: TYPE_INT64
+      json_name: "a"
+    }
+    field {
+      name: "b"
+      number: 2
+      label: LABEL_REQUIRED
+      type: TYPE_UINT64
+      json_name: "b"
+    }
+  }
+  message_type {
+    name: "TestNumbers"
+    field {
+      name: "a"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".proto2_unittest.TestNumbers.MyType"
+      json_name: "a"
+    }
+    field {
+      name: "b"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "b"
+    }
+    field {
+      name: "c"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_FLOAT
+      json_name: "c"
+    }
+    field {
+      name: "d"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      json_name: "d"
+    }
+    field {
+      name: "e"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_DOUBLE
+      json_name: "e"
+    }
+    field {
+      name: "f"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT32
+      json_name: "f"
+    }
+    enum_type {
+      name: "MyType"
+      value {
+        name: "OK"
+        number: 0
+      }
+      value {
+        name: "WARNING"
+        number: 1
+      }
+      value {
+        name: "ERROR"
+        number: 2
+      }
+    }
+  }
+  message_type {
+    name: "TestCamelCase"
+    field {
+      name: "normal_field"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "normalField"
+    }
+    field {
+      name: "CAPITAL_FIELD"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "CAPITALFIELD"
+    }
+    field {
+      name: "CamelCaseField"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "CamelCaseField"
+    }
+  }
+  message_type {
+    name: "TestBoolMap"
+    field {
+      name: "bool_map"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestBoolMap.BoolMapEntry"
+      json_name: "boolMap"
+    }
+    nested_type {
+      name: "BoolMapEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_BOOL
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+  }
+  message_type {
+    name: "TestRecursion"
+    field {
+      name: "value"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "value"
+    }
+    field {
+      name: "child"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestRecursion"
+      json_name: "child"
+    }
+  }
+  message_type {
+    name: "TestStringMap"
+    field {
+      name: "string_map"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestStringMap.StringMapEntry"
+      json_name: "stringMap"
+    }
+    nested_type {
+      name: "StringMapEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+  }
+  message_type {
+    name: "TestStringSerializer"
+    field {
+      name: "scalar_string"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "scalarString"
+    }
+    field {
+      name: "repeated_string"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_STRING
+      json_name: "repeatedString"
+    }
+    field {
+      name: "string_map"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestStringSerializer.StringMapEntry"
+      json_name: "stringMap"
+    }
+    nested_type {
+      name: "StringMapEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+  }
+  message_type {
+    name: "TestMessageWithExtension"
+    extension_range {
+      start: 100
+      end: 536870912
+    }
+  }
+  message_type {
+    name: "TestExtension"
+    field {
+      name: "value"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "value"
+    }
+    extension {
+      name: "ext"
+      extendee: ".proto2_unittest.TestMessageWithExtension"
+      number: 100
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestExtension"
+      json_name: "ext"
+    }
+    extension {
+      name: "enum_ext"
+      extendee: ".proto2_unittest.TestMessageWithExtension"
+      number: 101
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".proto2_unittest.EnumValue"
+      json_name: "enumExt"
+    }
+  }
+  message_type {
+    name: "TestDefaultEnumValue"
+    field {
+      name: "enum_value"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".proto2_unittest.EnumValue"
+      default_value: "DEFAULT"
+      json_name: "enumValue"
+    }
+  }
+  message_type {
+    name: "TestMapOfEnums"
+    field {
+      name: "enum_map"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapOfEnums.EnumMapEntry"
+      json_name: "enumMap"
+    }
+    nested_type {
+      name: "EnumMapEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_ENUM
+        type_name: ".proto2_unittest.EnumValue"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+  }
+  message_type {
+    name: "TestRepeatedEnum"
+    field {
+      name: "repeated_enum"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto2_unittest.EnumValue"
+      json_name: "repeatedEnum"
+    }
+  }
+  enum_type {
+    name: "EnumValue"
+    value {
+      name: "PROTOCOL"
+      number: 0
+    }
+    value {
+      name: "BUFFER"
+      number: 1
+    }
+    value {
+      name: "DEFAULT"
+      number: 2
+    }
+  }
+}

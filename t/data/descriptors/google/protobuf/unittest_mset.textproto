@@ -1,0 +1,187 @@
+file {
+  name: "google/protobuf/unittest_mset.proto"
+  package: "proto2_unittest"
+  dependency: "google/protobuf/unittest_mset_wire_format.proto"
+  message_type {
+    name: "TestMessageSetContainer"
+    field {
+      name: "message_set"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_wireformat_unittest.TestMessageSet"
+      json_name: "messageSet"
+    }
+  }
+  message_type {
+    name: "NestedTestMessageSetContainer"
+    field {
+      name: "container"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMessageSetContainer"
+      json_name: "container"
+    }
+    field {
+      name: "child"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.NestedTestMessageSetContainer"
+      json_name: "child"
+    }
+    field {
+      name: "lazy_child"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.NestedTestMessageSetContainer"
+      options {
+        lazy: true
+      }
+      json_name: "lazyChild"
+    }
+  }
+  message_type {
+    name: "NestedTestInt"
+    field {
+      name: "a"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED32
+      json_name: "a"
+    }
+    field {
+      name: "b"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "b"
+    }
+    field {
+      name: "child"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.NestedTestInt"
+      json_name: "child"
+    }
+  }
+  message_type {
+    name: "TestMessageSetExtension1"
+    field {
+      name: "i"
+      number: 15
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "i"
+    }
+    field {
+      name: "recursive"
+      number: 16
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_wireformat_unittest.TestMessageSet"
+      json_name: "recursive"
+    }
+    field {
+      name: "test_aliasing"
+      number: 17
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        ctype: STRING_PIECE
+      }
+      json_name: "testAliasing"
+    }
+    extension {
+      name: "message_set_extension"
+      extendee: ".proto2_wireformat_unittest.TestMessageSet"
+      number: 1545008
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMessageSetExtension1"
+      json_name: "messageSetExtension"
+    }
+  }
+  message_type {
+    name: "TestMessageSetExtension2"
+    field {
+      name: "str"
+      number: 25
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "str"
+    }
+    extension {
+      name: "message_set_extension"
+      extendee: ".proto2_wireformat_unittest.TestMessageSet"
+      number: 1547769
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMessageSetExtension2"
+      json_name: "messageSetExtension"
+    }
+  }
+  message_type {
+    name: "TestMessageSetExtension3"
+    field {
+      name: "msg"
+      number: 35
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.NestedTestInt"
+      json_name: "msg"
+    }
+    field {
+      name: "required_int"
+      number: 36
+      label: LABEL_REQUIRED
+      type: TYPE_INT32
+      json_name: "requiredInt"
+    }
+    extension {
+      name: "message_set_extension"
+      extendee: ".proto2_wireformat_unittest.TestMessageSet"
+      number: 195273129
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMessageSetExtension3"
+      json_name: "messageSetExtension"
+    }
+  }
+  message_type {
+    name: "RawMessageSet"
+    field {
+      name: "item"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_GROUP
+      type_name: ".proto2_unittest.RawMessageSet.Item"
+      json_name: "item"
+    }
+    nested_type {
+      name: "Item"
+      field {
+        name: "type_id"
+        number: 2
+        label: LABEL_REQUIRED
+        type: TYPE_INT32
+        json_name: "typeId"
+      }
+      field {
+        name: "message"
+        number: 3
+        label: LABEL_REQUIRED
+        type: TYPE_BYTES
+        json_name: "message"
+      }
+    }
+  }
+  options {
+    optimize_for: SPEED
+    java_string_check_utf8: true
+    cc_enable_arenas: true
+  }
+}

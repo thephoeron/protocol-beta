@@ -1,0 +1,41 @@
+file {
+  name: "google/protobuf/unittest_no_generic_services.proto"
+  package: "proto2_unittest.no_generic_services_test"
+  message_type {
+    name: "TestMessage"
+    field {
+      name: "a"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "a"
+    }
+    extension_range {
+      start: 1000
+      end: 536870912
+    }
+  }
+  enum_type {
+    name: "TestEnum"
+    value {
+      name: "FOO"
+      number: 1
+    }
+  }
+  service {
+    name: "TestService"
+    method {
+      name: "Foo"
+      input_type: ".proto2_unittest.no_generic_services_test.TestMessage"
+      output_type: ".proto2_unittest.no_generic_services_test.TestMessage"
+    }
+  }
+  extension {
+    name: "test_extension"
+    extendee: ".proto2_unittest.no_generic_services_test.TestMessage"
+    number: 1000
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    json_name: "testExtension"
+  }
+}

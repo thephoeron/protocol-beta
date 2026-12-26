@@ -1,0 +1,20 @@
+file {
+  name: "google/protobuf/only_one_enum_test.proto"
+  package: "proto2_unittest"
+  enum_type {
+    name: "OnlyOneEnum"
+    value {
+      name: "ONLY_ONE_ENUM_DEFAULT"
+      number: 0
+    }
+    value {
+      name: "ONLY_ONE_ENUM_VALID"
+      number: 10
+    }
+  }
+  options {
+    optimize_for: LITE_RUNTIME
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+}

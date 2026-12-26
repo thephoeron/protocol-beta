@@ -1,0 +1,42 @@
+file {
+  name: "google/protobuf/c_sharp_features.proto"
+  package: "pb"
+  dependency: "google/protobuf/descriptor.proto"
+  message_type {
+    name: "CSharpFeatures"
+    field {
+      name: "nullable_reference_types"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FIELD
+        targets: TARGET_TYPE_MESSAGE
+        targets: TARGET_TYPE_FILE
+        edition_defaults {
+          value: "false"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2026
+        }
+      }
+      json_name: "nullableReferenceTypes"
+    }
+  }
+  extension {
+    name: "csharp"
+    extendee: ".google.protobuf.FeatureSet"
+    number: 1004
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".pb.CSharpFeatures"
+    json_name: "csharp"
+  }
+  options {
+    java_outer_classname: "CSharpFeaturesOuterClass"
+    java_multiple_files: true
+    csharp_namespace: "Google.Protobuf.Reflection"
+  }
+}

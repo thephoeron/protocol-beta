@@ -1,0 +1,1298 @@
+file {
+  name: "google/protobuf/map_lite_unittest.proto"
+  package: "proto2_unittest"
+  dependency: "google/protobuf/unittest_lite.proto"
+  message_type {
+    name: "TestMapLite"
+    field {
+      name: "map_int32_int32"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapInt32Int32Entry"
+      json_name: "mapInt32Int32"
+    }
+    field {
+      name: "map_int64_int64"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapInt64Int64Entry"
+      json_name: "mapInt64Int64"
+    }
+    field {
+      name: "map_uint32_uint32"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapUint32Uint32Entry"
+      json_name: "mapUint32Uint32"
+    }
+    field {
+      name: "map_uint64_uint64"
+      number: 4
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapUint64Uint64Entry"
+      json_name: "mapUint64Uint64"
+    }
+    field {
+      name: "map_sint32_sint32"
+      number: 5
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapSint32Sint32Entry"
+      json_name: "mapSint32Sint32"
+    }
+    field {
+      name: "map_sint64_sint64"
+      number: 6
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapSint64Sint64Entry"
+      json_name: "mapSint64Sint64"
+    }
+    field {
+      name: "map_fixed32_fixed32"
+      number: 7
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapFixed32Fixed32Entry"
+      json_name: "mapFixed32Fixed32"
+    }
+    field {
+      name: "map_fixed64_fixed64"
+      number: 8
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapFixed64Fixed64Entry"
+      json_name: "mapFixed64Fixed64"
+    }
+    field {
+      name: "map_sfixed32_sfixed32"
+      number: 9
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapSfixed32Sfixed32Entry"
+      json_name: "mapSfixed32Sfixed32"
+    }
+    field {
+      name: "map_sfixed64_sfixed64"
+      number: 10
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapSfixed64Sfixed64Entry"
+      json_name: "mapSfixed64Sfixed64"
+    }
+    field {
+      name: "map_int32_float"
+      number: 11
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapInt32FloatEntry"
+      json_name: "mapInt32Float"
+    }
+    field {
+      name: "map_int32_double"
+      number: 12
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapInt32DoubleEntry"
+      json_name: "mapInt32Double"
+    }
+    field {
+      name: "map_bool_bool"
+      number: 13
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapBoolBoolEntry"
+      json_name: "mapBoolBool"
+    }
+    field {
+      name: "map_string_string"
+      number: 14
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapStringStringEntry"
+      json_name: "mapStringString"
+    }
+    field {
+      name: "map_int32_bytes"
+      number: 15
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapInt32BytesEntry"
+      json_name: "mapInt32Bytes"
+    }
+    field {
+      name: "map_int32_enum"
+      number: 16
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapInt32EnumEntry"
+      json_name: "mapInt32Enum"
+    }
+    field {
+      name: "map_int32_foreign_message"
+      number: 17
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.MapInt32ForeignMessageEntry"
+      json_name: "mapInt32ForeignMessage"
+    }
+    field {
+      name: "teboring"
+      number: 18
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMapLite.TeboringEntry"
+      json_name: "teboring"
+    }
+    nested_type {
+      name: "MapInt32Int32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt64Int64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_INT64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapUint32Uint32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_UINT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_UINT32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapUint64Uint64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_UINT64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_UINT64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapSint32Sint32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_SINT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_SINT32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapSint64Sint64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_SINT64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_SINT64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapFixed32Fixed32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_FIXED32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_FIXED32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapFixed64Fixed64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_FIXED64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_FIXED64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapSfixed32Sfixed32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_SFIXED32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_SFIXED32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapSfixed64Sfixed64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_SFIXED64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_SFIXED64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt32FloatEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_FLOAT
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt32DoubleEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_DOUBLE
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapBoolBoolEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_BOOL
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_BOOL
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapStringStringEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt32BytesEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_BYTES
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt32EnumEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_ENUM
+        type_name: ".proto2_unittest.MapEnumLite"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt32ForeignMessageEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".proto2_unittest.ForeignMessageLite"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "TeboringEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+  }
+  message_type {
+    name: "TestArenaMapLite"
+    field {
+      name: "map_int32_int32"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapInt32Int32Entry"
+      json_name: "mapInt32Int32"
+    }
+    field {
+      name: "map_int64_int64"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapInt64Int64Entry"
+      json_name: "mapInt64Int64"
+    }
+    field {
+      name: "map_uint32_uint32"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapUint32Uint32Entry"
+      json_name: "mapUint32Uint32"
+    }
+    field {
+      name: "map_uint64_uint64"
+      number: 4
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapUint64Uint64Entry"
+      json_name: "mapUint64Uint64"
+    }
+    field {
+      name: "map_sint32_sint32"
+      number: 5
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapSint32Sint32Entry"
+      json_name: "mapSint32Sint32"
+    }
+    field {
+      name: "map_sint64_sint64"
+      number: 6
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapSint64Sint64Entry"
+      json_name: "mapSint64Sint64"
+    }
+    field {
+      name: "map_fixed32_fixed32"
+      number: 7
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapFixed32Fixed32Entry"
+      json_name: "mapFixed32Fixed32"
+    }
+    field {
+      name: "map_fixed64_fixed64"
+      number: 8
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapFixed64Fixed64Entry"
+      json_name: "mapFixed64Fixed64"
+    }
+    field {
+      name: "map_sfixed32_sfixed32"
+      number: 9
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapSfixed32Sfixed32Entry"
+      json_name: "mapSfixed32Sfixed32"
+    }
+    field {
+      name: "map_sfixed64_sfixed64"
+      number: 10
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapSfixed64Sfixed64Entry"
+      json_name: "mapSfixed64Sfixed64"
+    }
+    field {
+      name: "map_int32_float"
+      number: 11
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapInt32FloatEntry"
+      json_name: "mapInt32Float"
+    }
+    field {
+      name: "map_int32_double"
+      number: 12
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapInt32DoubleEntry"
+      json_name: "mapInt32Double"
+    }
+    field {
+      name: "map_bool_bool"
+      number: 13
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapBoolBoolEntry"
+      json_name: "mapBoolBool"
+    }
+    field {
+      name: "map_string_string"
+      number: 14
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapStringStringEntry"
+      json_name: "mapStringString"
+    }
+    field {
+      name: "map_int32_bytes"
+      number: 15
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapInt32BytesEntry"
+      json_name: "mapInt32Bytes"
+    }
+    field {
+      name: "map_int32_enum"
+      number: 16
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapInt32EnumEntry"
+      json_name: "mapInt32Enum"
+    }
+    field {
+      name: "map_int32_foreign_message"
+      number: 17
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestArenaMapLite.MapInt32ForeignMessageEntry"
+      json_name: "mapInt32ForeignMessage"
+    }
+    nested_type {
+      name: "MapInt32Int32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt64Int64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_INT64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapUint32Uint32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_UINT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_UINT32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapUint64Uint64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_UINT64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_UINT64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapSint32Sint32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_SINT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_SINT32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapSint64Sint64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_SINT64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_SINT64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapFixed32Fixed32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_FIXED32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_FIXED32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapFixed64Fixed64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_FIXED64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_FIXED64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapSfixed32Sfixed32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_SFIXED32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_SFIXED32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapSfixed64Sfixed64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_SFIXED64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_SFIXED64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt32FloatEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_FLOAT
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt32DoubleEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_DOUBLE
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapBoolBoolEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_BOOL
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_BOOL
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapStringStringEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt32BytesEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_BYTES
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt32EnumEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_ENUM
+        type_name: ".proto2_unittest.MapEnumLite"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt32ForeignMessageEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".proto2_unittest.ForeignMessageArenaLite"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+  }
+  message_type {
+    name: "TestRequiredMessageMapLite"
+    field {
+      name: "map_field"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestRequiredMessageMapLite.MapFieldEntry"
+      json_name: "mapField"
+    }
+    nested_type {
+      name: "MapFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".proto2_unittest.TestRequiredLite"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+  }
+  message_type {
+    name: "TestEnumMapLite"
+    field {
+      name: "known_map_field"
+      number: 101
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestEnumMapLite.KnownMapFieldEntry"
+      json_name: "knownMapField"
+    }
+    field {
+      name: "unknown_map_field"
+      number: 102
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestEnumMapLite.UnknownMapFieldEntry"
+      json_name: "unknownMapField"
+    }
+    nested_type {
+      name: "KnownMapFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_ENUM
+        type_name: ".proto2_unittest.Proto2MapEnumLite"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "UnknownMapFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_ENUM
+        type_name: ".proto2_unittest.Proto2MapEnumLite"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+  }
+  message_type {
+    name: "TestEnumMapPlusExtraLite"
+    field {
+      name: "known_map_field"
+      number: 101
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestEnumMapPlusExtraLite.KnownMapFieldEntry"
+      json_name: "knownMapField"
+    }
+    field {
+      name: "unknown_map_field"
+      number: 102
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestEnumMapPlusExtraLite.UnknownMapFieldEntry"
+      json_name: "unknownMapField"
+    }
+    nested_type {
+      name: "KnownMapFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_ENUM
+        type_name: ".proto2_unittest.Proto2MapEnumPlusExtraLite"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "UnknownMapFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_ENUM
+        type_name: ".proto2_unittest.Proto2MapEnumPlusExtraLite"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+  }
+  message_type {
+    name: "TestMessageMapLite"
+    field {
+      name: "map_int32_message"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMessageMapLite.MapInt32MessageEntry"
+      json_name: "mapInt32Message"
+    }
+    nested_type {
+      name: "MapInt32MessageEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".proto2_unittest.TestAllTypesLite"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+  }
+  message_type {
+    name: "TestRequiredLite"
+    field {
+      name: "a"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "a"
+    }
+    field {
+      name: "b"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "b"
+    }
+    field {
+      name: "c"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "c"
+    }
+    extension {
+      name: "single"
+      extendee: ".proto2_unittest.TestAllExtensionsLite"
+      number: 1000
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestRequiredLite"
+      json_name: "single"
+    }
+  }
+  message_type {
+    name: "ForeignMessageArenaLite"
+    field {
+      name: "c"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "c"
+    }
+  }
+  enum_type {
+    name: "Proto2MapEnumLite"
+    value {
+      name: "PROTO2_MAP_ENUM_FOO_LITE"
+      number: 0
+    }
+    value {
+      name: "PROTO2_MAP_ENUM_BAR_LITE"
+      number: 1
+    }
+    value {
+      name: "PROTO2_MAP_ENUM_BAZ_LITE"
+      number: 2
+    }
+  }
+  enum_type {
+    name: "Proto2MapEnumPlusExtraLite"
+    value {
+      name: "E_PROTO2_MAP_ENUM_FOO_LITE"
+      number: 0
+    }
+    value {
+      name: "E_PROTO2_MAP_ENUM_BAR_LITE"
+      number: 1
+    }
+    value {
+      name: "E_PROTO2_MAP_ENUM_BAZ_LITE"
+      number: 2
+    }
+    value {
+      name: "E_PROTO2_MAP_ENUM_EXTRA_LITE"
+      number: 3
+    }
+  }
+  enum_type {
+    name: "MapEnumLite"
+    value {
+      name: "MAP_ENUM_FOO_LITE"
+      number: 0
+    }
+    value {
+      name: "MAP_ENUM_BAR_LITE"
+      number: 1
+    }
+    value {
+      name: "MAP_ENUM_BAZ_LITE"
+      number: 2
+    }
+  }
+  options {
+    optimize_for: LITE_RUNTIME
+    cc_enable_arenas: true
+    features {
+      enum_type: CLOSED
+      utf8_validation: NONE
+    }
+  }
+  syntax: "editions"
+  edition: EDITION_2023
+}

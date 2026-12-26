@@ -1,0 +1,673 @@
+file {
+  name: "google/protobuf/unittest_custom_features.proto"
+  package: "custom_features"
+  dependency: "google/protobuf/descriptor.proto"
+  message_type {
+    name: "TestCustomFeatures"
+    field {
+      name: "file_feature"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FILE
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        edition_defaults {
+          value: "VALUE2"
+          edition: EDITION_PROTO3
+        }
+        edition_defaults {
+          value: "VALUE3"
+          edition: EDITION_2023
+        }
+        edition_defaults {
+          value: "VALUE4"
+          edition: EDITION_99997_TEST_ONLY
+        }
+        edition_defaults {
+          value: "VALUE5"
+          edition: EDITION_99998_TEST_ONLY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "fileFeature"
+    }
+    field {
+      name: "extension_range_feature"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_EXTENSION_RANGE
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "extensionRangeFeature"
+    }
+    field {
+      name: "message_feature"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_MESSAGE
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "messageFeature"
+    }
+    field {
+      name: "field_feature"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FIELD
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "fieldFeature"
+    }
+    field {
+      name: "oneof_feature"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_ONEOF
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "oneofFeature"
+    }
+    field {
+      name: "enum_feature"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_ENUM
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "enumFeature"
+    }
+    field {
+      name: "enum_entry_feature"
+      number: 7
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_ENUM_ENTRY
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "enumEntryFeature"
+    }
+    field {
+      name: "service_feature"
+      number: 8
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_SERVICE
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "serviceFeature"
+    }
+    field {
+      name: "method_feature"
+      number: 9
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_METHOD
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "methodFeature"
+    }
+    field {
+      name: "multiple_feature"
+      number: 10
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FILE
+        targets: TARGET_TYPE_FIELD
+        targets: TARGET_TYPE_MESSAGE
+        targets: TARGET_TYPE_ENUM
+        targets: TARGET_TYPE_ENUM_ENTRY
+        targets: TARGET_TYPE_SERVICE
+        targets: TARGET_TYPE_METHOD
+        targets: TARGET_TYPE_ONEOF
+        targets: TARGET_TYPE_EXTENSION_RANGE
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "multipleFeature"
+    }
+    field {
+      name: "bool_field_feature"
+      number: 11
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FIELD
+        edition_defaults {
+          value: "false"
+          edition: EDITION_LEGACY
+        }
+        edition_defaults {
+          value: "true"
+          edition: EDITION_99997_TEST_ONLY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "boolFieldFeature"
+    }
+    field {
+      name: "source_feature"
+      number: 15
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_SOURCE
+        targets: TARGET_TYPE_FILE
+        targets: TARGET_TYPE_FIELD
+        targets: TARGET_TYPE_MESSAGE
+        targets: TARGET_TYPE_ENUM
+        targets: TARGET_TYPE_ENUM_ENTRY
+        targets: TARGET_TYPE_SERVICE
+        targets: TARGET_TYPE_METHOD
+        targets: TARGET_TYPE_ONEOF
+        targets: TARGET_TYPE_EXTENSION_RANGE
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "sourceFeature"
+    }
+    field {
+      name: "source_feature2"
+      number: 16
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_SOURCE
+        targets: TARGET_TYPE_FILE
+        targets: TARGET_TYPE_FIELD
+        targets: TARGET_TYPE_MESSAGE
+        targets: TARGET_TYPE_ENUM
+        targets: TARGET_TYPE_ENUM_ENTRY
+        targets: TARGET_TYPE_SERVICE
+        targets: TARGET_TYPE_METHOD
+        targets: TARGET_TYPE_ONEOF
+        targets: TARGET_TYPE_EXTENSION_RANGE
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "sourceFeature2"
+    }
+    field {
+      name: "removed_feature"
+      number: 17
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FILE
+        targets: TARGET_TYPE_FIELD
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        edition_defaults {
+          value: "VALUE2"
+          edition: EDITION_2023
+        }
+        edition_defaults {
+          value: "VALUE3"
+          edition: EDITION_2024
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+          edition_deprecated: EDITION_2023
+          deprecation_warning: "Custom feature deprecation warning"
+          edition_removed: EDITION_2024
+          removal_error: "Custom feature removal error"
+        }
+      }
+      json_name: "removedFeature"
+    }
+    field {
+      name: "same_edition_removed_feature"
+      number: 21
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FILE
+        targets: TARGET_TYPE_FIELD
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+          edition_removed: EDITION_2023
+        }
+      }
+      json_name: "sameEditionRemovedFeature"
+    }
+    field {
+      name: "future_feature"
+      number: 18
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FILE
+        targets: TARGET_TYPE_FIELD
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        edition_defaults {
+          value: "VALUE2"
+          edition: EDITION_2024
+        }
+        feature_support {
+          edition_introduced: EDITION_2024
+        }
+      }
+      json_name: "futureFeature"
+    }
+    field {
+      name: "legacy_feature"
+      number: 19
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.EnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FILE
+        targets: TARGET_TYPE_FIELD
+        edition_defaults {
+          value: "VALUE1"
+          edition: EDITION_LEGACY
+        }
+        edition_defaults {
+          value: "VALUE2"
+          edition: EDITION_2023
+        }
+        feature_support {
+          edition_introduced: EDITION_PROTO3
+          edition_removed: EDITION_2023
+          removal_error: "Custom feature removal error"
+        }
+      }
+      json_name: "legacyFeature"
+    }
+    field {
+      name: "value_lifetime_feature"
+      number: 20
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.ValueLifetimeFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FILE
+        edition_defaults {
+          value: "VALUE_LIFETIME_INHERITED"
+          edition: EDITION_LEGACY
+        }
+        edition_defaults {
+          value: "VALUE_LIFETIME_FUTURE"
+          edition: EDITION_2023
+        }
+        edition_defaults {
+          value: "VALUE_LIFETIME_FUTURE"
+          edition: EDITION_99999_TEST_ONLY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+          edition_deprecated: EDITION_99998_TEST_ONLY
+          deprecation_warning: "Custom feature deprecation warning"
+          edition_removed: EDITION_99999_TEST_ONLY
+          removal_error: "Custom feature removal error"
+        }
+      }
+      json_name: "valueLifetimeFeature"
+    }
+    field {
+      name: "new_unstable_feature"
+      number: 22
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.UnstableEnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FILE
+        targets: TARGET_TYPE_FIELD
+        edition_defaults {
+          value: "UNSTABLE1"
+          edition: EDITION_LEGACY
+        }
+        edition_defaults {
+          value: "UNSTABLE2"
+          edition: EDITION_UNSTABLE
+        }
+        feature_support {
+          edition_introduced: EDITION_UNSTABLE
+        }
+      }
+      json_name: "newUnstableFeature"
+    }
+    field {
+      name: "unstable_existing_feature"
+      number: 23
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.UnstableEnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_ENUM
+        edition_defaults {
+          value: "UNSTABLE1"
+          edition: EDITION_LEGACY
+        }
+        edition_defaults {
+          value: "UNSTABLE2"
+          edition: EDITION_2023
+        }
+        edition_defaults {
+          value: "UNSTABLE3"
+          edition: EDITION_UNSTABLE
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "unstableExistingFeature"
+    }
+    field {
+      name: "removed_unstable_feature"
+      number: 24
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".custom_features.UnstableEnumFeature"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_METHOD
+        edition_defaults {
+          value: "UNSTABLE1"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+          edition_removed: EDITION_UNSTABLE
+          removal_error: "Custom feature removal error"
+        }
+      }
+      json_name: "removedUnstableFeature"
+    }
+  }
+  enum_type {
+    name: "EnumFeature"
+    value {
+      name: "TEST_ENUM_FEATURE_UNKNOWN"
+      number: 0
+    }
+    value {
+      name: "VALUE1"
+      number: 1
+    }
+    value {
+      name: "VALUE2"
+      number: 2
+    }
+    value {
+      name: "VALUE3"
+      number: 3
+    }
+    value {
+      name: "VALUE4"
+      number: 4
+    }
+    value {
+      name: "VALUE5"
+      number: 5
+    }
+    value {
+      name: "VALUE6"
+      number: 6
+    }
+    value {
+      name: "VALUE7"
+      number: 7
+    }
+    value {
+      name: "VALUE8"
+      number: 8
+    }
+    value {
+      name: "VALUE9"
+      number: 9
+    }
+    value {
+      name: "VALUE10"
+      number: 10
+    }
+    value {
+      name: "VALUE11"
+      number: 11
+    }
+    value {
+      name: "VALUE12"
+      number: 12
+    }
+    value {
+      name: "VALUE13"
+      number: 13
+    }
+    value {
+      name: "VALUE14"
+      number: 14
+    }
+    value {
+      name: "VALUE15"
+      number: 15
+    }
+  }
+  enum_type {
+    name: "UnstableEnumFeature"
+    value {
+      name: "TEST_UNSTABLE_ENUM_FEATURE_UNKNOWN"
+      number: 0
+    }
+    value {
+      name: "UNSTABLE1"
+      number: 1
+    }
+    value {
+      name: "UNSTABLE2"
+      number: 2
+    }
+    value {
+      name: "UNSTABLE3"
+      number: 3
+      options {
+        feature_support {
+          edition_introduced: EDITION_UNSTABLE
+        }
+      }
+    }
+    value {
+      name: "UNSTABLE4"
+      number: 4
+    }
+  }
+  enum_type {
+    name: "ValueLifetimeFeature"
+    value {
+      name: "TEST_VALUE_LIFETIME_UNKNOWN"
+      number: 0
+    }
+    value {
+      name: "VALUE_LIFETIME_INHERITED"
+      number: 1
+    }
+    value {
+      name: "VALUE_LIFETIME_SUPPORT"
+      number: 2
+      options {
+        feature_support {
+          edition_introduced: EDITION_99997_TEST_ONLY
+          edition_deprecated: EDITION_99998_TEST_ONLY
+          deprecation_warning: "Custom feature deprecation warning"
+          edition_removed: EDITION_99999_TEST_ONLY
+          removal_error: "Custom feature removal error"
+        }
+      }
+    }
+    value {
+      name: "VALUE_LIFETIME_EMPTY_SUPPORT"
+      number: 3
+      options {
+        feature_support {
+        }
+      }
+    }
+    value {
+      name: "VALUE_LIFETIME_FUTURE"
+      number: 4
+      options {
+        feature_support {
+          edition_introduced: EDITION_99997_TEST_ONLY
+        }
+      }
+    }
+    value {
+      name: "VALUE_LIFETIME_DEPRECATED"
+      number: 5
+      options {
+        feature_support {
+          edition_deprecated: EDITION_99997_TEST_ONLY
+          deprecation_warning: "Custom feature deprecation warning"
+        }
+      }
+    }
+    value {
+      name: "VALUE_LIFETIME_REMOVED"
+      number: 6
+      options {
+        feature_support {
+          edition_deprecated: EDITION_2023
+          deprecation_warning: "Custom feature deprecation warning"
+          edition_removed: EDITION_99997_TEST_ONLY
+          removal_error: "Custom feature removal error"
+        }
+      }
+    }
+  }
+  extension {
+    name: "test"
+    extendee: ".google.protobuf.FeatureSet"
+    number: 9995
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".custom_features.TestCustomFeatures"
+    json_name: "test"
+  }
+  syntax: "editions"
+  edition: EDITION_2024
+}

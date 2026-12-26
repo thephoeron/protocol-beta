@@ -1,0 +1,34 @@
+file {
+  name: "google/protobuf/unittest_lazy_dependencies.proto"
+  package: "proto2_unittest.lazy_imports"
+  dependency: "google/protobuf/unittest_lazy_dependencies_custom_option.proto"
+  message_type {
+    name: "ImportedMessage"
+    field {
+      name: "lazy_message"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.lazy_imports.LazyMessage"
+      json_name: "lazyMessage"
+    }
+  }
+  message_type {
+    name: "MessageCustomOption"
+  }
+  message_type {
+    name: "MessageCustomOption2"
+    options {
+      [proto2_unittest.lazy_imports.lazy_enum_option]: LAZY_ENUM_0
+    }
+  }
+  options {
+    java_outer_classname: "UnittestLazyImportsProto"
+    optimize_for: SPEED
+    cc_generic_services: true
+    java_generic_services: true
+    py_generic_services: true
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+}

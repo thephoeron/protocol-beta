@@ -1,0 +1,24 @@
+file {
+  name: "google/protobuf/unittest_string_type.proto"
+  package: "proto2_unittest"
+  message_type {
+    name: "EntryProto"
+    field {
+      name: "value"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      options {
+        features {
+          [pb.cpp] {
+            string_type: CORD
+          }
+        }
+      }
+      json_name: "value"
+    }
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+  option_dependency: "google/protobuf/cpp_features.proto"
+}

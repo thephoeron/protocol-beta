@@ -1,0 +1,20 @@
+file {
+  name: "google/protobuf/unittest_lite_edition_2024.proto"
+  package: "proto2_unittest"
+  enum_type {
+    name: "EnumNameStringView"
+    value {
+      name: "ENUM_NAME_STRING_VIEW_DEFAULT"
+      number: 0
+    }
+    value {
+      name: "ENUM_NAME_STRING_VIEW_ANOTHER_VALUE"
+      number: 1
+    }
+  }
+  options {
+    optimize_for: LITE_RUNTIME
+  }
+  syntax: "editions"
+  edition: EDITION_2024
+}

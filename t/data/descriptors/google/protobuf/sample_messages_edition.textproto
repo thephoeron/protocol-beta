@@ -1,0 +1,2527 @@
+file {
+  name: "google/protobuf/sample_messages_edition.proto"
+  package: "protobuf_test_messages.edition"
+  message_type {
+    name: "TestAllTypesEdition"
+    field {
+      name: "optional_int32"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "optionalInt32"
+    }
+    field {
+      name: "optional_int64"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT64
+      json_name: "optionalInt64"
+    }
+    field {
+      name: "optional_uint32"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT32
+      json_name: "optionalUint32"
+    }
+    field {
+      name: "optional_uint64"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT64
+      json_name: "optionalUint64"
+    }
+    field {
+      name: "optional_sint32"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT32
+      json_name: "optionalSint32"
+    }
+    field {
+      name: "optional_sint64"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT64
+      json_name: "optionalSint64"
+    }
+    field {
+      name: "optional_fixed32"
+      number: 7
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED32
+      json_name: "optionalFixed32"
+    }
+    field {
+      name: "optional_fixed64"
+      number: 8
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED64
+      json_name: "optionalFixed64"
+    }
+    field {
+      name: "optional_sfixed32"
+      number: 9
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED32
+      json_name: "optionalSfixed32"
+    }
+    field {
+      name: "optional_sfixed64"
+      number: 10
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED64
+      json_name: "optionalSfixed64"
+    }
+    field {
+      name: "optional_float"
+      number: 11
+      label: LABEL_OPTIONAL
+      type: TYPE_FLOAT
+      json_name: "optionalFloat"
+    }
+    field {
+      name: "optional_double"
+      number: 12
+      label: LABEL_OPTIONAL
+      type: TYPE_DOUBLE
+      json_name: "optionalDouble"
+    }
+    field {
+      name: "optional_bool"
+      number: 13
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      json_name: "optionalBool"
+    }
+    field {
+      name: "optional_string"
+      number: 14
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "optionalString"
+    }
+    field {
+      name: "optional_bytes"
+      number: 15
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      json_name: "optionalBytes"
+    }
+    field {
+      name: "optional_nested_message"
+      number: 18
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.NestedMessage"
+      json_name: "optionalNestedMessage"
+    }
+    field {
+      name: "optional_foreign_message"
+      number: 19
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.ForeignMessageEdition"
+      json_name: "optionalForeignMessage"
+    }
+    field {
+      name: "optional_nested_enum"
+      number: 21
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.NestedEnum"
+      json_name: "optionalNestedEnum"
+    }
+    field {
+      name: "optional_foreign_enum"
+      number: 22
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".protobuf_test_messages.edition.ForeignEnumEdition"
+      json_name: "optionalForeignEnum"
+    }
+    field {
+      name: "optional_string_piece"
+      number: 24
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "optionalStringPiece"
+    }
+    field {
+      name: "optional_cord"
+      number: 25
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        features {
+          [pb.cpp] {
+            string_type: CORD
+          }
+        }
+      }
+      json_name: "optionalCord"
+    }
+    field {
+      name: "recursive_message"
+      number: 27
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition"
+      json_name: "recursiveMessage"
+    }
+    field {
+      name: "repeated_int32"
+      number: 31
+      label: LABEL_REPEATED
+      type: TYPE_INT32
+      json_name: "repeatedInt32"
+    }
+    field {
+      name: "repeated_int64"
+      number: 32
+      label: LABEL_REPEATED
+      type: TYPE_INT64
+      json_name: "repeatedInt64"
+    }
+    field {
+      name: "repeated_uint32"
+      number: 33
+      label: LABEL_REPEATED
+      type: TYPE_UINT32
+      json_name: "repeatedUint32"
+    }
+    field {
+      name: "repeated_uint64"
+      number: 34
+      label: LABEL_REPEATED
+      type: TYPE_UINT64
+      json_name: "repeatedUint64"
+    }
+    field {
+      name: "repeated_sint32"
+      number: 35
+      label: LABEL_REPEATED
+      type: TYPE_SINT32
+      json_name: "repeatedSint32"
+    }
+    field {
+      name: "repeated_sint64"
+      number: 36
+      label: LABEL_REPEATED
+      type: TYPE_SINT64
+      json_name: "repeatedSint64"
+    }
+    field {
+      name: "repeated_fixed32"
+      number: 37
+      label: LABEL_REPEATED
+      type: TYPE_FIXED32
+      json_name: "repeatedFixed32"
+    }
+    field {
+      name: "repeated_fixed64"
+      number: 38
+      label: LABEL_REPEATED
+      type: TYPE_FIXED64
+      json_name: "repeatedFixed64"
+    }
+    field {
+      name: "repeated_sfixed32"
+      number: 39
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED32
+      json_name: "repeatedSfixed32"
+    }
+    field {
+      name: "repeated_sfixed64"
+      number: 40
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED64
+      json_name: "repeatedSfixed64"
+    }
+    field {
+      name: "repeated_float"
+      number: 41
+      label: LABEL_REPEATED
+      type: TYPE_FLOAT
+      json_name: "repeatedFloat"
+    }
+    field {
+      name: "repeated_double"
+      number: 42
+      label: LABEL_REPEATED
+      type: TYPE_DOUBLE
+      json_name: "repeatedDouble"
+    }
+    field {
+      name: "repeated_bool"
+      number: 43
+      label: LABEL_REPEATED
+      type: TYPE_BOOL
+      json_name: "repeatedBool"
+    }
+    field {
+      name: "repeated_string"
+      number: 44
+      label: LABEL_REPEATED
+      type: TYPE_STRING
+      json_name: "repeatedString"
+    }
+    field {
+      name: "repeated_bytes"
+      number: 45
+      label: LABEL_REPEATED
+      type: TYPE_BYTES
+      json_name: "repeatedBytes"
+    }
+    field {
+      name: "repeated_nested_message"
+      number: 48
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.NestedMessage"
+      json_name: "repeatedNestedMessage"
+    }
+    field {
+      name: "repeated_foreign_message"
+      number: 49
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.ForeignMessageEdition"
+      json_name: "repeatedForeignMessage"
+    }
+    field {
+      name: "repeated_nested_enum"
+      number: 51
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.NestedEnum"
+      json_name: "repeatedNestedEnum"
+    }
+    field {
+      name: "repeated_foreign_enum"
+      number: 52
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".protobuf_test_messages.edition.ForeignEnumEdition"
+      json_name: "repeatedForeignEnum"
+    }
+    field {
+      name: "repeated_string_piece"
+      number: 54
+      label: LABEL_REPEATED
+      type: TYPE_STRING
+      json_name: "repeatedStringPiece"
+    }
+    field {
+      name: "repeated_cord"
+      number: 55
+      label: LABEL_REPEATED
+      type: TYPE_STRING
+      options {
+        features {
+          [pb.cpp] {
+            string_type: CORD
+          }
+        }
+      }
+      json_name: "repeatedCord"
+    }
+    field {
+      name: "packed_int32"
+      number: 75
+      label: LABEL_REPEATED
+      type: TYPE_INT32
+      options {
+        features {
+          repeated_field_encoding: PACKED
+        }
+      }
+      json_name: "packedInt32"
+    }
+    field {
+      name: "packed_int64"
+      number: 76
+      label: LABEL_REPEATED
+      type: TYPE_INT64
+      options {
+        features {
+          repeated_field_encoding: PACKED
+        }
+      }
+      json_name: "packedInt64"
+    }
+    field {
+      name: "packed_uint32"
+      number: 77
+      label: LABEL_REPEATED
+      type: TYPE_UINT32
+      options {
+        features {
+          repeated_field_encoding: PACKED
+        }
+      }
+      json_name: "packedUint32"
+    }
+    field {
+      name: "packed_uint64"
+      number: 78
+      label: LABEL_REPEATED
+      type: TYPE_UINT64
+      options {
+        features {
+          repeated_field_encoding: PACKED
+        }
+      }
+      json_name: "packedUint64"
+    }
+    field {
+      name: "packed_sint32"
+      number: 79
+      label: LABEL_REPEATED
+      type: TYPE_SINT32
+      options {
+        features {
+          repeated_field_encoding: PACKED
+        }
+      }
+      json_name: "packedSint32"
+    }
+    field {
+      name: "packed_sint64"
+      number: 80
+      label: LABEL_REPEATED
+      type: TYPE_SINT64
+      options {
+        features {
+          repeated_field_encoding: PACKED
+        }
+      }
+      json_name: "packedSint64"
+    }
+    field {
+      name: "packed_fixed32"
+      number: 81
+      label: LABEL_REPEATED
+      type: TYPE_FIXED32
+      options {
+        features {
+          repeated_field_encoding: PACKED
+        }
+      }
+      json_name: "packedFixed32"
+    }
+    field {
+      name: "packed_fixed64"
+      number: 82
+      label: LABEL_REPEATED
+      type: TYPE_FIXED64
+      options {
+        features {
+          repeated_field_encoding: PACKED
+        }
+      }
+      json_name: "packedFixed64"
+    }
+    field {
+      name: "packed_sfixed32"
+      number: 83
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED32
+      options {
+        features {
+          repeated_field_encoding: PACKED
+        }
+      }
+      json_name: "packedSfixed32"
+    }
+    field {
+      name: "packed_sfixed64"
+      number: 84
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED64
+      options {
+        features {
+          repeated_field_encoding: PACKED
+        }
+      }
+      json_name: "packedSfixed64"
+    }
+    field {
+      name: "packed_float"
+      number: 85
+      label: LABEL_REPEATED
+      type: TYPE_FLOAT
+      options {
+        features {
+          repeated_field_encoding: PACKED
+        }
+      }
+      json_name: "packedFloat"
+    }
+    field {
+      name: "packed_double"
+      number: 86
+      label: LABEL_REPEATED
+      type: TYPE_DOUBLE
+      options {
+        features {
+          repeated_field_encoding: PACKED
+        }
+      }
+      json_name: "packedDouble"
+    }
+    field {
+      name: "packed_bool"
+      number: 87
+      label: LABEL_REPEATED
+      type: TYPE_BOOL
+      options {
+        features {
+          repeated_field_encoding: PACKED
+        }
+      }
+      json_name: "packedBool"
+    }
+    field {
+      name: "packed_nested_enum"
+      number: 88
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.NestedEnum"
+      options {
+        features {
+          repeated_field_encoding: PACKED
+        }
+      }
+      json_name: "packedNestedEnum"
+    }
+    field {
+      name: "unpacked_int32"
+      number: 89
+      label: LABEL_REPEATED
+      type: TYPE_INT32
+      options {
+        features {
+          repeated_field_encoding: EXPANDED
+        }
+      }
+      json_name: "unpackedInt32"
+    }
+    field {
+      name: "unpacked_int64"
+      number: 90
+      label: LABEL_REPEATED
+      type: TYPE_INT64
+      options {
+        features {
+          repeated_field_encoding: EXPANDED
+        }
+      }
+      json_name: "unpackedInt64"
+    }
+    field {
+      name: "unpacked_uint32"
+      number: 91
+      label: LABEL_REPEATED
+      type: TYPE_UINT32
+      options {
+        features {
+          repeated_field_encoding: EXPANDED
+        }
+      }
+      json_name: "unpackedUint32"
+    }
+    field {
+      name: "unpacked_uint64"
+      number: 92
+      label: LABEL_REPEATED
+      type: TYPE_UINT64
+      options {
+        features {
+          repeated_field_encoding: EXPANDED
+        }
+      }
+      json_name: "unpackedUint64"
+    }
+    field {
+      name: "unpacked_sint32"
+      number: 93
+      label: LABEL_REPEATED
+      type: TYPE_SINT32
+      options {
+        features {
+          repeated_field_encoding: EXPANDED
+        }
+      }
+      json_name: "unpackedSint32"
+    }
+    field {
+      name: "unpacked_sint64"
+      number: 94
+      label: LABEL_REPEATED
+      type: TYPE_SINT64
+      options {
+        features {
+          repeated_field_encoding: EXPANDED
+        }
+      }
+      json_name: "unpackedSint64"
+    }
+    field {
+      name: "unpacked_fixed32"
+      number: 95
+      label: LABEL_REPEATED
+      type: TYPE_FIXED32
+      options {
+        features {
+          repeated_field_encoding: EXPANDED
+        }
+      }
+      json_name: "unpackedFixed32"
+    }
+    field {
+      name: "unpacked_fixed64"
+      number: 96
+      label: LABEL_REPEATED
+      type: TYPE_FIXED64
+      options {
+        features {
+          repeated_field_encoding: EXPANDED
+        }
+      }
+      json_name: "unpackedFixed64"
+    }
+    field {
+      name: "unpacked_sfixed32"
+      number: 97
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED32
+      options {
+        features {
+          repeated_field_encoding: EXPANDED
+        }
+      }
+      json_name: "unpackedSfixed32"
+    }
+    field {
+      name: "unpacked_sfixed64"
+      number: 98
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED64
+      options {
+        features {
+          repeated_field_encoding: EXPANDED
+        }
+      }
+      json_name: "unpackedSfixed64"
+    }
+    field {
+      name: "unpacked_float"
+      number: 99
+      label: LABEL_REPEATED
+      type: TYPE_FLOAT
+      options {
+        features {
+          repeated_field_encoding: EXPANDED
+        }
+      }
+      json_name: "unpackedFloat"
+    }
+    field {
+      name: "unpacked_double"
+      number: 100
+      label: LABEL_REPEATED
+      type: TYPE_DOUBLE
+      options {
+        features {
+          repeated_field_encoding: EXPANDED
+        }
+      }
+      json_name: "unpackedDouble"
+    }
+    field {
+      name: "unpacked_bool"
+      number: 101
+      label: LABEL_REPEATED
+      type: TYPE_BOOL
+      options {
+        features {
+          repeated_field_encoding: EXPANDED
+        }
+      }
+      json_name: "unpackedBool"
+    }
+    field {
+      name: "unpacked_nested_enum"
+      number: 102
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.NestedEnum"
+      options {
+        features {
+          repeated_field_encoding: EXPANDED
+        }
+      }
+      json_name: "unpackedNestedEnum"
+    }
+    field {
+      name: "map_int32_int32"
+      number: 56
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapInt32Int32Entry"
+      json_name: "mapInt32Int32"
+    }
+    field {
+      name: "map_int64_int64"
+      number: 57
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapInt64Int64Entry"
+      json_name: "mapInt64Int64"
+    }
+    field {
+      name: "map_uint32_uint32"
+      number: 58
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapUint32Uint32Entry"
+      json_name: "mapUint32Uint32"
+    }
+    field {
+      name: "map_uint64_uint64"
+      number: 59
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapUint64Uint64Entry"
+      json_name: "mapUint64Uint64"
+    }
+    field {
+      name: "map_sint32_sint32"
+      number: 60
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapSint32Sint32Entry"
+      json_name: "mapSint32Sint32"
+    }
+    field {
+      name: "map_sint64_sint64"
+      number: 61
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapSint64Sint64Entry"
+      json_name: "mapSint64Sint64"
+    }
+    field {
+      name: "map_fixed32_fixed32"
+      number: 62
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapFixed32Fixed32Entry"
+      json_name: "mapFixed32Fixed32"
+    }
+    field {
+      name: "map_fixed64_fixed64"
+      number: 63
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapFixed64Fixed64Entry"
+      json_name: "mapFixed64Fixed64"
+    }
+    field {
+      name: "map_sfixed32_sfixed32"
+      number: 64
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapSfixed32Sfixed32Entry"
+      json_name: "mapSfixed32Sfixed32"
+    }
+    field {
+      name: "map_sfixed64_sfixed64"
+      number: 65
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapSfixed64Sfixed64Entry"
+      json_name: "mapSfixed64Sfixed64"
+    }
+    field {
+      name: "map_int32_float"
+      number: 66
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapInt32FloatEntry"
+      json_name: "mapInt32Float"
+    }
+    field {
+      name: "map_int32_double"
+      number: 67
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapInt32DoubleEntry"
+      json_name: "mapInt32Double"
+    }
+    field {
+      name: "map_bool_bool"
+      number: 68
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapBoolBoolEntry"
+      json_name: "mapBoolBool"
+    }
+    field {
+      name: "map_string_string"
+      number: 69
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapStringStringEntry"
+      json_name: "mapStringString"
+    }
+    field {
+      name: "map_string_bytes"
+      number: 70
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapStringBytesEntry"
+      json_name: "mapStringBytes"
+    }
+    field {
+      name: "map_string_nested_message"
+      number: 71
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapStringNestedMessageEntry"
+      json_name: "mapStringNestedMessage"
+    }
+    field {
+      name: "map_string_foreign_message"
+      number: 72
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapStringForeignMessageEntry"
+      json_name: "mapStringForeignMessage"
+    }
+    field {
+      name: "map_string_nested_enum"
+      number: 73
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapStringNestedEnumEntry"
+      json_name: "mapStringNestedEnum"
+    }
+    field {
+      name: "map_string_foreign_enum"
+      number: 74
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MapStringForeignEnumEntry"
+      json_name: "mapStringForeignEnum"
+    }
+    field {
+      name: "oneof_uint32"
+      number: 111
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT32
+      oneof_index: 0
+      json_name: "oneofUint32"
+    }
+    field {
+      name: "oneof_nested_message"
+      number: 112
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.NestedMessage"
+      oneof_index: 0
+      json_name: "oneofNestedMessage"
+    }
+    field {
+      name: "oneof_string"
+      number: 113
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 0
+      json_name: "oneofString"
+    }
+    field {
+      name: "oneof_bytes"
+      number: 114
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      oneof_index: 0
+      json_name: "oneofBytes"
+    }
+    field {
+      name: "oneof_bool"
+      number: 115
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      oneof_index: 0
+      json_name: "oneofBool"
+    }
+    field {
+      name: "oneof_uint64"
+      number: 116
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT64
+      oneof_index: 0
+      json_name: "oneofUint64"
+    }
+    field {
+      name: "oneof_float"
+      number: 117
+      label: LABEL_OPTIONAL
+      type: TYPE_FLOAT
+      oneof_index: 0
+      json_name: "oneofFloat"
+    }
+    field {
+      name: "oneof_double"
+      number: 118
+      label: LABEL_OPTIONAL
+      type: TYPE_DOUBLE
+      oneof_index: 0
+      json_name: "oneofDouble"
+    }
+    field {
+      name: "oneof_enum"
+      number: 119
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.NestedEnum"
+      oneof_index: 0
+      json_name: "oneofEnum"
+    }
+    field {
+      name: "data"
+      number: 201
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.Data"
+      options {
+        features {
+          message_encoding: DELIMITED
+        }
+      }
+      json_name: "data"
+    }
+    field {
+      name: "default_int32"
+      number: 241
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      default_value: "-123456789"
+      json_name: "defaultInt32"
+    }
+    field {
+      name: "default_int64"
+      number: 242
+      label: LABEL_OPTIONAL
+      type: TYPE_INT64
+      default_value: "-9123456789123456789"
+      json_name: "defaultInt64"
+    }
+    field {
+      name: "default_uint32"
+      number: 243
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT32
+      default_value: "2123456789"
+      json_name: "defaultUint32"
+    }
+    field {
+      name: "default_uint64"
+      number: 244
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT64
+      default_value: "10123456789123456789"
+      json_name: "defaultUint64"
+    }
+    field {
+      name: "default_sint32"
+      number: 245
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT32
+      default_value: "-123456789"
+      json_name: "defaultSint32"
+    }
+    field {
+      name: "default_sint64"
+      number: 246
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT64
+      default_value: "-9123456789123456789"
+      json_name: "defaultSint64"
+    }
+    field {
+      name: "default_fixed32"
+      number: 247
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED32
+      default_value: "2123456789"
+      json_name: "defaultFixed32"
+    }
+    field {
+      name: "default_fixed64"
+      number: 248
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED64
+      default_value: "10123456789123456789"
+      json_name: "defaultFixed64"
+    }
+    field {
+      name: "default_sfixed32"
+      number: 249
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED32
+      default_value: "-123456789"
+      json_name: "defaultSfixed32"
+    }
+    field {
+      name: "default_sfixed64"
+      number: 250
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED64
+      default_value: "-9123456789123456789"
+      json_name: "defaultSfixed64"
+    }
+    field {
+      name: "default_float"
+      number: 251
+      label: LABEL_OPTIONAL
+      type: TYPE_FLOAT
+      default_value: "9e+09"
+      json_name: "defaultFloat"
+    }
+    field {
+      name: "default_double"
+      number: 252
+      label: LABEL_OPTIONAL
+      type: TYPE_DOUBLE
+      default_value: "7e+22"
+      json_name: "defaultDouble"
+    }
+    field {
+      name: "default_bool"
+      number: 253
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      default_value: "true"
+      json_name: "defaultBool"
+    }
+    field {
+      name: "default_string"
+      number: 254
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      default_value: "Rosebud"
+      json_name: "defaultString"
+    }
+    field {
+      name: "default_bytes"
+      number: 255
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      default_value: "joshua"
+      json_name: "defaultBytes"
+    }
+    field {
+      name: "fieldname1"
+      number: 401
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "fieldname1"
+    }
+    field {
+      name: "field_name2"
+      number: 402
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "fieldName2"
+    }
+    field {
+      name: "_field_name3"
+      number: 403
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "FieldName3"
+    }
+    field {
+      name: "field__name4_"
+      number: 404
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "fieldName4"
+    }
+    field {
+      name: "field0name5"
+      number: 405
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "field0name5"
+    }
+    field {
+      name: "field_0_name6"
+      number: 406
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "field0Name6"
+    }
+    field {
+      name: "fieldName7"
+      number: 407
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "fieldName7"
+    }
+    field {
+      name: "FieldName8"
+      number: 408
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "FieldName8"
+    }
+    field {
+      name: "field_Name9"
+      number: 409
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "fieldName9"
+    }
+    field {
+      name: "Field_Name10"
+      number: 410
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "FieldName10"
+    }
+    field {
+      name: "FIELD_NAME11"
+      number: 411
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "FIELDNAME11"
+    }
+    field {
+      name: "FIELD_name12"
+      number: 412
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "FIELDName12"
+    }
+    field {
+      name: "__field_name13"
+      number: 413
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "FieldName13"
+    }
+    field {
+      name: "__Field_name14"
+      number: 414
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "FieldName14"
+    }
+    field {
+      name: "field__name15"
+      number: 415
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "fieldName15"
+    }
+    field {
+      name: "field__Name16"
+      number: 416
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "fieldName16"
+    }
+    field {
+      name: "field_name17__"
+      number: 417
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "fieldName17"
+    }
+    field {
+      name: "Field_name18__"
+      number: 418
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+      json_name: "FieldName18"
+    }
+    nested_type {
+      name: "NestedMessage"
+      field {
+        name: "a"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "a"
+      }
+      field {
+        name: "corecursive"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".protobuf_test_messages.edition.TestAllTypesEdition"
+        json_name: "corecursive"
+      }
+    }
+    nested_type {
+      name: "MapInt32Int32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt64Int64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_INT64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapUint32Uint32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_UINT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_UINT32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapUint64Uint64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_UINT64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_UINT64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapSint32Sint32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_SINT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_SINT32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapSint64Sint64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_SINT64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_SINT64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapFixed32Fixed32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_FIXED32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_FIXED32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapFixed64Fixed64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_FIXED64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_FIXED64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapSfixed32Sfixed32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_SFIXED32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_SFIXED32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapSfixed64Sfixed64Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_SFIXED64
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_SFIXED64
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt32FloatEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_FLOAT
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt32DoubleEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_DOUBLE
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapBoolBoolEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_BOOL
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_BOOL
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapStringStringEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapStringBytesEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_BYTES
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapStringNestedMessageEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.NestedMessage"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapStringForeignMessageEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".protobuf_test_messages.edition.ForeignMessageEdition"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapStringNestedEnumEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_ENUM
+        type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.NestedEnum"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapStringForeignEnumEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_ENUM
+        type_name: ".protobuf_test_messages.edition.ForeignEnumEdition"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "Data"
+      field {
+        name: "group_int32"
+        number: 202
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "groupInt32"
+      }
+      field {
+        name: "group_uint32"
+        number: 203
+        label: LABEL_OPTIONAL
+        type: TYPE_UINT32
+        json_name: "groupUint32"
+      }
+    }
+    nested_type {
+      name: "MessageSetCorrect"
+      extension_range {
+        start: 4
+        end: 2147483647
+      }
+      options {
+        message_set_wire_format: true
+      }
+    }
+    nested_type {
+      name: "MessageSetCorrectExtension1"
+      field {
+        name: "str"
+        number: 25
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "str"
+      }
+      extension {
+        name: "message_set_extension"
+        extendee: ".protobuf_test_messages.edition.TestAllTypesEdition.MessageSetCorrect"
+        number: 1547769
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MessageSetCorrectExtension1"
+        json_name: "messageSetExtension"
+      }
+    }
+    nested_type {
+      name: "MessageSetCorrectExtension2"
+      field {
+        name: "i"
+        number: 9
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "i"
+      }
+      extension {
+        name: "message_set_extension"
+        extendee: ".protobuf_test_messages.edition.TestAllTypesEdition.MessageSetCorrect"
+        number: 4135312
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".protobuf_test_messages.edition.TestAllTypesEdition.MessageSetCorrectExtension2"
+        json_name: "messageSetExtension"
+      }
+    }
+    enum_type {
+      name: "NestedEnum"
+      value {
+        name: "FOO"
+        number: 0
+      }
+      value {
+        name: "BAR"
+        number: 1
+      }
+      value {
+        name: "BAZ"
+        number: 2
+      }
+      value {
+        name: "NEG"
+        number: -1
+      }
+    }
+    extension_range {
+      start: 120
+      end: 201
+    }
+    oneof_decl {
+      name: "oneof_field"
+    }
+    reserved_range {
+      start: 1000
+      end: 10000
+    }
+  }
+  message_type {
+    name: "ForeignMessageEdition"
+    field {
+      name: "c"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "c"
+    }
+  }
+  message_type {
+    name: "UnknownToTestAllTypes"
+    field {
+      name: "optional_int32"
+      number: 1001
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "optionalInt32"
+    }
+    field {
+      name: "optional_string"
+      number: 1002
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "optionalString"
+    }
+    field {
+      name: "nested_message"
+      number: 1003
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.ForeignMessageEdition"
+      json_name: "nestedMessage"
+    }
+    field {
+      name: "optionalgroup"
+      number: 1004
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.UnknownToTestAllTypes.OptionalGroup"
+      options {
+        features {
+          message_encoding: DELIMITED
+        }
+      }
+      json_name: "optionalgroup"
+    }
+    field {
+      name: "optional_bool"
+      number: 1006
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      json_name: "optionalBool"
+    }
+    field {
+      name: "repeated_int32"
+      number: 1011
+      label: LABEL_REPEATED
+      type: TYPE_INT32
+      json_name: "repeatedInt32"
+    }
+    nested_type {
+      name: "OptionalGroup"
+      field {
+        name: "a"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "a"
+      }
+    }
+  }
+  message_type {
+    name: "NullHypothesisEdition"
+  }
+  message_type {
+    name: "EnumOnlyEdition"
+    enum_type {
+      name: "Bool"
+      value {
+        name: "kFalse"
+        number: 0
+      }
+      value {
+        name: "kTrue"
+        number: 1
+      }
+      options {
+        features {
+          enforce_naming_style: STYLE_LEGACY
+        }
+      }
+    }
+  }
+  message_type {
+    name: "OneStringEdition"
+    field {
+      name: "data"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "data"
+    }
+  }
+  message_type {
+    name: "ProtoWithKeywords"
+    field {
+      name: "inline"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "inline"
+    }
+    field {
+      name: "concept"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "concept"
+    }
+    field {
+      name: "requires"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_STRING
+      json_name: "requires"
+    }
+  }
+  message_type {
+    name: "TestAllRequiredTypesEdition"
+    field {
+      name: "required_int32"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredInt32"
+    }
+    field {
+      name: "required_int64"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT64
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredInt64"
+    }
+    field {
+      name: "required_uint32"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT32
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredUint32"
+    }
+    field {
+      name: "required_uint64"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT64
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredUint64"
+    }
+    field {
+      name: "required_sint32"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT32
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredSint32"
+    }
+    field {
+      name: "required_sint64"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT64
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredSint64"
+    }
+    field {
+      name: "required_fixed32"
+      number: 7
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED32
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredFixed32"
+    }
+    field {
+      name: "required_fixed64"
+      number: 8
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED64
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredFixed64"
+    }
+    field {
+      name: "required_sfixed32"
+      number: 9
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED32
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredSfixed32"
+    }
+    field {
+      name: "required_sfixed64"
+      number: 10
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED64
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredSfixed64"
+    }
+    field {
+      name: "required_float"
+      number: 11
+      label: LABEL_OPTIONAL
+      type: TYPE_FLOAT
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredFloat"
+    }
+    field {
+      name: "required_double"
+      number: 12
+      label: LABEL_OPTIONAL
+      type: TYPE_DOUBLE
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredDouble"
+    }
+    field {
+      name: "required_bool"
+      number: 13
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredBool"
+    }
+    field {
+      name: "required_string"
+      number: 14
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredString"
+    }
+    field {
+      name: "required_bytes"
+      number: 15
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredBytes"
+    }
+    field {
+      name: "required_nested_message"
+      number: 18
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllRequiredTypesEdition.NestedMessage"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredNestedMessage"
+    }
+    field {
+      name: "required_foreign_message"
+      number: 19
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.ForeignMessageEdition"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredForeignMessage"
+    }
+    field {
+      name: "required_nested_enum"
+      number: 21
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".protobuf_test_messages.edition.TestAllRequiredTypesEdition.NestedEnum"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredNestedEnum"
+    }
+    field {
+      name: "required_foreign_enum"
+      number: 22
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".protobuf_test_messages.edition.ForeignEnumEdition"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredForeignEnum"
+    }
+    field {
+      name: "required_string_piece"
+      number: 24
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredStringPiece"
+    }
+    field {
+      name: "required_cord"
+      number: 25
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+          [pb.cpp] {
+            string_type: CORD
+          }
+        }
+      }
+      json_name: "requiredCord"
+    }
+    field {
+      name: "recursive_message"
+      number: 27
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllRequiredTypesEdition"
+      json_name: "recursiveMessage"
+    }
+    field {
+      name: "optional_recursive_message"
+      number: 28
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllRequiredTypesEdition"
+      json_name: "optionalRecursiveMessage"
+    }
+    field {
+      name: "data"
+      number: 201
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition.TestAllRequiredTypesEdition.Data"
+      options {
+        features {
+          message_encoding: DELIMITED
+        }
+      }
+      json_name: "data"
+    }
+    field {
+      name: "default_int32"
+      number: 241
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      default_value: "-123456789"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultInt32"
+    }
+    field {
+      name: "default_int64"
+      number: 242
+      label: LABEL_OPTIONAL
+      type: TYPE_INT64
+      default_value: "-9123456789123456789"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultInt64"
+    }
+    field {
+      name: "default_uint32"
+      number: 243
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT32
+      default_value: "2123456789"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultUint32"
+    }
+    field {
+      name: "default_uint64"
+      number: 244
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT64
+      default_value: "10123456789123456789"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultUint64"
+    }
+    field {
+      name: "default_sint32"
+      number: 245
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT32
+      default_value: "-123456789"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultSint32"
+    }
+    field {
+      name: "default_sint64"
+      number: 246
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT64
+      default_value: "-9123456789123456789"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultSint64"
+    }
+    field {
+      name: "default_fixed32"
+      number: 247
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED32
+      default_value: "2123456789"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultFixed32"
+    }
+    field {
+      name: "default_fixed64"
+      number: 248
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED64
+      default_value: "10123456789123456789"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultFixed64"
+    }
+    field {
+      name: "default_sfixed32"
+      number: 249
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED32
+      default_value: "-123456789"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultSfixed32"
+    }
+    field {
+      name: "default_sfixed64"
+      number: 250
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED64
+      default_value: "-9123456789123456789"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultSfixed64"
+    }
+    field {
+      name: "default_float"
+      number: 251
+      label: LABEL_OPTIONAL
+      type: TYPE_FLOAT
+      default_value: "9e+09"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultFloat"
+    }
+    field {
+      name: "default_double"
+      number: 252
+      label: LABEL_OPTIONAL
+      type: TYPE_DOUBLE
+      default_value: "7e+22"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultDouble"
+    }
+    field {
+      name: "default_bool"
+      number: 253
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      default_value: "true"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultBool"
+    }
+    field {
+      name: "default_string"
+      number: 254
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      default_value: "Rosebud"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultString"
+    }
+    field {
+      name: "default_bytes"
+      number: 255
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      default_value: "joshua"
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "defaultBytes"
+    }
+    nested_type {
+      name: "NestedMessage"
+      field {
+        name: "a"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        options {
+          features {
+            field_presence: LEGACY_REQUIRED
+          }
+        }
+        json_name: "a"
+      }
+      field {
+        name: "corecursive"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".protobuf_test_messages.edition.TestAllRequiredTypesEdition"
+        options {
+          features {
+            field_presence: LEGACY_REQUIRED
+          }
+        }
+        json_name: "corecursive"
+      }
+      field {
+        name: "optional_corecursive"
+        number: 3
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".protobuf_test_messages.edition.TestAllRequiredTypesEdition"
+        json_name: "optionalCorecursive"
+      }
+    }
+    nested_type {
+      name: "Data"
+      field {
+        name: "group_int32"
+        number: 202
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        options {
+          features {
+            field_presence: LEGACY_REQUIRED
+          }
+        }
+        json_name: "groupInt32"
+      }
+      field {
+        name: "group_uint32"
+        number: 203
+        label: LABEL_OPTIONAL
+        type: TYPE_UINT32
+        options {
+          features {
+            field_presence: LEGACY_REQUIRED
+          }
+        }
+        json_name: "groupUint32"
+      }
+    }
+    nested_type {
+      name: "MessageSetCorrect"
+      extension_range {
+        start: 4
+        end: 2147483647
+      }
+      options {
+        message_set_wire_format: true
+      }
+    }
+    nested_type {
+      name: "MessageSetCorrectExtension1"
+      field {
+        name: "str"
+        number: 25
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        options {
+          features {
+            field_presence: LEGACY_REQUIRED
+          }
+        }
+        json_name: "str"
+      }
+      extension {
+        name: "message_set_extension"
+        extendee: ".protobuf_test_messages.edition.TestAllRequiredTypesEdition.MessageSetCorrect"
+        number: 1547769
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".protobuf_test_messages.edition.TestAllRequiredTypesEdition.MessageSetCorrectExtension1"
+        json_name: "messageSetExtension"
+      }
+    }
+    nested_type {
+      name: "MessageSetCorrectExtension2"
+      field {
+        name: "i"
+        number: 9
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        options {
+          features {
+            field_presence: LEGACY_REQUIRED
+          }
+        }
+        json_name: "i"
+      }
+      extension {
+        name: "message_set_extension"
+        extendee: ".protobuf_test_messages.edition.TestAllRequiredTypesEdition.MessageSetCorrect"
+        number: 4135312
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".protobuf_test_messages.edition.TestAllRequiredTypesEdition.MessageSetCorrectExtension2"
+        json_name: "messageSetExtension"
+      }
+    }
+    enum_type {
+      name: "NestedEnum"
+      value {
+        name: "FOO"
+        number: 0
+      }
+      value {
+        name: "BAR"
+        number: 1
+      }
+      value {
+        name: "BAZ"
+        number: 2
+      }
+      value {
+        name: "NEG"
+        number: -1
+      }
+    }
+    extension_range {
+      start: 120
+      end: 201
+    }
+    reserved_range {
+      start: 1000
+      end: 10000
+    }
+  }
+  enum_type {
+    name: "ForeignEnumEdition"
+    value {
+      name: "FOREIGN_FOO"
+      number: 0
+    }
+    value {
+      name: "FOREIGN_BAR"
+      number: 1
+    }
+    value {
+      name: "FOREIGN_BAZ"
+      number: 2
+    }
+  }
+  extension {
+    name: "extension_int32"
+    extendee: ".protobuf_test_messages.edition.TestAllTypesEdition"
+    number: 120
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    json_name: "extensionInt32"
+  }
+  options {
+    optimize_for: SPEED
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+  option_dependency: "google/protobuf/cpp_features.proto"
+}

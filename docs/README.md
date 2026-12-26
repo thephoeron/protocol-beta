@@ -15,6 +15,7 @@ The library is being built. These pages describe what exists so far; the
 | [Conditions](conditions.md) | Every error the library signals |
 | [Numbers and text](values.md) | Floating-point values a Lisp may lack, and strings |
 | [Messages](messages.md) | Message classes and their fields |
+| [Schemas](schemas.md) | Which `.proto` files are accepted, compared with `protoc` |
 | [Tests](tests.md) | How the library is tested, and what isn't covered |
 
 Every exported symbol has an entry on one of these pages, and a self-test

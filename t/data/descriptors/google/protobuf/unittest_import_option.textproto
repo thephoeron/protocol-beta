@@ -1,0 +1,30 @@
+file {
+  name: "google/protobuf/unittest_import_option.proto"
+  package: "proto2_unittest_import_option"
+  message_type {
+    name: "TestMessage"
+    field {
+      name: "field1"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        [proto2_unittest.field_opt1]: 3
+        [proto2_unittest_unlinked.field_opt1]: 3
+      }
+      json_name: "field1"
+    }
+    options {
+      [proto2_unittest.message_opt1]: 2
+      [proto2_unittest_unlinked.message_opt1]: 2
+    }
+  }
+  options {
+    [proto2_unittest.file_opt1]: 1
+    [proto2_unittest_unlinked.file_opt1]: 1
+  }
+  syntax: "editions"
+  edition: EDITION_2024
+  option_dependency: "google/protobuf/unittest_custom_options.proto"
+  option_dependency: "google/protobuf/unittest_custom_options_unlinked.proto"
+}

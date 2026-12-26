@@ -1,0 +1,51 @@
+file {
+  name: "google/protobuf/util/field_mask_util_test.proto"
+  package: "third_party_protobuf_util"
+  message_type {
+    name: "TestTrimMessageRepeatedField"
+    field {
+      name: "nested_message"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".third_party_protobuf_util.TestTrimMessageRepeatedField.NestedMessage"
+      json_name: "nestedMessage"
+    }
+    field {
+      name: "repeated_nested_message"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".third_party_protobuf_util.TestTrimMessageRepeatedField.NestedMessage"
+      json_name: "repeatedNestedMessage"
+    }
+    field {
+      name: "nested_message2"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".third_party_protobuf_util.TestTrimMessageRepeatedField.NestedMessage"
+      json_name: "nestedMessage2"
+    }
+    nested_type {
+      name: "NestedMessage"
+      field {
+        name: "f1"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "f1"
+      }
+      field {
+        name: "f2"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "f2"
+      }
+    }
+  }
+  options {
+    optimize_for: SPEED
+  }
+}

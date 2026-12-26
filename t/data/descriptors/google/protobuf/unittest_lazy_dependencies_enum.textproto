@@ -1,0 +1,33 @@
+file {
+  name: "google/protobuf/unittest_lazy_dependencies_enum.proto"
+  package: "proto2_unittest.lazy_imports"
+  enum_type {
+    name: "LazyEnum"
+    value {
+      name: "LAZY_ENUM_0"
+      number: 0
+    }
+    value {
+      name: "LAZY_ENUM_1"
+      number: 1
+    }
+    options {
+      features {
+        enforce_naming_style: STYLE_LEGACY
+      }
+    }
+  }
+  options {
+    java_outer_classname: "UnittestLazyImportsEnumProto"
+    optimize_for: SPEED
+    cc_generic_services: true
+    java_generic_services: true
+    py_generic_services: true
+    features {
+      enum_type: CLOSED
+      default_symbol_visibility: EXPORT_TOP_LEVEL
+    }
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+}

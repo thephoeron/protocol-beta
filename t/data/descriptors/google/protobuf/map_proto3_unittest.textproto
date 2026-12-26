@@ -1,0 +1,106 @@
+file {
+  name: "google/protobuf/map_proto3_unittest.proto"
+  package: "proto3_unittest"
+  message_type {
+    name: "TestProto3BytesMap"
+    field {
+      name: "map_bytes"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto3_unittest.TestProto3BytesMap.MapBytesEntry"
+      json_name: "mapBytes"
+    }
+    field {
+      name: "map_string"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto3_unittest.TestProto3BytesMap.MapStringEntry"
+      json_name: "mapString"
+    }
+    nested_type {
+      name: "MapBytesEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_BYTES
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapStringEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+  }
+  message_type {
+    name: "TestI32StrMap"
+    field {
+      name: "m_32_str"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto3_unittest.TestI32StrMap.M32StrEntry"
+      json_name: "m32Str"
+    }
+    nested_type {
+      name: "M32StrEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    options {
+      features {
+        enforce_naming_style: STYLE_LEGACY
+      }
+    }
+  }
+  options {
+    features {
+      field_presence: IMPLICIT
+    }
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+}

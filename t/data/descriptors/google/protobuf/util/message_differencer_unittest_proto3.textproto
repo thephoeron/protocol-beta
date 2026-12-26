@@ -1,0 +1,55 @@
+file {
+  name: "google/protobuf/util/message_differencer_unittest_proto3.proto"
+  package: "proto3_unittest"
+  message_type {
+    name: "TestNoPresenceField"
+    field {
+      name: "no_presence_bool"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      json_name: "noPresenceBool"
+    }
+    field {
+      name: "no_presence_nested"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto3_unittest.TestNoPresenceField"
+      json_name: "noPresenceNested"
+    }
+    field {
+      name: "no_presence_repeated_nested"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto3_unittest.TestNoPresenceField"
+      json_name: "noPresenceRepeatedNested"
+    }
+    field {
+      name: "no_presence_string"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "noPresenceString"
+    }
+    field {
+      name: "no_presence_bool2"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      json_name: "noPresenceBool2"
+    }
+    field {
+      name: "no_presence_bool3"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      json_name: "noPresenceBool3"
+    }
+  }
+  options {
+    optimize_for: SPEED
+  }
+  syntax: "proto3"
+}

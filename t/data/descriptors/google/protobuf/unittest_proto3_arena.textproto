@@ -1,0 +1,1035 @@
+file {
+  name: "google/protobuf/unittest_proto3_arena.proto"
+  package: "proto3_arena_unittest"
+  dependency: "google/protobuf/unittest_import.proto"
+  message_type {
+    name: "TestAllTypes"
+    field {
+      name: "optional_int32"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "optionalInt32"
+    }
+    field {
+      name: "optional_int64"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT64
+      json_name: "optionalInt64"
+    }
+    field {
+      name: "optional_uint32"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT32
+      json_name: "optionalUint32"
+    }
+    field {
+      name: "optional_uint64"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT64
+      json_name: "optionalUint64"
+    }
+    field {
+      name: "optional_sint32"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT32
+      json_name: "optionalSint32"
+    }
+    field {
+      name: "optional_sint64"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT64
+      json_name: "optionalSint64"
+    }
+    field {
+      name: "optional_fixed32"
+      number: 7
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED32
+      json_name: "optionalFixed32"
+    }
+    field {
+      name: "optional_fixed64"
+      number: 8
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED64
+      json_name: "optionalFixed64"
+    }
+    field {
+      name: "optional_sfixed32"
+      number: 9
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED32
+      json_name: "optionalSfixed32"
+    }
+    field {
+      name: "optional_sfixed64"
+      number: 10
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED64
+      json_name: "optionalSfixed64"
+    }
+    field {
+      name: "optional_float"
+      number: 11
+      label: LABEL_OPTIONAL
+      type: TYPE_FLOAT
+      json_name: "optionalFloat"
+    }
+    field {
+      name: "optional_double"
+      number: 12
+      label: LABEL_OPTIONAL
+      type: TYPE_DOUBLE
+      json_name: "optionalDouble"
+    }
+    field {
+      name: "optional_bool"
+      number: 13
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      json_name: "optionalBool"
+    }
+    field {
+      name: "optional_string"
+      number: 14
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "optionalString"
+    }
+    field {
+      name: "optional_bytes"
+      number: 15
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      json_name: "optionalBytes"
+    }
+    field {
+      name: "optional_nested_message"
+      number: 18
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto3_arena_unittest.TestAllTypes.NestedMessage"
+      json_name: "optionalNestedMessage"
+    }
+    field {
+      name: "optional_foreign_message"
+      number: 19
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto3_arena_unittest.ForeignMessage"
+      json_name: "optionalForeignMessage"
+    }
+    field {
+      name: "optional_import_message"
+      number: 20
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest_import.ImportMessage"
+      json_name: "optionalImportMessage"
+    }
+    field {
+      name: "optional_nested_enum"
+      number: 21
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".proto3_arena_unittest.TestAllTypes.NestedEnum"
+      json_name: "optionalNestedEnum"
+    }
+    field {
+      name: "optional_foreign_enum"
+      number: 22
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".proto3_arena_unittest.ForeignEnum"
+      json_name: "optionalForeignEnum"
+    }
+    field {
+      name: "optional_string_piece"
+      number: 24
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        ctype: STRING_PIECE
+      }
+      json_name: "optionalStringPiece"
+    }
+    field {
+      name: "optional_cord"
+      number: 25
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        ctype: CORD
+      }
+      json_name: "optionalCord"
+    }
+    field {
+      name: "optional_bytes_cord"
+      number: 86
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      options {
+        ctype: CORD
+      }
+      json_name: "optionalBytesCord"
+    }
+    field {
+      name: "optional_public_import_message"
+      number: 26
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest_import.PublicImportMessage"
+      json_name: "optionalPublicImportMessage"
+    }
+    field {
+      name: "optional_lazy_message"
+      number: 27
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto3_arena_unittest.TestAllTypes.NestedMessage"
+      options {
+        lazy: true
+      }
+      json_name: "optionalLazyMessage"
+    }
+    field {
+      name: "optional_unverified_lazy_message"
+      number: 28
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto3_arena_unittest.TestAllTypes.NestedMessage"
+      options {
+        unverified_lazy: true
+      }
+      json_name: "optionalUnverifiedLazyMessage"
+    }
+    field {
+      name: "optional_lazy_import_message"
+      number: 115
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest_import.ImportMessage"
+      options {
+        lazy: true
+      }
+      json_name: "optionalLazyImportMessage"
+    }
+    field {
+      name: "repeated_int32"
+      number: 31
+      label: LABEL_REPEATED
+      type: TYPE_INT32
+      json_name: "repeatedInt32"
+    }
+    field {
+      name: "repeated_int64"
+      number: 32
+      label: LABEL_REPEATED
+      type: TYPE_INT64
+      json_name: "repeatedInt64"
+    }
+    field {
+      name: "repeated_uint32"
+      number: 33
+      label: LABEL_REPEATED
+      type: TYPE_UINT32
+      json_name: "repeatedUint32"
+    }
+    field {
+      name: "repeated_uint64"
+      number: 34
+      label: LABEL_REPEATED
+      type: TYPE_UINT64
+      json_name: "repeatedUint64"
+    }
+    field {
+      name: "repeated_sint32"
+      number: 35
+      label: LABEL_REPEATED
+      type: TYPE_SINT32
+      json_name: "repeatedSint32"
+    }
+    field {
+      name: "repeated_sint64"
+      number: 36
+      label: LABEL_REPEATED
+      type: TYPE_SINT64
+      json_name: "repeatedSint64"
+    }
+    field {
+      name: "repeated_fixed32"
+      number: 37
+      label: LABEL_REPEATED
+      type: TYPE_FIXED32
+      json_name: "repeatedFixed32"
+    }
+    field {
+      name: "repeated_fixed64"
+      number: 38
+      label: LABEL_REPEATED
+      type: TYPE_FIXED64
+      json_name: "repeatedFixed64"
+    }
+    field {
+      name: "repeated_sfixed32"
+      number: 39
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED32
+      json_name: "repeatedSfixed32"
+    }
+    field {
+      name: "repeated_sfixed64"
+      number: 40
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED64
+      json_name: "repeatedSfixed64"
+    }
+    field {
+      name: "repeated_float"
+      number: 41
+      label: LABEL_REPEATED
+      type: TYPE_FLOAT
+      json_name: "repeatedFloat"
+    }
+    field {
+      name: "repeated_double"
+      number: 42
+      label: LABEL_REPEATED
+      type: TYPE_DOUBLE
+      json_name: "repeatedDouble"
+    }
+    field {
+      name: "repeated_bool"
+      number: 43
+      label: LABEL_REPEATED
+      type: TYPE_BOOL
+      json_name: "repeatedBool"
+    }
+    field {
+      name: "repeated_string"
+      number: 44
+      label: LABEL_REPEATED
+      type: TYPE_STRING
+      json_name: "repeatedString"
+    }
+    field {
+      name: "repeated_bytes"
+      number: 45
+      label: LABEL_REPEATED
+      type: TYPE_BYTES
+      json_name: "repeatedBytes"
+    }
+    field {
+      name: "proto3_optional_int32"
+      number: 116
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      oneof_index: 1
+      json_name: "proto3OptionalInt32"
+      proto3_optional: true
+    }
+    field {
+      name: "proto3_optional_int64"
+      number: 117
+      label: LABEL_OPTIONAL
+      type: TYPE_INT64
+      oneof_index: 2
+      json_name: "proto3OptionalInt64"
+      proto3_optional: true
+    }
+    field {
+      name: "proto3_optional_uint32"
+      number: 118
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT32
+      oneof_index: 3
+      json_name: "proto3OptionalUint32"
+      proto3_optional: true
+    }
+    field {
+      name: "proto3_optional_uint64"
+      number: 119
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT64
+      oneof_index: 4
+      json_name: "proto3OptionalUint64"
+      proto3_optional: true
+    }
+    field {
+      name: "proto3_optional_sint32"
+      number: 120
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT32
+      oneof_index: 5
+      json_name: "proto3OptionalSint32"
+      proto3_optional: true
+    }
+    field {
+      name: "proto3_optional_sint64"
+      number: 121
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT64
+      oneof_index: 6
+      json_name: "proto3OptionalSint64"
+      proto3_optional: true
+    }
+    field {
+      name: "proto3_optional_fixed32"
+      number: 122
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED32
+      oneof_index: 7
+      json_name: "proto3OptionalFixed32"
+      proto3_optional: true
+    }
+    field {
+      name: "proto3_optional_fixed64"
+      number: 123
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED64
+      oneof_index: 8
+      json_name: "proto3OptionalFixed64"
+      proto3_optional: true
+    }
+    field {
+      name: "proto3_optional_sfixed32"
+      number: 124
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED32
+      oneof_index: 9
+      json_name: "proto3OptionalSfixed32"
+      proto3_optional: true
+    }
+    field {
+      name: "proto3_optional_sfixed64"
+      number: 125
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED64
+      oneof_index: 10
+      json_name: "proto3OptionalSfixed64"
+      proto3_optional: true
+    }
+    field {
+      name: "proto3_optional_float"
+      number: 126
+      label: LABEL_OPTIONAL
+      type: TYPE_FLOAT
+      oneof_index: 11
+      json_name: "proto3OptionalFloat"
+      proto3_optional: true
+    }
+    field {
+      name: "proto3_optional_double"
+      number: 127
+      label: LABEL_OPTIONAL
+      type: TYPE_DOUBLE
+      oneof_index: 12
+      json_name: "proto3OptionalDouble"
+      proto3_optional: true
+    }
+    field {
+      name: "proto3_optional_bool"
+      number: 128
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      oneof_index: 13
+      json_name: "proto3OptionalBool"
+      proto3_optional: true
+    }
+    field {
+      name: "proto3_optional_string"
+      number: 129
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 14
+      json_name: "proto3OptionalString"
+      proto3_optional: true
+    }
+    field {
+      name: "proto3_optional_bytes"
+      number: 130
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      oneof_index: 15
+      json_name: "proto3OptionalBytes"
+      proto3_optional: true
+    }
+    field {
+      name: "repeated_nested_message"
+      number: 48
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto3_arena_unittest.TestAllTypes.NestedMessage"
+      json_name: "repeatedNestedMessage"
+    }
+    field {
+      name: "repeated_foreign_message"
+      number: 49
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto3_arena_unittest.ForeignMessage"
+      json_name: "repeatedForeignMessage"
+    }
+    field {
+      name: "repeated_import_message"
+      number: 50
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest_import.ImportMessage"
+      json_name: "repeatedImportMessage"
+    }
+    field {
+      name: "repeated_nested_enum"
+      number: 51
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto3_arena_unittest.TestAllTypes.NestedEnum"
+      json_name: "repeatedNestedEnum"
+    }
+    field {
+      name: "repeated_foreign_enum"
+      number: 52
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto3_arena_unittest.ForeignEnum"
+      json_name: "repeatedForeignEnum"
+    }
+    field {
+      name: "repeated_string_piece"
+      number: 54
+      label: LABEL_REPEATED
+      type: TYPE_STRING
+      options {
+        ctype: STRING_PIECE
+      }
+      json_name: "repeatedStringPiece"
+    }
+    field {
+      name: "repeated_cord"
+      number: 55
+      label: LABEL_REPEATED
+      type: TYPE_STRING
+      options {
+        ctype: CORD
+      }
+      json_name: "repeatedCord"
+    }
+    field {
+      name: "repeated_lazy_message"
+      number: 57
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto3_arena_unittest.TestAllTypes.NestedMessage"
+      json_name: "repeatedLazyMessage"
+    }
+    field {
+      name: "oneof_uint32"
+      number: 111
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT32
+      oneof_index: 0
+      json_name: "oneofUint32"
+    }
+    field {
+      name: "oneof_nested_message"
+      number: 112
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto3_arena_unittest.TestAllTypes.NestedMessage"
+      oneof_index: 0
+      json_name: "oneofNestedMessage"
+    }
+    field {
+      name: "oneof_string"
+      number: 113
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 0
+      json_name: "oneofString"
+    }
+    field {
+      name: "oneof_bytes"
+      number: 114
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      oneof_index: 0
+      json_name: "oneofBytes"
+    }
+    nested_type {
+      name: "NestedMessage"
+      field {
+        name: "bb"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "bb"
+      }
+    }
+    enum_type {
+      name: "NestedEnum"
+      value {
+        name: "ZERO"
+        number: 0
+      }
+      value {
+        name: "FOO"
+        number: 1
+      }
+      value {
+        name: "BAR"
+        number: 2
+      }
+      value {
+        name: "BAZ"
+        number: 3
+      }
+      value {
+        name: "NEG"
+        number: -1
+      }
+    }
+    oneof_decl {
+      name: "oneof_field"
+    }
+    oneof_decl {
+      name: "_proto3_optional_int32"
+    }
+    oneof_decl {
+      name: "_proto3_optional_int64"
+    }
+    oneof_decl {
+      name: "_proto3_optional_uint32"
+    }
+    oneof_decl {
+      name: "_proto3_optional_uint64"
+    }
+    oneof_decl {
+      name: "_proto3_optional_sint32"
+    }
+    oneof_decl {
+      name: "_proto3_optional_sint64"
+    }
+    oneof_decl {
+      name: "_proto3_optional_fixed32"
+    }
+    oneof_decl {
+      name: "_proto3_optional_fixed64"
+    }
+    oneof_decl {
+      name: "_proto3_optional_sfixed32"
+    }
+    oneof_decl {
+      name: "_proto3_optional_sfixed64"
+    }
+    oneof_decl {
+      name: "_proto3_optional_float"
+    }
+    oneof_decl {
+      name: "_proto3_optional_double"
+    }
+    oneof_decl {
+      name: "_proto3_optional_bool"
+    }
+    oneof_decl {
+      name: "_proto3_optional_string"
+    }
+    oneof_decl {
+      name: "_proto3_optional_bytes"
+    }
+  }
+  message_type {
+    name: "TestPackedTypes"
+    field {
+      name: "packed_int32"
+      number: 90
+      label: LABEL_REPEATED
+      type: TYPE_INT32
+      options {
+        packed: true
+      }
+      json_name: "packedInt32"
+    }
+    field {
+      name: "packed_int64"
+      number: 91
+      label: LABEL_REPEATED
+      type: TYPE_INT64
+      options {
+        packed: true
+      }
+      json_name: "packedInt64"
+    }
+    field {
+      name: "packed_uint32"
+      number: 92
+      label: LABEL_REPEATED
+      type: TYPE_UINT32
+      options {
+        packed: true
+      }
+      json_name: "packedUint32"
+    }
+    field {
+      name: "packed_uint64"
+      number: 93
+      label: LABEL_REPEATED
+      type: TYPE_UINT64
+      options {
+        packed: true
+      }
+      json_name: "packedUint64"
+    }
+    field {
+      name: "packed_sint32"
+      number: 94
+      label: LABEL_REPEATED
+      type: TYPE_SINT32
+      options {
+        packed: true
+      }
+      json_name: "packedSint32"
+    }
+    field {
+      name: "packed_sint64"
+      number: 95
+      label: LABEL_REPEATED
+      type: TYPE_SINT64
+      options {
+        packed: true
+      }
+      json_name: "packedSint64"
+    }
+    field {
+      name: "packed_fixed32"
+      number: 96
+      label: LABEL_REPEATED
+      type: TYPE_FIXED32
+      options {
+        packed: true
+      }
+      json_name: "packedFixed32"
+    }
+    field {
+      name: "packed_fixed64"
+      number: 97
+      label: LABEL_REPEATED
+      type: TYPE_FIXED64
+      options {
+        packed: true
+      }
+      json_name: "packedFixed64"
+    }
+    field {
+      name: "packed_sfixed32"
+      number: 98
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED32
+      options {
+        packed: true
+      }
+      json_name: "packedSfixed32"
+    }
+    field {
+      name: "packed_sfixed64"
+      number: 99
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED64
+      options {
+        packed: true
+      }
+      json_name: "packedSfixed64"
+    }
+    field {
+      name: "packed_float"
+      number: 100
+      label: LABEL_REPEATED
+      type: TYPE_FLOAT
+      options {
+        packed: true
+      }
+      json_name: "packedFloat"
+    }
+    field {
+      name: "packed_double"
+      number: 101
+      label: LABEL_REPEATED
+      type: TYPE_DOUBLE
+      options {
+        packed: true
+      }
+      json_name: "packedDouble"
+    }
+    field {
+      name: "packed_bool"
+      number: 102
+      label: LABEL_REPEATED
+      type: TYPE_BOOL
+      options {
+        packed: true
+      }
+      json_name: "packedBool"
+    }
+    field {
+      name: "packed_enum"
+      number: 103
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto3_arena_unittest.ForeignEnum"
+      options {
+        packed: true
+      }
+      json_name: "packedEnum"
+    }
+  }
+  message_type {
+    name: "TestUnpackedTypes"
+    field {
+      name: "repeated_int32"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_INT32
+      options {
+        packed: false
+      }
+      json_name: "repeatedInt32"
+    }
+    field {
+      name: "repeated_int64"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_INT64
+      options {
+        packed: false
+      }
+      json_name: "repeatedInt64"
+    }
+    field {
+      name: "repeated_uint32"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_UINT32
+      options {
+        packed: false
+      }
+      json_name: "repeatedUint32"
+    }
+    field {
+      name: "repeated_uint64"
+      number: 4
+      label: LABEL_REPEATED
+      type: TYPE_UINT64
+      options {
+        packed: false
+      }
+      json_name: "repeatedUint64"
+    }
+    field {
+      name: "repeated_sint32"
+      number: 5
+      label: LABEL_REPEATED
+      type: TYPE_SINT32
+      options {
+        packed: false
+      }
+      json_name: "repeatedSint32"
+    }
+    field {
+      name: "repeated_sint64"
+      number: 6
+      label: LABEL_REPEATED
+      type: TYPE_SINT64
+      options {
+        packed: false
+      }
+      json_name: "repeatedSint64"
+    }
+    field {
+      name: "repeated_fixed32"
+      number: 7
+      label: LABEL_REPEATED
+      type: TYPE_FIXED32
+      options {
+        packed: false
+      }
+      json_name: "repeatedFixed32"
+    }
+    field {
+      name: "repeated_fixed64"
+      number: 8
+      label: LABEL_REPEATED
+      type: TYPE_FIXED64
+      options {
+        packed: false
+      }
+      json_name: "repeatedFixed64"
+    }
+    field {
+      name: "repeated_sfixed32"
+      number: 9
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED32
+      options {
+        packed: false
+      }
+      json_name: "repeatedSfixed32"
+    }
+    field {
+      name: "repeated_sfixed64"
+      number: 10
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED64
+      options {
+        packed: false
+      }
+      json_name: "repeatedSfixed64"
+    }
+    field {
+      name: "repeated_float"
+      number: 11
+      label: LABEL_REPEATED
+      type: TYPE_FLOAT
+      options {
+        packed: false
+      }
+      json_name: "repeatedFloat"
+    }
+    field {
+      name: "repeated_double"
+      number: 12
+      label: LABEL_REPEATED
+      type: TYPE_DOUBLE
+      options {
+        packed: false
+      }
+      json_name: "repeatedDouble"
+    }
+    field {
+      name: "repeated_bool"
+      number: 13
+      label: LABEL_REPEATED
+      type: TYPE_BOOL
+      options {
+        packed: false
+      }
+      json_name: "repeatedBool"
+    }
+    field {
+      name: "repeated_nested_enum"
+      number: 14
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto3_arena_unittest.TestAllTypes.NestedEnum"
+      options {
+        packed: false
+      }
+      json_name: "repeatedNestedEnum"
+    }
+  }
+  message_type {
+    name: "NestedTestAllTypes"
+    field {
+      name: "child"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto3_arena_unittest.NestedTestAllTypes"
+      json_name: "child"
+    }
+    field {
+      name: "payload"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto3_arena_unittest.TestAllTypes"
+      json_name: "payload"
+    }
+    field {
+      name: "repeated_child"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto3_arena_unittest.NestedTestAllTypes"
+      json_name: "repeatedChild"
+    }
+    field {
+      name: "lazy_payload"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto3_arena_unittest.TestAllTypes"
+      options {
+        lazy: true
+      }
+      json_name: "lazyPayload"
+    }
+  }
+  message_type {
+    name: "ForeignMessage"
+    field {
+      name: "c"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "c"
+    }
+  }
+  message_type {
+    name: "TestEmptyMessage"
+  }
+  message_type {
+    name: "TestPickleNestedMessage"
+    nested_type {
+      name: "NestedMessage"
+      field {
+        name: "bb"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "bb"
+      }
+      nested_type {
+        name: "NestedNestedMessage"
+        field {
+          name: "cc"
+          number: 1
+          label: LABEL_OPTIONAL
+          type: TYPE_INT32
+          json_name: "cc"
+        }
+      }
+    }
+  }
+  enum_type {
+    name: "ForeignEnum"
+    value {
+      name: "FOREIGN_ZERO"
+      number: 0
+    }
+    value {
+      name: "FOREIGN_FOO"
+      number: 4
+    }
+    value {
+      name: "FOREIGN_BAR"
+      number: 5
+    }
+    value {
+      name: "FOREIGN_BAZ"
+      number: 6
+    }
+    value {
+      name: "FOREIGN_LARGE"
+      number: 123456
+    }
+  }
+  options {
+    cc_enable_arenas: true
+  }
+  syntax: "proto3"
+}

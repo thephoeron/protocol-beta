@@ -28,4 +28,10 @@
            ;; Messages
            #:message
            #:message-class
-           #:invalid-field-definition))
+           #:invalid-field-definition
+           ;; Schemas
+           #:schema-error
+           #:schema-error-file
+           #:schema-error-line
+           #:schema-error-column
+           #:schema-error-reason))

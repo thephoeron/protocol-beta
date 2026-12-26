@@ -1,0 +1,163 @@
+file {
+  name: "google/protobuf/api.proto"
+  package: "google.protobuf"
+  dependency: "google/protobuf/source_context.proto"
+  dependency: "google/protobuf/type.proto"
+  message_type {
+    name: "Api"
+    field {
+      name: "name"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "name"
+    }
+    field {
+      name: "methods"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Method"
+      json_name: "methods"
+    }
+    field {
+      name: "options"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Option"
+      json_name: "options"
+    }
+    field {
+      name: "version"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "version"
+    }
+    field {
+      name: "source_context"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.SourceContext"
+      json_name: "sourceContext"
+    }
+    field {
+      name: "mixins"
+      number: 6
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Mixin"
+      json_name: "mixins"
+    }
+    field {
+      name: "syntax"
+      number: 7
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".google.protobuf.Syntax"
+      json_name: "syntax"
+    }
+    field {
+      name: "edition"
+      number: 8
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "edition"
+    }
+  }
+  message_type {
+    name: "Method"
+    field {
+      name: "name"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "name"
+    }
+    field {
+      name: "request_type_url"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "requestTypeUrl"
+    }
+    field {
+      name: "request_streaming"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      json_name: "requestStreaming"
+    }
+    field {
+      name: "response_type_url"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "responseTypeUrl"
+    }
+    field {
+      name: "response_streaming"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      json_name: "responseStreaming"
+    }
+    field {
+      name: "options"
+      number: 6
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Option"
+      json_name: "options"
+    }
+    field {
+      name: "syntax"
+      number: 7
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".google.protobuf.Syntax"
+      options {
+        deprecated: true
+      }
+      json_name: "syntax"
+    }
+    field {
+      name: "edition"
+      number: 8
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        deprecated: true
+      }
+      json_name: "edition"
+    }
+  }
+  message_type {
+    name: "Mixin"
+    field {
+      name: "name"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "name"
+    }
+    field {
+      name: "root"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "root"
+    }
+  }
+  options {
+    java_package: "com.google.protobuf"
+    java_outer_classname: "ApiProto"
+    java_multiple_files: true
+    go_package: "google.golang.org/protobuf/types/known/apipb"
+    objc_class_prefix: "GPB"
+    csharp_namespace: "Google.Protobuf.WellKnownTypes"
+  }
+  syntax: "proto3"
+}

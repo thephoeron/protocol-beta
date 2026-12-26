@@ -13,7 +13,8 @@ protocol-beta-error
 │   ├── invalid-utf-8
 │   └── limit-exceeded
 ├── encode-error
-└── invalid-field-definition
+├── invalid-field-definition
+└── schema-error
 ```
 
 ## `protocol-beta-error`
@@ -121,3 +122,44 @@ A list of the names of the fields that were being written, outermost first.
 **Kind:** condition type, a subtype of `protocol-beta-error`.
 
 A message class was defined with slots that don't describe valid fields.
+
+## `schema-error`
+
+**Kind:** condition type, a subtype of `protocol-beta-error`.
+
+A `.proto` file can't be found or read, or isn't valid. The first error ends the
+work: the library doesn't collect several, as `protoc` does. [Schemas](schemas.md)
+says what is checked.
+
+```lisp
+(princ-to-string (make-condition 'schema-error :file "token.proto" :line 3 :column 12
+                                               :reason "Expected \";\"."))
+=> "token.proto:3:12: Expected \";\"."
+```
+
+### `schema-error-file`
+
+**Kind:** reader function of `schema-error`.
+
+The name of the file, as a string, or `nil`.
+
+### `schema-error-line`
+
+**Kind:** reader function of `schema-error`.
+
+The line where the trouble was found, counted from 1. It is `nil` if the trouble
+isn't in one place, as when the file is missing.
+
+### `schema-error-column`
+
+**Kind:** reader function of `schema-error`.
+
+The column where the trouble was found, counted from 1 in octets, or `nil`. A tab
+counts as one.
+
+### `schema-error-reason`
+
+**Kind:** reader function of `schema-error`.
+
+What is wrong, as a string that holds a sentence or two. The wording may change
+from one version to the next.

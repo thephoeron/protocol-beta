@@ -1,0 +1,212 @@
+file {
+  name: "google/protobuf/util/message_differencer_unittest.proto"
+  package: "proto2_unittest"
+  dependency: "google/protobuf/any.proto"
+  message_type {
+    name: "TestField"
+    field {
+      name: "a"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "a"
+    }
+    field {
+      name: "b"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "b"
+    }
+    field {
+      name: "c"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "c"
+    }
+    field {
+      name: "rc"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_INT32
+      json_name: "rc"
+    }
+    field {
+      name: "m"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestField"
+      json_name: "m"
+    }
+    field {
+      name: "rm"
+      number: 6
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestField"
+      json_name: "rm"
+    }
+    extension {
+      name: "tf"
+      extendee: ".proto2_unittest.TestDiffMessage"
+      number: 100
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestField"
+      json_name: "tf"
+    }
+  }
+  message_type {
+    name: "TestDiffMessage"
+    field {
+      name: "item"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_GROUP
+      type_name: ".proto2_unittest.TestDiffMessage.Item"
+      json_name: "item"
+    }
+    field {
+      name: "v"
+      number: 13
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        deprecated: true
+      }
+      json_name: "v"
+    }
+    field {
+      name: "w"
+      number: 14
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "w"
+    }
+    field {
+      name: "m"
+      number: 15
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestField"
+      json_name: "m"
+    }
+    field {
+      name: "rv"
+      number: 11
+      label: LABEL_REPEATED
+      type: TYPE_INT32
+      json_name: "rv"
+    }
+    field {
+      name: "rw"
+      number: 10
+      label: LABEL_REPEATED
+      type: TYPE_STRING
+      json_name: "rw"
+    }
+    field {
+      name: "rm"
+      number: 12
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestField"
+      options {
+        deprecated: true
+      }
+      json_name: "rm"
+    }
+    field {
+      name: "rany"
+      number: 16
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Any"
+      json_name: "rany"
+    }
+    nested_type {
+      name: "Item"
+      field {
+        name: "a"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "a"
+      }
+      field {
+        name: "b"
+        number: 4
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "b"
+      }
+      field {
+        name: "ra"
+        number: 3
+        label: LABEL_REPEATED
+        type: TYPE_INT32
+        json_name: "ra"
+      }
+      field {
+        name: "rb"
+        number: 5
+        label: LABEL_REPEATED
+        type: TYPE_STRING
+        json_name: "rb"
+      }
+      field {
+        name: "m"
+        number: 6
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".proto2_unittest.TestField"
+        json_name: "m"
+      }
+      field {
+        name: "rm"
+        number: 7
+        label: LABEL_REPEATED
+        type: TYPE_MESSAGE
+        type_name: ".proto2_unittest.TestField"
+        json_name: "rm"
+      }
+      field {
+        name: "mp"
+        number: 8
+        label: LABEL_REPEATED
+        type: TYPE_MESSAGE
+        type_name: ".proto2_unittest.TestDiffMessage.Item.MpEntry"
+        json_name: "mp"
+      }
+      nested_type {
+        name: "MpEntry"
+        field {
+          name: "key"
+          number: 1
+          label: LABEL_OPTIONAL
+          type: TYPE_STRING
+          json_name: "key"
+        }
+        field {
+          name: "value"
+          number: 2
+          label: LABEL_OPTIONAL
+          type: TYPE_INT32
+          json_name: "value"
+        }
+        options {
+          map_entry: true
+        }
+      }
+    }
+    extension_range {
+      start: 100
+      end: 200
+    }
+  }
+  options {
+    optimize_for: SPEED
+  }
+}

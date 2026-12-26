@@ -1,0 +1,320 @@
+file {
+  name: "conformance/test_protos/test_messages_edition_unstable.proto"
+  package: "protobuf_test_messages.edition_unstable"
+  message_type {
+    name: "ComplexMessage"
+    field {
+      name: "d"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED32
+      json_name: "d"
+    }
+    visibility: VISIBILITY_EXPORT
+  }
+  message_type {
+    name: "TestAllTypesEditionUnstable"
+    field {
+      name: "optional_int32"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED32
+      json_name: "optionalInt32"
+    }
+    field {
+      name: "optional_foreign_message"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition_unstable.ForeignMessageEditionUnstable"
+      options {
+        features {
+          message_encoding: LENGTH_PREFIXED
+        }
+      }
+      json_name: "optionalForeignMessage"
+    }
+    field {
+      name: "optional_foreign_enum"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".protobuf_test_messages.edition_unstable.ForeignEnumEditionUnstable"
+      json_name: "optionalForeignEnum"
+    }
+    field {
+      name: "recursive_message"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition_unstable.TestAllTypesEditionUnstable"
+      options {
+        features {
+          message_encoding: LENGTH_PREFIXED
+        }
+      }
+      json_name: "recursiveMessage"
+    }
+    field {
+      name: "repeated_int32"
+      number: 5
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED32
+      json_name: "repeatedInt32"
+    }
+    field {
+      name: "repeated_foreign_message"
+      number: 6
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition_unstable.ForeignMessageEditionUnstable"
+      options {
+        features {
+          message_encoding: LENGTH_PREFIXED
+        }
+      }
+      json_name: "repeatedForeignMessage"
+    }
+    field {
+      name: "repeated_foreign_enum"
+      number: 7
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".protobuf_test_messages.edition_unstable.ForeignEnumEditionUnstable"
+      json_name: "repeatedForeignEnum"
+    }
+    field {
+      name: "map_int32_int32"
+      number: 8
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition_unstable.TestAllTypesEditionUnstable.MapInt32Int32Entry"
+      json_name: "mapInt32Int32"
+    }
+    field {
+      name: "map_bool_bool"
+      number: 9
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition_unstable.TestAllTypesEditionUnstable.MapBoolBoolEntry"
+      json_name: "mapBoolBool"
+    }
+    field {
+      name: "map_string_string"
+      number: 10
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition_unstable.TestAllTypesEditionUnstable.MapStringStringEntry"
+      json_name: "mapStringString"
+    }
+    field {
+      name: "map_string_foreign_message"
+      number: 11
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition_unstable.TestAllTypesEditionUnstable.MapStringForeignMessageEntry"
+      json_name: "mapStringForeignMessage"
+    }
+    field {
+      name: "map_string_foreign_enum"
+      number: 12
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition_unstable.TestAllTypesEditionUnstable.MapStringForeignEnumEntry"
+      json_name: "mapStringForeignEnum"
+    }
+    field {
+      name: "optional_bytes"
+      number: 13
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      json_name: "optionalBytes"
+    }
+    field {
+      name: "repeated_bytes"
+      number: 14
+      label: LABEL_REPEATED
+      type: TYPE_BYTES
+      json_name: "repeatedBytes"
+    }
+    field {
+      name: "map_string_bytes"
+      number: 15
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.edition_unstable.TestAllTypesEditionUnstable.MapStringBytesEntry"
+      json_name: "mapStringBytes"
+    }
+    nested_type {
+      name: "MapInt32Int32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_SFIXED32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_SFIXED32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapBoolBoolEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_BOOL
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_BOOL
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapStringStringEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapStringForeignMessageEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".protobuf_test_messages.edition_unstable.ForeignMessageEditionUnstable"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapStringForeignEnumEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_ENUM
+        type_name: ".protobuf_test_messages.edition_unstable.ForeignEnumEditionUnstable"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapStringBytesEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_BYTES
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    extension_range {
+      start: 120
+      end: 201
+    }
+    visibility: VISIBILITY_EXPORT
+  }
+  message_type {
+    name: "ForeignMessageEditionUnstable"
+    field {
+      name: "c"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED32
+      json_name: "c"
+    }
+    visibility: VISIBILITY_EXPORT
+  }
+  enum_type {
+    name: "ForeignEnumEditionUnstable"
+    value {
+      name: "FOREIGN_FOO"
+      number: 0
+    }
+    value {
+      name: "FOREIGN_BAR"
+      number: 1
+    }
+    value {
+      name: "FOREIGN_BAZ"
+      number: 2
+    }
+    visibility: VISIBILITY_EXPORT
+  }
+  extension {
+    name: "extension_int32"
+    extendee: ".protobuf_test_messages.edition_unstable.TestAllTypesEditionUnstable"
+    number: 120
+    label: LABEL_OPTIONAL
+    type: TYPE_SFIXED32
+    json_name: "extensionInt32"
+  }
+  options {
+    java_package: "com.google.protobuf_test_messages.edition_unstable"
+    objc_class_prefix: "EditionUnstable"
+    features {
+      message_encoding: DELIMITED
+    }
+  }
+  syntax: "editions"
+  edition: EDITION_UNSTABLE
+}

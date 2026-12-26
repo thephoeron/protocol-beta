@@ -1,0 +1,16 @@
+file {
+  name: "editions/golden/simple_proto2_import.proto"
+  package: "protobuf_editions_test.golden"
+  dependency: "editions/golden/simple_proto2.proto"
+  message_type {
+    name: "AnotherMessage"
+    field {
+      name: "field"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_editions_test.golden.SimpleProto2"
+      json_name: "field"
+    }
+  }
+}

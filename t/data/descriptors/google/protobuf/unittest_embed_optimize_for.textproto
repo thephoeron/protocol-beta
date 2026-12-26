@@ -1,0 +1,27 @@
+file {
+  name: "google/protobuf/unittest_embed_optimize_for.proto"
+  package: "proto2_unittest"
+  dependency: "google/protobuf/unittest_optimize_for.proto"
+  message_type {
+    name: "TestEmbedOptimizedForSize"
+    field {
+      name: "optional_message"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestOptimizedForSize"
+      json_name: "optionalMessage"
+    }
+    field {
+      name: "repeated_message"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestOptimizedForSize"
+      json_name: "repeatedMessage"
+    }
+  }
+  options {
+    optimize_for: SPEED
+  }
+}

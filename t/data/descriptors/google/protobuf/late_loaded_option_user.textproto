@@ -1,0 +1,15 @@
+file {
+  name: "google/protobuf/late_loaded_option_user.proto"
+  package: "proto2_unittest"
+  message_type {
+    name: "LateLoadedOptionUser"
+    options {
+      [proto2_unittest.LateLoadedOption.ext] {
+        value: 1
+      }
+    }
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+  option_dependency: "google/protobuf/late_loaded_option.proto"
+}
