@@ -23,7 +23,7 @@ recursive_message {
   recursive_message { optional_string: "two" recursive_message { optional_string: "three" } }
 }
 repeated_string: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
-repeated_string: ["naïve café", "λ calculus", "日本語", "emoji 😀"]
+repeated_string: ["naïve café", "λ calculus", "日本語", "music ♪"]
 repeated_bytes: ["abc", "\377\376", ""]
 repeated_nested_message: [{ a: 1 }, { a: 2 }, { a: 3 }, { a: 4 }, { a: 5 }, { a: 6 }, { a: 7 }, { a: 8 }]
 repeated_foreign_message: [{ c: 1 }, { c: 2 }, { c: 3 }, { c: 4 }]

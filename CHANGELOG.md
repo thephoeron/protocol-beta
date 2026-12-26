@@ -7,7 +7,9 @@ API may still change with a minor version. The 0.0.x versions are the
 milestones on the way to 0.1.0, the 0.1.x ones those on the way to 0.2.0, and the
 0.2.x ones those on the way to 0.3.0.
 
-## [Unreleased]
+## [0.2.2] - 2026-12-26
+
+A milestone on the way to 0.3.0: streams.
 
 ### Added
 
@@ -17,6 +19,14 @@ milestones on the way to 0.1.0, the 0.1.x ones those on the way to 0.2.0, and th
 - `read-json` and `write-json`, `read-text` and `write-text`, for JSON and the text
   format in a stream of characters.
 - A page on [streams](docs/streams.md).
+- A benchmark, in the system `protocol-beta/benchmark`, with
+  [figures](benchmark/README.md) for six Lisps.
+
+### Changed
+
+- Messages of classes with many fields are decoded in less time. The benchmark's message
+  with a field of every kind takes about half as long as it did on SBCL and Clozure CL,
+  and a twentieth on ECL.
 
 ## [0.2.1] - 2026-12-26
 

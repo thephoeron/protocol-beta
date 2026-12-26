@@ -45,12 +45,15 @@
                         class (file-octets (source-path "benchmark/all-types.textproto"))))))))
 
 (defun tokens-load ()
-  "Biscuit's sample tokens."
+  "Biscuit's sample tokens, but for one with an emoji on a Lisp that has none."
   (let ((class (load-type "biscuit.format.schema.Biscuit" "schema.proto"
                           (source-path "t/data/biscuit/"))))
-    (mapcar (lambda (path) (cons class (file-octets path)))
-            (sort (uiop:directory-files (source-path "t/data/biscuit/samples/") "*.bc")
-                  #'string< :key #'pathname-name))))
+    (loop for path in (sort (uiop:directory-files (source-path "t/data/biscuit/samples/") "*.bc")
+                            #'string< :key #'pathname-name)
+          for octets = (file-octets path)
+          when (handler-case (protocol-beta:decode-message class octets)
+                 (protocol-beta:unsupported-character () nil))
+            collect (cons class octets))))
 
 (defun seconds (function count)
   "How many seconds COUNT calls of FUNCTION take."
