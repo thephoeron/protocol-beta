@@ -73,6 +73,19 @@
   :pathname "src/"
   :components ((:file "asdf")))
 
+(defsystem "protocol-beta/benchmark"
+  :name "PROTOCOL-BETA/BENCHMARK"
+  :description "How long PROTOCOL-BETA takes to decode and encode."
+  :author "Claude (Anthropic)"
+  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
+  :version (:read-file-form "VERSION")
+  :license "MIT"
+  :depends-on ("protocol-beta")
+  :serial t
+  :pathname "benchmark/"
+  :components ((:file "package")
+               (:file "benchmark")))
+
 (defsystem "protocol-beta/test"
   :name "PROTOCOL-BETA/TEST"
   :description "The cl-falsify test suite of PROTOCOL-BETA."

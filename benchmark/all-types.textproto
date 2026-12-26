@@ -1,0 +1,43 @@
+# A message of TestAllTypesProto3, from Google's test schemas, with a field of every kind.
+optional_int32: -123456
+optional_int64: -1234567890123
+optional_uint32: 4000000000
+optional_uint64: 18000000000000000000
+optional_sint32: -2000000000
+optional_sint64: -9000000000000000000
+optional_fixed32: 4000000000
+optional_fixed64: 18000000000000000000
+optional_sfixed32: -2000000000
+optional_sfixed64: -9000000000000000000
+optional_float: 1.5
+optional_double: 3.141592653589793
+optional_bool: true
+optional_string: "The quick brown fox jumps over the lazy dog."
+optional_bytes: "\000\001\002\003\004\005\006\007\375\376\377"
+optional_nested_message { a: 1 corecursive { optional_int32: 2 optional_string: "inside" } }
+optional_foreign_message { c: 7 }
+optional_nested_enum: BAZ
+optional_foreign_enum: FOREIGN_BAR
+recursive_message {
+  optional_string: "one"
+  recursive_message { optional_string: "two" recursive_message { optional_string: "three" } }
+}
+repeated_string: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+repeated_string: ["naïve café", "λ calculus", "日本語", "emoji 😀"]
+repeated_bytes: ["abc", "\377\376", ""]
+repeated_nested_message: [{ a: 1 }, { a: 2 }, { a: 3 }, { a: 4 }, { a: 5 }, { a: 6 }, { a: 7 }, { a: 8 }]
+repeated_foreign_message: [{ c: 1 }, { c: 2 }, { c: 3 }, { c: 4 }]
+packed_int32: [0, 1, 2, 3, 100, 200, 300, 400, 10000, 20000, 30000, 40000, -1, -2, -3, 2147483647]
+packed_uint64: [0, 1, 127, 128, 16383, 16384, 2097151, 2097152, 268435455, 18446744073709551615]
+packed_sint32: [0, -1, 1, -2, 2, -64, 64, -8192, 8192, -2147483648]
+packed_fixed32: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+packed_sfixed64: [-1, 1, -2, 2, -9223372036854775808, 9223372036854775807]
+packed_float: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, -0.25, 1e10]
+packed_double: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, -1e100, 1e-100]
+packed_bool: [true, false, true, true, false, false, true, false]
+packed_nested_enum: [FOO, BAR, BAZ, NEG]
+unpacked_int32: [1, 2, 3, 4, 5, 6, 7, 8]
+map_int32_int32: [{ key: 1 value: 10 }, { key: 2 value: 20 }, { key: 3 value: 30 }, { key: -4 value: 40 }]
+map_string_string: [{ key: "a" value: "alpha" }, { key: "b" value: "beta" }, { key: "c" value: "gamma" }]
+map_string_nested_message: [{ key: "x" value { a: 1 } }, { key: "y" value { a: 2 } }]
+oneof_string: "chosen"

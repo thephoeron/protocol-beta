@@ -33,8 +33,10 @@ implementations.")
 (defstruct (message-reader (:conc-name reader-) (:copier nil) (:predicate nil) (:constructor nil))
   "A position in the encoding of a message, and where that ends.  PATH has the names
 of the fields being read, innermost first."
-  (position 0 :type index)
-  (end 0 :type index)
+  ;; ABCL checks the type of a slot each time it is read, and is slow at types that aren't
+  ;; its own.
+  (position 0 :type #+abcl fixnum #-abcl index)
+  (end 0 :type #+abcl fixnum #-abcl index)
   (depth-left 0 :type (integer 0))
   (max-depth 0 :type (integer 0) :read-only t)
   (path '() :type list))
@@ -43,7 +45,7 @@ of the fields being read, innermost first."
                          (:constructor %make-octet-reader
                              (octets position end depth-left max-depth)))
   "A reader of the binary format.  Its end is that of the message being read."
-  (octets nil :type octets :read-only t))
+  (octets nil :type #+abcl vector #-abcl octets :read-only t))
 
 (defmethod print-object ((reader message-reader) stream)
   "Show where READER is, and not what it reads."
@@ -84,7 +86,7 @@ there are too many octets."
   (check-type max-size (or null (integer 0)))
   (check-type max-depth (integer 0))
   (let ((end (or end (length octets))))
-    (unless (and (typep start 'index) (typep end 'index) (<= start end (length octets)))
+    (unless (and (integerp start) (integerp end) (<= 0 start end (length octets)))
       (error 'type-error :datum (list start end)
                          :expected-type `(integer 0 ,(length octets))))
     (when (and max-size (> (- end start) max-size))
@@ -97,12 +99,23 @@ there are too many octets."
 
 (defun read-varint (reader)
   "Read a variable-length integer: an (UNSIGNED-BYTE 64)."
+  ;; Most tags, lengths and enums take one octet.
+  (let* ((position (reader-position reader))
+         (octet (if (< position (reader-end reader)) (aref (reader-octets reader) position) #x80)))
+    (declare (type index position) (type octet octet))
+    (cond ((< octet #x80)
+           (setf (reader-position reader) (1+ position))
+           octet)
+          (t (read-long-varint reader)))))
+
+(defun read-long-varint (reader)
+  "Read a variable-length integer of any number of octets."
   (let ((octets (reader-octets reader))
         (position (reader-position reader))
         (end (reader-end reader))
         (value 0)
         (shift 0))
-    (declare (type octets octets) (type index position end)
+    (declare (type octets-variable octets) (type index position end)
              (type (unsigned-byte 64) value) (type (integer 0 63) shift))
     (loop
       (when (>= position end)

@@ -195,7 +195,8 @@ the class CLASS-NAME, describe valid fields."
   "A field of a message class, or an extension of one.  Its KIND is :SCALAR, :MESSAGE
 or :ENUM, the last two with the class or the ENUM as the REFERENT, or NIL until
 its type is defined.  A map has the field for its values, number 2 of each entry,
-as the VALUE-FIELD."
+as the VALUE-FIELD.  The WIRE-TYPE of a value is worked out when it is first needed.
+SLOT is the effective slot definition in the class whose LAYOUT has the field."
   (name nil :type symbol :read-only t)
   (number 0 :type integer :read-only t)
   (type nil :type symbol :read-only t)
@@ -213,7 +214,9 @@ as the VALUE-FIELD."
   (extension-p nil :read-only t)
   (value-field nil :read-only t)
   (kind nil :type symbol)
-  (referent nil))
+  (referent nil)
+  (wire-type nil :type (or null (integer 0 5)))
+  (slot nil))
 
 (defstruct (layout (:copier nil) (:predicate nil))
   "The fields and extensions of a message class, in order of field number.  BY-NAME
@@ -221,7 +224,8 @@ has only the fields, and EXTENSIONS the rest by name: a field and an extension
 may have the same one.  JSON-NAMES has the fields by both their names in JSON and
 in the schema.  SCHEMA-NAMES has them by the latter alone, and EXTENSION-NAMES has
 the extensions.  RESERVED-NAMES are those that a schema sets aside.  With
-MESSAGE-SET-P, messages have the old MessageSet encoding."
+MESSAGE-SET-P, messages have the old MessageSet encoding.  REQUIRED-P is true if a field
+is required, and BARE-P if a new message has no slot to fill but those of MESSAGE."
   (fields #() :type simple-vector :read-only t)
   (by-name (make-hash-table :test 'eq) :type hash-table :read-only t)
   (by-number (make-hash-table) :type hash-table :read-only t)
@@ -230,7 +234,9 @@ MESSAGE-SET-P, messages have the old MessageSet encoding."
   (schema-names (make-hash-table :test 'equal) :type hash-table :read-only t)
   (extension-names (make-hash-table :test 'equal) :type hash-table :read-only t)
   (reserved-names '() :type list :read-only t)
-  (message-set-p nil :read-only t))
+  (message-set-p nil :read-only t)
+  (required-p nil :read-only t)
+  (bare-p nil :read-only t))
 
 (defun options-field (name extension-p
                       &key number field-type (label :optional) (default nil default-p) oneof
@@ -317,6 +323,10 @@ Signals INVALID-FIELD-DEFINITION if the type isn't defined."
         (dolist (extension (class-extensions ancestor))
           (unless (gethash (field-name extension) extensions)
             (add (field-name extension) extension extensions)))))
+    (dolist (slot (c2mop:class-slots class))
+      (let ((field (gethash (c2mop:slot-definition-name slot) by-name)))
+        (when field
+          (setf (field-slot field) slot))))
     (dolist (field fields)
       (if (field-extension-p field)
           (setf (gethash (field-schema-name field) extension-names) field)
@@ -331,7 +341,13 @@ Signals INVALID-FIELD-DEFINITION if the type isn't defined."
                  :json-names json-names :schema-names schema-names
                  :extension-names extension-names
                  :reserved-names (reduce #'append ancestors :key #'class-reserved-names)
-                 :message-set-p (some #'class-message-set ancestors))))
+                 :message-set-p (some #'class-message-set ancestors)
+                 :required-p (find :required fields :key #'field-label)
+                 :bare-p (notany (lambda (slot)
+                                   (and (c2mop:slot-definition-initfunction slot)
+                                        (not (member (c2mop:slot-definition-name slot)
+                                                     '(unknown-octets extensions)))))
+                                 (c2mop:class-slots class)))))
 
 (defun class-layout (class)
   "The LAYOUT of the message class CLASS, computed the first time it is asked for."
@@ -367,7 +383,7 @@ Extensions are never in one."
       (loop for other across (layout-fields (class-layout class))
             when (and (eq (field-oneof other) (field-oneof field))
                       (not (eq (field-name other) name)))
-              do (slot-makunbound message (field-name other))))))
+              do (unset-field message other)))))
 
 (defun add-after-writer (writer class name)
   "Make WRITER, a generic function's name, clear the siblings of slot NAME in
@@ -484,6 +500,21 @@ is a list of strings."
                :documentation "The values of the extensions that are set, by name, or NIL."))
   (:documentation "The superclass of every message."))
 
+(defmethod shared-initialize ((message message) slot-names &rest options)
+  "Fill the slots of a new message.  Most are made by decoding, with no options and no slot
+that has a value to start with, and Lisps can take milliseconds to find that out from a
+class with many slots."
+  (declare (ignorable options))
+  (let ((class (class-of message)))
+    (cond ((and (null options) (eq slot-names t) (typep class 'message-class)
+                (layout-bare-p (class-layout class)))
+           (unless (slot-boundp message 'unknown-octets)
+             (setf (%unknown-fields message) nil))
+           (unless (slot-boundp message 'extensions)
+             (setf (message-extensions message) nil))
+           message)
+          (t (call-next-method)))))
+
 (defun message-class-of (message)
   "The class of MESSAGE.  Signals a TYPE-ERROR if it isn't a message."
   (let ((class (class-of message)))
@@ -524,12 +555,20 @@ is a list of strings."
 
 ;;; The value of a field: in a slot, or in the table of extensions
 
+;;; Finding a slot by its name takes some Lisps as long as the class has slots, so these go
+;;; by the slot definition.  LispWorks has its own way with those, and keeps to names.
+
+(defun slot-bound-p (message field)
+  "True if the slot of FIELD in MESSAGE is bound."
+  #-lispworks (c2mop:slot-boundp-using-class (class-of message) message (field-slot field))
+  #+lispworks (slot-boundp message (field-name field)))
+
 (defun field-bound-p (message field)
   "True if MESSAGE holds a value for FIELD."
   (if (field-extension-p field)
       (let ((table (message-extensions message)))
         (and table (nth-value 1 (gethash (field-name field) table))))
-      (slot-boundp message (field-name field))))
+      (slot-bound-p message field)))
 
 (defun (setf field-value) (value message field)
   "Make VALUE what MESSAGE holds for FIELD.  Clears no other member of a oneof."
@@ -537,7 +576,9 @@ is a list of strings."
       (let ((table (or (message-extensions message)
                        (setf (message-extensions message) (make-hash-table :test 'eq)))))
         (setf (gethash (field-name field) table) value))
-      (setf (slot-value message (field-name field)) value)))
+      (setf #-lispworks (c2mop:slot-value-using-class (class-of message) message (field-slot field))
+            #+lispworks (slot-value message (field-name field))
+            value)))
 
 (defun unset-value (message field)
   "What FIELD of MESSAGE, which holds nothing for it, reads as.  A repeated field or
@@ -550,14 +591,18 @@ filled."
 
 (defun field-value (message field)
   "The value of FIELD in MESSAGE, or what it reads as if it isn't set."
-  (cond ((not (field-extension-p field)) (slot-value message (field-name field)))
+  (cond ((not (field-extension-p field))
+         #-lispworks (c2mop:slot-value-using-class (class-of message) message (field-slot field))
+         #+lispworks (slot-value message (field-name field)))
         ((field-bound-p message field)
          (values (gethash (field-name field) (message-extensions message))))
         (t (unset-value message field))))
 
 (defun unset-field (message field)
   "Make MESSAGE hold nothing for FIELD."
-  (cond ((not (field-extension-p field)) (slot-makunbound message (field-name field)))
+  (cond ((not (field-extension-p field))
+         #-lispworks (c2mop:slot-makunbound-using-class (class-of message) message (field-slot field))
+         #+lispworks (slot-makunbound message (field-name field)))
         ((message-extensions message)
          (remhash (field-name field) (message-extensions message)))))
 

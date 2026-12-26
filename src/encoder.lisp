@@ -111,7 +111,7 @@ none, as octets for a string have if VERIFY-P."
       (fail-value writer value (format nil "a value of the enum ~S" (field-type field)))))
 
 (defun write-submessage (writer value field check-p)
-  "Write VALUE, a message, as FIELD says.  CHECK-P is as for WRITE-MESSAGE."
+  "Write VALUE, a message, as FIELD says.  CHECK-P is as for WRITE-FIELDS."
   (check-submessage writer value field)
   (cond ((field-delimited-p field)
          (write-tag writer (field-number field) +group-end+)
@@ -217,18 +217,21 @@ set or, with CHECK-P, a required field isn't."
   (let ((oneofs '())
         (fields (layout-fields (class-layout (class-of message)))))
     (flet ((visit (field)
-             (let ((oneof (field-oneof field)))
-               (push (field-name field) (writer-path writer))
-               (cond ((set-p message field)
-                      (when (member oneof oneofs)
-                        (fail-writing writer (field-value message field)
-                                      (format nil "another member of the oneof ~S is set too" oneof)))
+             (let* ((oneof (field-oneof field))
+                    (bound-p (field-bound-p message field))
+                    (value (and bound-p (field-value message field))))
+               (cond ((and bound-p (present-p field value))
+                      (push (field-name field) (writer-path writer))
                       (when oneof
+                        (when (member oneof oneofs)
+                          (fail-writing writer value
+                                        (format nil "another member of the oneof ~S is set too" oneof)))
                         (push oneof oneofs))
-                      (funcall function (field-value message field) field))
+                      (funcall function value field)
+                      (pop (writer-path writer)))
                      ((and check-p (eq (field-label field) :required))
-                      (fail-writing writer nil "a required field isn't set")))
-               (pop (writer-path writer)))))
+                      (push (field-name field) (writer-path writer))
+                      (fail-writing writer nil "a required field isn't set"))))))
       (if from-end
           (loop for index from (1- (length fields)) downto 0
                 do (visit (aref fields index)))

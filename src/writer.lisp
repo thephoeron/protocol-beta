@@ -19,8 +19,9 @@ fields being written, innermost first."
 (defstruct (octet-writer (:include message-writer) (:conc-name writer-) (:copier nil) (:predicate nil)
                          (:constructor %make-octet-writer (max-size max-depth depth-left)))
   "A buffer that is filled from its end towards its start."
-  (octets (make-array 256 :element-type 'octet) :type octets)
-  (start 256 :type index)
+  ;; As in MESSAGE-READER, other types for ABCL
+  (octets (make-array 256 :element-type 'octet) :type #+abcl vector #-abcl octets)
+  (start 256 :type #+abcl fixnum #-abcl index)
   (max-size nil :type (or null (integer 0)) :read-only t))
 
 (defmethod print-object ((writer octet-writer) stream)
@@ -48,19 +49,26 @@ or messages nested deeper than MAX-DEPTH."
   "Move WRITER's start COUNT octets back, growing its buffer if it has to.
 Returns the new start."
   (declare (type index count))
-  (let ((size (+ (writer-size writer) count)))
-    (when (and (writer-max-size writer) (> size (writer-max-size writer)))
-      (fail-writing writer size (format nil "the message is larger than the limit of ~D octets"
-                                        (writer-max-size writer))))
-    (when (> count (writer-start writer))
-      (let* ((old (writer-octets writer))
-             (capacity (max size (* 2 (length old))))
-             (new (make-array capacity :element-type 'octet))
-             (start (- capacity (writer-size writer))))
-        (replace new old :start1 start :start2 (writer-start writer))
-        (setf (writer-octets writer) new
-              (writer-start writer) start)))
-    (decf (writer-start writer) count)))
+  (let ((max-size (writer-max-size writer))
+        (start (writer-start writer)))
+    (when (and max-size (> (+ (writer-size writer) count) max-size))
+      (fail-writing writer (+ (writer-size writer) count)
+                    (format nil "the message is larger than the limit of ~D octets" max-size)))
+    (when (> count start)
+      (grow-buffer writer count)
+      (setf start (writer-start writer)))
+    (setf (writer-start writer) (- start count))))
+
+(defun grow-buffer (writer count)
+  "Give WRITER a longer buffer, with room for COUNT more octets in front of what it has."
+  (let* ((size (writer-size writer))
+         (old (writer-octets writer))
+         (capacity (max (+ size count) (* 2 (length old))))
+         (new (make-array capacity :element-type 'octet))
+         (start (- capacity size)))
+    (replace new old :start1 start :start2 (writer-start writer))
+    (setf (writer-octets writer) new
+          (writer-start writer) start)))
 
 (defun writer-result (writer)
   "Everything WRITER has written, as a fresh vector."
@@ -73,13 +81,15 @@ Returns the new start."
 (defun write-varint (writer value)
   "Write VALUE, an (UNSIGNED-BYTE 64), as a variable-length integer."
   (declare (type (unsigned-byte 64) value))
-  (let* ((size (varint-size value))
+  (let* ((size (if (< value #x80) 1 (varint-size value)))
          (start (make-room writer size))
+         (last (+ start size -1))
          (octets (writer-octets writer)))
-    (dotimes (index size)
-      (setf (aref octets (+ start index))
-            (logior (ldb (byte 7 (* 7 index)) value)
-                    (if (= index (1- size)) 0 #x80))))))
+    (declare (type index start last) (type octets-variable octets))
+    (loop for index of-type index from start below last
+          do (setf (aref octets index) (logior #x80 (logand value #x7F))
+                   value (ash value -7)))
+    (setf (aref octets last) value)))
 
 (defun write-tag (writer number wire-type)
   "Write the tag of field NUMBER with WIRE-TYPE."
@@ -94,7 +104,7 @@ Returns the new start."
 
 (defun write-octets (writer octets)
   "Write the vector OCTETS as it is."
-  (declare (type octets octets))
+  (declare (type octets-variable octets))
   (let ((start (make-room writer (length octets))))
     (replace (writer-octets writer) octets :start1 start)))
 

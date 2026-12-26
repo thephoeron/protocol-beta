@@ -12,10 +12,18 @@
 
 (defstruct (decoder (:copier nil) (:predicate nil)
                     (:constructor make-decoder (reader unknown-fields strict-utf-8-p)))
-  "A call to DECODE-MESSAGE: the reader and the options."
+  "A call to DECODE-MESSAGE: the reader and the options, and whether any message read so
+far has required fields."
   (reader nil :type octet-reader :read-only t)
   (unknown-fields :keep :type (member :keep :discard :error) :read-only t)
-  (strict-utf-8-p nil :read-only t))
+  (strict-utf-8-p nil :read-only t)
+  (required-p nil))
+
+(defun new-message (decoder class)
+  "A message of CLASS for DECODER to read."
+  (when (layout-required-p (class-layout class))
+    (setf (decoder-required-p decoder) t))
+  (make-instance class))
 
 ;;; Unknown fields.  While a message is read, its slot holds a vector that grows.
 
@@ -37,7 +45,7 @@
 (defun finish-unknown (message)
   "Make the unknown fields of MESSAGE a simple vector, once it has been read."
   (let ((buffer (%unknown-fields message)))
-    (unless (typep buffer '(or null octets))
+    (when (and buffer (not (typep buffer 'octets)))
       (setf (%unknown-fields message)
             (replace (make-array (length buffer) :element-type 'octet) buffer)))))
 
@@ -74,12 +82,14 @@ that starts at START.  It is kept as a field of its own."
 
 (defun value-wire-type (field)
   "The wire type of one value of FIELD, or of an entry if it is a map."
-  (if (eq (field-label field) :map)
-      +length-delimited+
-      (ecase (resolve-field field)
-        (:scalar (scalar-wire-type (field-type field)))
-        (:enum +varint+)
-        (:message (if (field-delimited-p field) +group-start+ +length-delimited+)))))
+  (or (field-wire-type field)
+      (setf (field-wire-type field)
+            (if (eq (field-label field) :map)
+                +length-delimited+
+                (ecase (resolve-field field)
+                  (:scalar (scalar-wire-type (field-type field)))
+                  (:enum +varint+)
+                  (:message (if (field-delimited-p field) +group-start+ +length-delimited+)))))))
 
 (defun read-string-field (decoder verify-p)
   "Read a string.  Returns its octets if they aren't UTF-8 and neither DECODER nor
@@ -132,7 +142,7 @@ VERIFY-P asks for that to be an error."
 doesn't have and NIL."
   (ecase (resolve-field field)
     (:scalar (values (read-scalar decoder (field-type field) (field-verify-p field)) t))
-    (:message (values (read-submessage decoder field (make-instance (field-referent field))) t))
+    (:message (values (read-submessage decoder field (new-message decoder (field-referent field))) t))
     (:enum
      (let* ((number (read-scalar decoder :int32 nil))
             (value (number-value (field-referent field) number)))
@@ -143,10 +153,8 @@ doesn't have and NIL."
 (defun packable-field-p (field)
   "True if FIELD holds numbers, which may be packed."
   (and (eq (field-label field) :repeated)
-       (ecase (resolve-field field)
-         (:scalar (not (member (field-type field) '(:string :bytes))))
-         (:enum t)
-         (:message nil))))
+       (let ((wire-type (value-wire-type field)))
+         (and (/= wire-type +length-delimited+) (/= wire-type +group-start+)))))
 
 (defun add-value (message field value)
   "Add VALUE at the end of FIELD, which is repeated, in MESSAGE."
@@ -202,7 +210,7 @@ ones that the map can hold.  What is missing has its type's default."
          (key-type (field-key-type field))
          (key (type-default key-type))
          (value (if message-p
-                    (make-instance (field-referent value-field))
+                    (new-message decoder (field-referent value-field))
                     (field-default-value value-field)))
          (known-p t))
     (loop until (reader-done-p reader)
@@ -273,7 +281,7 @@ missing.  Only the first of each counts."
                (push (field-name field) (reader-path reader))
                (setf (reader-position reader) value-start)
                (let ((value (or (and (field-bound-p message field) (field-value message field))
-                                (make-instance (field-referent field)))))
+                                (new-message decoder (field-referent field)))))
                  (call-within reader (- value-end value-start)
                               (lambda (reader)
                                 (declare (ignore reader))
@@ -365,8 +373,9 @@ field."
   (check-type unknown-fields (member :keep :discard :error))
   (let* ((reader (make-octet-reader octets :start start :end end
                                            :max-size max-size :max-depth max-depth))
-         (message (make-instance (find-message-class class))))
-    (read-fields (make-decoder reader unknown-fields strict-utf-8) message nil)
-    (when check-required
+         (decoder (make-decoder reader unknown-fields strict-utf-8))
+         (message (new-message decoder (find-message-class class))))
+    (read-fields decoder message nil)
+    (when (and check-required (decoder-required-p decoder))
       (check-required reader message))
     message))

@@ -12,6 +12,12 @@
   "The vectors of octets the library reads from and returns."
   '(simple-array (unsigned-byte 8) (*)))
 
+(deftype octets-variable ()
+  "OCTETS, as the type of a variable that holds them.  It is wider in ECL, which checks such
+a declaration each time and takes long to."
+  #+ecl 'vector
+  #-ecl 'octets)
+
 (deftype index ()
   "An index into a vector, or its length."
   '(integer 0 #.array-dimension-limit))
