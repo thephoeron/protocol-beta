@@ -66,16 +66,12 @@ Every branch is taken on SBCL but these:
 - `read-file-octets` finding fewer octets than the file's size, which takes a
   file that shrinks while it is read.
 - `find-in-directory` with a name that its Lisp takes for a wild pathname, such as
-<<<<<<< HEAD
-  `*.proto`. SBCL and CMUCL take none for one; the other four take this branch.
+  `*.proto`. SBCL and CMUCL take none for one; the other five take this branch.
 - `write-code`, which writes the character of an escape sequence, and
   `check-json-escape` with a character above U+FFFF, in a Lisp that has none. Only
   ABCL and CMUCL refuse one.
-=======
-  `*.proto`. SBCL and CMUCL take none for one; the other five take this branch.
 - `find-in-directory` with a directory for which `probe-file` signals an error. Only
   CLISP does.
->>>>>>> build
 
 sb-cover also lists some lines that are not branches: the types of structure
 slots, and the lambda lists of functions whose keyword arguments have constants
