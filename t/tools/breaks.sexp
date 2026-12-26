@@ -401,7 +401,7 @@
   "(and check-p (eq (field-label field) :required))" "nil"
   required-fields)
  ("a group nests without a limit" "encoder"
-  "(call-nested writer (lambda (writer) (write-message writer value check-p)))" "(write-message writer value check-p)"
+  "(call-nested writer (lambda (writer) (write-fields writer value check-p)))" "(write-fields writer value check-p)"
   encoding-has-limits)
  ("acronyms are split" "names"
   "(and (< (1+ index) (length word)) (lower-case-p (char word (1+ index))))" "t"
@@ -1215,4 +1215,39 @@
   schemas-are-judged-as-protoc-does)
  ("a null character passes in a name for JSON" "checks"
   "(find (code-char 0) custom)" "nil"
-  schemas-are-judged-as-protoc-does))
+  schemas-are-judged-as-protoc-does)
+ ("the vector is made as long as the stream says" "streams"
+  "(make-array (min wanted +first-chunk+) :element-type element-type)" "(make-array wanted :element-type element-type)"
+  streams-have-limits)
+ ("one octet over the limit passes" "streams"
+  "(let* ((wanted (or count (1+ limit)))" "(let* ((wanted (or count limit))"
+  streams-have-limits)
+ ("a length over the limit is only noticed at the end" "streams"
+  "(and count (> count limit))" "nil"
+  streams-of-messages)
+ ("what was read is lost when the vector grows" "streams"
+  "(replace longer elements)" ""
+  streams-hold-messages)
+ ("the stream is read past the message" "streams"
+  "(make-array (min wanted (* 2 end)) :element-type element-type)" "(make-array (* 2 end) :element-type element-type)"
+  streams-hold-messages)
+ ("a message that is cut off is decoded" "streams"
+  "(and length (< end length))" "nil"
+  streams-have-limits)
+ ("a length that is cut off is a clean end" "streams"
+  "(and (null octet) (zerop position))" "(null octet)"
+  streams-of-messages)
+ ("a clean end is an error" "streams"
+  "((and (null octet) (zerop position)) (return nil))" ""
+  streams-of-messages)
+ ("a length may have 65 bits" "streams"
+  "(> octet 1)" "(> octet 127)"
+  streams-of-messages)
+ ("the length is written after the message" "streams"
+  "(write-sequence (writer-result writer) stream)
+    (write-sequence octets stream)" "(write-sequence octets stream)
+    (write-sequence (writer-result writer) stream)"
+  streams-of-messages)
+ ("text keeps the unused end of the vector" "streams"
+  "(subseq characters 0 end)" "characters"
+  text-on-streams))

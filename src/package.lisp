@@ -67,6 +67,13 @@
            ;; The text format
            #:encode-text
            #:decode-text
+           ;; Streams
+           #:read-message
+           #:write-message
+           #:read-delimited-message
+           #:write-delimited-message
+           #:read-text
+           #:write-text
            ;; Enums
            #:ensure-enum
            #:enum-values

@@ -81,7 +81,7 @@ that starts at START.  It is kept as a field of its own."
         (:enum +varint+)
         (:message (if (field-delimited-p field) +group-start+ +length-delimited+)))))
 
-(defun read-text (decoder verify-p)
+(defun read-string-field (decoder verify-p)
   "Read a string.  Returns its octets if they aren't UTF-8 and neither DECODER nor
 VERIFY-P asks for that to be an error."
   (let* ((reader (decoder-reader decoder))
@@ -111,7 +111,7 @@ VERIFY-P asks for that to be an error."
         (:sfixed64 (signed-64 (read-fixed reader 8)))
         (:float (bits-single (read-fixed reader 4)))
         (:double (bits-double (read-fixed reader 8)))
-        (:string (read-text decoder verify-p))
+        (:string (read-string-field decoder verify-p))
         (:bytes (read-octets reader (read-length reader)))))))
 
 (defun read-submessage (decoder field message)

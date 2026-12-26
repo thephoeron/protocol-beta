@@ -7,6 +7,16 @@ API may still change with a minor version. The 0.0.x versions are the
 milestones on the way to 0.1.0, the 0.1.x ones those on the way to 0.2.0, and the
 0.2.x ones those on the way to 0.3.0.
 
+## [Unreleased]
+
+### Added
+
+- `read-message` and `write-message`, for a message in a stream of octets, and
+  `read-delimited-message` and `write-delimited-message`, for a stream of messages with
+  their lengths in front. Memory grows only as octets arrive.
+- `read-text` and `write-text`, for the text format in a stream of characters.
+- A page on [streams](docs/streams.md).
+
 ## [0.2.1] - 2026-12-26
 
 A milestone on the way to 0.3.0: Edition 2026.

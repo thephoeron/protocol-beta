@@ -58,7 +58,8 @@
                (:file "encode-json")
                (:file "text-forms")
                (:file "decode-text")
-               (:file "encode-text"))
+               (:file "encode-text")
+               (:file "streams"))
   :in-order-to ((test-op (test-op "protocol-beta/test"))))
 
 (defsystem "protocol-beta/asdf"
@@ -98,6 +99,7 @@
                (:file "well-known")
                (:file "json")
                (:file "text-format")
+               (:file "streams")
                (:file "docs"))
   :perform (test-op (op c)
              (symbol-call '#:cl-falsify '#:test-system

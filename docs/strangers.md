@@ -19,7 +19,9 @@ page says what the library does about that, and what it can't do for you.
   1,000 digits is an error, and nobody multiplies `1e999999999` out.
 
 [`decode-json`](json.md#decode-json) and [`decode-text`](text-format.md#decode-text) have
-the same guards as `decode-message`.
+the same guards as `decode-message`, and so do the functions that read
+[streams](streams.md). Those use memory only for what has arrived, whatever a length
+says.
 
 ```lisp
 (defclass reading (message)
@@ -44,6 +46,8 @@ the same guards as `decode-message`.
   a message inside another takes as few as two and becomes an object with room for
   every field of its class. On SBCL, input made for the purpose took 22 times its
   size with a class of one field, and 258 times with one of 153.
+- **Limit how long you wait and how many messages you take.** A stream can deliver an
+  octet an hour, or small messages for ever. `max-size` is for one message.
 - **Catch `protocol-beta-error`.** It covers every error that the library defines.
   Don't show its text to the stranger; it names your fields.
 - **Maps can be made slow.** A map becomes a hash table of your Lisp, and someone who

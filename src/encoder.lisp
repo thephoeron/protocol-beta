@@ -115,8 +115,8 @@ none, as octets for a string have if VERIFY-P."
   (check-submessage writer value field)
   (cond ((field-delimited-p field)
          (write-tag writer (field-number field) +group-end+)
-         (call-nested writer (lambda (writer) (write-message writer value check-p))))
-        (t (call-measured writer (lambda (writer) (write-message writer value check-p))))))
+         (call-nested writer (lambda (writer) (write-fields writer value check-p))))
+        (t (call-measured writer (lambda (writer) (write-fields writer value check-p))))))
 
 (defun write-value (writer value field check-p)
   "Write VALUE, one value of FIELD, without its tag."
@@ -234,7 +234,7 @@ set or, with CHECK-P, a required field isn't."
                 do (visit (aref fields index)))
           (map nil #'visit fields)))))
 
-(defun write-message (writer message check-p)
+(defun write-fields (writer message check-p)
   "Write the fields of MESSAGE.  With CHECK-P, signals an ENCODE-ERROR if a
 required one isn't set."
   (let ((write (if (message-set-class-p (class-of message)) #'write-set-item #'write-field)))
@@ -250,5 +250,5 @@ nested deeper than MAX-DEPTH, or, unless CHECK-REQUIRED is NIL, lacks a required
 field."
   (message-class-of message)
   (let ((writer (make-octet-writer :max-size max-size :max-depth max-depth)))
-    (write-message writer message check-required)
+    (write-fields writer message check-required)
     (writer-result writer)))
