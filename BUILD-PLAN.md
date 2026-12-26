@@ -36,6 +36,9 @@ wire format after M3.
 
 - **The name** is protocol-beta.
 - **It is its own library,** not a contribution to an existing one.
+- **D2, the package nickname** (settled 2026-12-26, after the approval): none
+  for now. One can be added later without breaking code that uses the full
+  name.
 
 ## Open decisions
 
@@ -46,9 +49,6 @@ None of them was answered separately.
 - **D1, what "native" and "portable" mean** (before M1): this plan reads
   native as pure Common Lisp with no `protoc`, C++ or CFFI, and portable as
   SBCL, CCL, ECL, ABCL, Clasp, CLISP, CMUCL and LispWorks.
-- **D2, the package nickname** (before M1): `beta`, after protocol-phi's
-  `phi` and protocol-omega's `omega`. It is global and an ordinary word, so
-  leaving it out is the alternative.
 - **D3, no definer macro** (before M3): schemas come from `.proto` files or a
   plain `defclass`. The alternative is an s-expression form for schemas as
   well.
@@ -65,8 +65,8 @@ None of them was answered separately.
 - Add `protocol-beta.asd`, with Claude as `:author`, Colin as `:maintainer`,
   the MIT licence and a SemVer version read from `VERSION`.
 - Name the system and package `protocol-beta`, the test system
-  `protocol-beta/test` and the test package `protocol-beta-test`, with the
-  nickname D2 decides.
+  `protocol-beta/test` and the test package `protocol-beta-test`, with no
+  package nickname (D2).
 - Define the condition hierarchy. Decoding conditions carry the octet
   position and, once known, the field.
 
