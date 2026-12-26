@@ -5,8 +5,8 @@ PROTOCOL-BETA reads and writes [Protocol Buffers][] in Common Lisp, with no
 
 [Protocol Buffers]: https://protobuf.dev/
 
-The library is being built. These pages describe what exists so far; the
-[build plan][] says what comes next.
+These pages describe the version that they come with. The [build plan][] says what
+comes next.
 
 [build plan]: https://github.com/thephoeron/protocol-beta/blob/main/BUILD-PLAN.md
 
@@ -16,7 +16,9 @@ The library is being built. These pages describe what exists so far; the
 | [Numbers and text](values.md) | Floating-point values a Lisp may lack, and strings |
 | [Messages](messages.md) | Message classes, their fields, encoding and decoding |
 | [Enums](enums.md) | Enums and their values |
-| [Schemas](schemas.md) | Classes from `.proto` files, and which files are accepted |
+| [Schemas](schemas.md) | Classes from `.proto` files, as a program runs or when it is built, and which files are accepted |
+| [Input from strangers](strangers.md) | What decoding guards against, and what is left to you |
+| [Choosing a library](choosing.md) | When cl-protobufs is the better choice |
 | [Tests](tests.md) | How the library is tested, and what isn't covered |
 
 Every exported symbol has an entry on one of these pages, and a self-test

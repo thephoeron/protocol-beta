@@ -552,7 +552,7 @@
   source-defines-the-same)
  ("a string in source isn't escaped" "source"
   "(string (prin1 value stream))" "(string (format stream \"\\\"~A\\\"\" value))"
-  source-defines-the-same)
+  source-is-readable)
  ("NaN is written as a float" "source"
   "(if (eq kind :finite)" "(if t"
   source-defines-the-same)

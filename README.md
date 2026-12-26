@@ -1,25 +1,78 @@
 # PROTOCOL-BETA
 
-A planned native, portable Protocol Buffers library for Common Lisp. It will
-read `.proto` files itself, turn them into ordinary CLOS classes, and encode
-and decode the binary format the same way on every Lisp, with no `protoc`,
-no C++ and no CFFI in the library.
+A native, portable [Protocol Buffers][] library for Common Lisp. It reads
+`.proto` files itself, turns them into ordinary CLOS classes, and encodes and
+decodes the binary format the same way on every Lisp, with no `protoc`, no C++ and
+no CFFI. "Beta" is part of the name, not a stage of release.
 
-"Beta" is part of the name, not a stage of release.
+[Protocol Buffers]: https://protobuf.dev/
 
-**Status: being built.** No release yet. The build plan is worked through
-milestone by milestone, up to version 0.3.0.
+## An example
 
-- [PITCH.md](PITCH.md): the approved pitch, with the design, scope,
-  portability approach, comparison with the existing libraries, assumptions
-  and uncertainties.
-- [BUILD-PLAN.md](BUILD-PLAN.md): the implementation plan as milestones,
-  features and tasks, with the decisions still open.
-- [docs/](docs/README.md): the documentation of what is built so far, also at
+```lisp
+(load-schema "shop.proto"
+             :sources '(("shop.proto" "
+  edition = '2023';
+  package tea_shop;
+
+  // One line of an order.
+  message Line {
+    string item = 1;
+    int32 how_many = 2 [default = 1];
+  }
+
+  message Order {
+    repeated Line lines = 1;
+    oneof payment { string card = 2; bool cash = 3; }
+  }
+")))
+
+(defparameter *order*
+  (make-instance 'tea-shop:order
+                 :lines (list (make-instance 'tea-shop:line :item "oolong" :how-many 2)
+                              (make-instance 'tea-shop:line :item "a cup"))))
+
+(setf (tea-shop:cash *order*) t)
+
+(encode-message *order*)
+=> #(10 10 10 6 111 111 108 111 110 103 16 2 10 7 10 5 97 32 99 117 112 24 1)
+
+(let ((order (decode-message 'tea-shop:order (encode-message *order*))))
+  (loop for line across (tea-shop:lines order)
+        collect (list (tea-shop:how-many line) (tea-shop:item line))))
+=> ((2 "oolong") (1 "a cup"))
+```
+
+The schema can be in a file, of course: `(load-schema #p"proto/shop.proto")`. And
+it can be [part of an ASDF system](docs/schemas.md#schemas-in-a-system), so that a
+program has the classes compiled in. The names above are written as in a package
+that uses `protocol-beta`.
+
+## Getting it
+
+It isn't in Quicklisp. Clone it to where ASDF finds it, such as Quicklisp's
+`local-projects`:
+
+```sh
+git clone https://github.com/thephoeron/protocol-beta.git ~/quicklisp/local-projects/protocol-beta
+```
+
+Then `(ql:quickload "protocol-beta")`. It needs only [closer-mop][], and the tests
+also need [cl-falsify](https://github.com/thephoeron/cl-falsify).
+
+[closer-mop]: https://github.com/pcostanza/closer-mop
+
+## Documentation
+
+- [docs/](docs/README.md): every function, class and condition, also at
   <https://thephoeron.github.io/protocol-beta/>.
+- [Input from strangers](docs/strangers.md): what decoding guards against, and what
+  is left to you.
+- [Choosing a library](docs/choosing.md): when cl-protobufs is the better choice.
 - [CHANGELOG.md](CHANGELOG.md): what each version added.
-- [SURVEY.md](SURVEY.md): the survey (metadata only) of prior art. It found
-  eight Common Lisp implementations.
+- [BUILD-PLAN.md](BUILD-PLAN.md), [PITCH.md](PITCH.md) and [SURVEY.md](SURVEY.md):
+  the plan, the pitch it came from, and a survey of the eight Common Lisp
+  libraries that came before.
 
 ## What it is for
 
@@ -27,12 +80,13 @@ milestone by milestone, up to version 0.3.0.
 - **Measured correctness:** all 2,864 binary tests of Google's conformance suite
   that apply pass on SBCL, and every other Lisp gives the same answers. See
   [docs/tests.md](docs/tests.md#googles-conformance-suite).
-- **Safe decoding by default:** checked bounds, and limits on size and depth.
+- **Safe decoding by default:** checked bounds, and limits on size and depth. Any
+  octets give a message or a condition that says what is wrong and where.
 - **proto2, proto3 and Editions** as one model.
 
-JSON, the text format and the well-known types are planned for v0.2. If you
-need Protocol Buffers on SBCL today, the pitch's comparison lists libraries
-that already work there.
+JSON, the text format and the well-known types come with version 0.2.0, and
+Edition 2026 with 0.3.0. It isn't the fastest: a table of each message's fields
+drives the encoder and decoder, and no code is generated.
 
 [cl-caveat](https://github.com/thephoeron/cl-caveat), a planned library of
 capability tokens, is to use it for Biscuit's wire format.

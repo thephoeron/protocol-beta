@@ -1,6 +1,0 @@
-clasp clasp-boehmprecise-3.0.1-432-g90f0ff882-non-cst on x86_64
-To load "protocol-beta/test":
-  Load 1 ASDF system:
-    protocol-beta/test
-; Loading "protocol-beta/test"
-..
