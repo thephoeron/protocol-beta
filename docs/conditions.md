@@ -183,6 +183,12 @@ The value that can't be encoded.
 
 A list of the names of the fields that were being written, outermost first.
 
+### `encode-error-reason`
+
+**Kind:** reader function of `encode-error`.
+
+What is wrong, as a phrase.
+
 ## `invalid-value`
 
 **Kind:** condition type, a subtype of `protocol-beta-error`.
@@ -222,6 +228,25 @@ The full name of the type, or `nil` if the `Any` doesn't say.
 A message class was defined with slots that don't describe valid fields, or an
 enum with values that it can't have. A field whose type isn't defined signals it
 when the field is first used.
+
+### `invalid-field-definition-class-name`
+
+**Kind:** reader function of `invalid-field-definition`.
+
+The name of the message class or the enum, or `nil` if it isn't known, as when a field is
+used whose type isn't defined.
+
+### `invalid-field-definition-slot-name`
+
+**Kind:** reader function of `invalid-field-definition`.
+
+The name of the slot or the extension, or `nil` if no single one is at fault.
+
+### `invalid-field-definition-reason`
+
+**Kind:** reader function of `invalid-field-definition`.
+
+What is wrong, as a phrase.
 
 ## `schema-error`
 

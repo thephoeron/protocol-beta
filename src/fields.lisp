@@ -122,8 +122,9 @@ Signals a DECODE-ERROR if OCTETS aren't fields."
                            schema-name json-name)
   "Define or redefine the extension NAME, a symbol, of the message class CLASS, or
 of the class it names, and return NAME.  The options mean what they do for a
-slot, but the schema's name for an extension is a full one.  Signals INVALID-FIELD-DEFINITION if they don't describe a valid field, or
-if CLASS has another field with that number."
+slot, but the schema's name for an extension is a full one.  Signals
+INVALID-FIELD-DEFINITION if they don't describe a valid field, or if CLASS has another
+field with that number."
   (declare (ignore number field-type label default packed delimited verify-utf-8 schema-name
                    json-name))
   (check-type name (and symbol (not null)))

@@ -22,7 +22,7 @@ the DECODE-ERROR."
 (defun json-problem (message &rest options)
   "The reason of the ENCODE-ERROR that writing MESSAGE as JSON signals, or the JSON."
   (handler-case (apply #'protocol-beta:encode-json message options)
-    (protocol-beta:encode-error (condition) (protocol-beta::encode-error-reason condition))))
+    (protocol-beta:encode-error (condition) (protocol-beta:encode-error-reason condition))))
 
 ;;; The syntax
 

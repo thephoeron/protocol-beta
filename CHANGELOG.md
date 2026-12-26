@@ -7,6 +7,19 @@ API may still change with a minor version. The 0.0.x versions are the
 milestones on the way to 0.1.0, the 0.1.x ones those on the way to 0.2.0, and the
 0.2.x ones those on the way to 0.3.0.
 
+## [Unreleased]
+
+### Added
+
+- `encode-error-reason`, and `invalid-field-definition-class-name`,
+  `invalid-field-definition-slot-name` and `invalid-field-definition-reason`, which read
+  what those conditions already held.
+
+### Fixed
+
+- The text of an `invalid-field-definition` no longer calls an enum a message class, or
+  an unknown class `NIL`.
+
 ## [0.2.2] - 2026-12-26
 
 A milestone on the way to 0.3.0: streams.

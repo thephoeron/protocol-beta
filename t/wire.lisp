@@ -269,10 +269,14 @@
     (expect-equal "Can't encode 5 in field a: too big."
                   (report (make-condition 'protocol-beta:encode-error
                                           :value 5 :path '(a) :reason "too big")))
-    (expect-equal "Message class FOO, slot BAR: it is odd."
-                  (let ((*package* (find-package '#:protocol-beta-test)))
-                    (report (make-condition 'protocol-beta:invalid-field-definition
-                                            :class-name 'foo :slot-name 'bar :reason "it is odd")))))
+    (loop with *package* = (find-package '#:protocol-beta-test)
+          for (text class-name slot-name)
+            in '(("The definition of FOO, field BAR: it is odd." foo bar)
+                 ("The definition of FOO: it is odd." foo nil)
+                 ("The field BAR: it is odd." nil bar))
+          do (expect-equal text (report (make-condition 'protocol-beta:invalid-field-definition
+                                                        :class-name class-name :slot-name slot-name
+                                                        :reason "it is odd")))))
   (expect (search "2 of 3" (let ((reader (protocol-beta::make-octet-reader (octets 1 1 1))))
                              (protocol-beta::read-varint reader)
                              (protocol-beta::read-varint reader)

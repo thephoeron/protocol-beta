@@ -28,6 +28,7 @@
            #:encode-error
            #:encode-error-value
            #:encode-error-path
+           #:encode-error-reason
            #:unknown-field
            #:unknown-field-number
            #:missing-field
@@ -43,6 +44,9 @@
            #:message
            #:message-class
            #:invalid-field-definition
+           #:invalid-field-definition-class-name
+           #:invalid-field-definition-slot-name
+           #:invalid-field-definition-reason
            #:encode-message
            #:decode-message
            #:field-set-p

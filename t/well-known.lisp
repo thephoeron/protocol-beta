@@ -264,7 +264,7 @@ list of the values of LISP-VALUE, or the reason that it means nothing."
   (flet ((reason (function)
            (handler-case (progn (funcall function) nil)
              (protocol-beta:invalid-field-definition (condition)
-               (protocol-beta::invalid-field-definition-reason condition)))))
+               (protocol-beta:invalid-field-definition-reason condition)))))
     (loop for (options expected) in '(((:schema-name 5) "5 is not a name in a schema")
                                       ((:schema-name "") "\"\" is not a name in a schema")
                                       ((:json-name nil) "NIL is not a name in JSON")

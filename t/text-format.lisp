@@ -417,7 +417,7 @@
   (flet ((problem (message &rest options)
            (handler-case (apply #'protocol-beta:encode-text message options)
              (protocol-beta:encode-error (condition)
-               (format nil "~A~{ ~(~A~)~}" (protocol-beta::encode-error-reason condition)
+               (format nil "~A~{ ~(~A~)~}" (protocol-beta:encode-error-reason condition)
                        (protocol-beta:encode-error-path condition))))))
     (loop for (initarg value expected) in
           `((:small "1" "signed integer of 32 bits small") (:large -1 "an unsigned integer of 64 bits large")

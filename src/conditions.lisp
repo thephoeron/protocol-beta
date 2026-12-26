@@ -181,15 +181,17 @@ valid value.")
 
 (define-condition invalid-field-definition (protocol-beta-error)
   ((class-name :initarg :class-name :reader invalid-field-definition-class-name
-               :documentation "The name of the message class.")
+               :documentation "The name of the message class or enum, or NIL if it isn't known.")
    (slot-name :initarg :slot-name :initform nil
               :reader invalid-field-definition-slot-name
               :documentation "The name of the slot, or NIL if the class is at fault.")
    (reason :initarg :reason :reader invalid-field-definition-reason
            :documentation "What is wrong, as a phrase."))
-  (:documentation "A message class whose slots don't describe valid fields.")
+  (:documentation "A message class, an extension or an enum whose definition isn't valid.")
   (:report (lambda (condition stream)
-             (format stream "Message class ~S~@[, slot ~S~]: ~A."
-                     (invalid-field-definition-class-name condition)
-                     (invalid-field-definition-slot-name condition)
-                     (invalid-field-definition-reason condition)))))
+             (let ((class-name (invalid-field-definition-class-name condition))
+                   (slot-name (invalid-field-definition-slot-name condition)))
+               (if class-name
+                   (format stream "The definition of ~S~@[, field ~S~]" class-name slot-name)
+                   (format stream "The field ~S" slot-name)))
+             (format stream ": ~A." (invalid-field-definition-reason condition)))))

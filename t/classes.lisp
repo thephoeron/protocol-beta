@@ -210,7 +210,7 @@ OPTIONS signals, or NIL."
   (handler-case (progn (make-class 'refused-class (list* :name 'refused-slot options)) nil)
     (protocol-beta:invalid-field-definition (condition)
       (expect (search "REFUSED-SLOT" (princ-to-string condition)))
-      (protocol-beta::invalid-field-definition-reason condition))))
+      (protocol-beta:invalid-field-definition-reason condition))))
 
 (deftest wrong-options-are-refused
     (:suite classes :claim "A slot whose options don't describe a valid field is refused when its class is defined")
