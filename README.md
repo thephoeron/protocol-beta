@@ -101,12 +101,12 @@ The test suite runs on each of these in GitHub Actions, on Linux:
 
 | Implementation | Version | Result |
 |---|---|---|
-| SBCL | 2.6.11 (sbcl.org binary release) | passes: 164 tests |
-| Clozure CL | 1.14 (binary release) | passes: 164 tests |
-| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: 164 tests |
-| ABCL | 1.10.0 (abcl.org binary release, on Java 25) | passes: 164 tests |
-| CLISP | 2.49.93+ (Ubuntu's package) | passes: 164 tests |
-| CMUCL | 21f (common-lisp.net binary release) | passes: 164 tests |
+| SBCL | 2.6.11 (sbcl.org binary release) | passes: 166 tests |
+| Clozure CL | 1.14 (binary release) | passes: 166 tests |
+| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: 166 tests |
+| ABCL | 1.10.0 (abcl.org binary release, on Java 25) | passes: 166 tests |
+| CLISP | 2.49.93+ (Ubuntu's package) | passes: 166 tests |
+| CMUCL | 21f (common-lisp.net binary release) | passes: 166 tests |
 | LispWorks | 8.1.2 (64-bit, on Windows, run by hand) | 51 of 52 tests of version 0.0.1 passed; the fix for the last one hasn't been run there yet |
 
 Results are for version 0.1.0, except LispWorks, which ran 0.0.1.

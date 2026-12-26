@@ -284,6 +284,12 @@
 (deftest missing-files-are-named
     (:suite schemas :claim "The error for a file that isn't there, or whose name could leave the directories, gives its name")
   (expect-equal "x.proto:The file \"x.proto\" wasn't found." (compile-problem "x.proto"))
+  ;; Neither a directory nor a file without a name.
+  (dolist (name '("google/protobuf" "google/protobuf/.proto"))
+    (expect-equal (format nil "~A:The file \"~:*~A\" wasn't found." name)
+                  (handler-case (protocol-beta::compile-schema
+                                 (list name) :directories (list (data-file "own/")))
+                    (protocol-beta:schema-error (condition) (princ-to-string condition)))))
   (dolist (name (list "" "/x.proto" "a//x.proto" "./x.proto" "../x.proto" "a/../x.proto" "a\\x.proto"
                   "c:x.proto" "a/" "a:x" (string (code-char 0))))
     (expect-equal (format nil "~A:\"~:*~A\" isn't a relative path with \"/\" between its parts." name)

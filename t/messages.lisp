@@ -447,7 +447,39 @@ values, and the same unknown fields."
     (:suite messages :claim "Unknown fields of two pieces of a message are kept from both")
   (expect-equal (hex "f8 01 01 f8 01 02")
                  (protocol-beta:unknown-fields
-                  (inner (decoded 'sample "1a 03 f8 01 01 1a 03 f8 01 02"))) :test #'equalp))
+                  (inner (decoded 'sample "1a 03 f8 01 01 1a 03 f8 01 02"))) :test #'equalp)
+  (let* ((message (decoded 'sample "1a 07 1a 05 f8 01 01 08 05 1a 08 f8 01 02 1a 03 f8 01 03 1a 08 1a 03 f8 01 04 f8 01 05"))
+         (outer (protocol-beta:unknown-fields (inner message)))
+         (inner (protocol-beta:unknown-fields (inner (inner message)))))
+    (expect-equal (hex "f8 01 02 f8 01 05") outer :test #'equalp)
+    (expect-equal (hex "f8 01 01 f8 01 03 f8 01 04") inner :test #'equalp)
+    (expect (typep outer '(simple-array (unsigned-byte 8) (*))))
+    (expect (typep inner '(simple-array (unsigned-byte 8) (*))))))
+
+(defun seconds (function)
+  "How long a call to FUNCTION takes, in seconds."
+  (let ((start (get-internal-real-time)))
+    (funcall function)
+    (/ (- (get-internal-real-time) start) internal-time-units-per-second)))
+
+(deftest time-grows-with-the-size
+    (:suite messages :claim "A message in very many pieces, each with an unknown field, takes time in proportion to its size, not to the square of that")
+  (flet ((pieces (count)
+           (let ((piece (concatenate 'vector (hex "1a 67 fa 01 64")
+                                     (make-array 100 :initial-element 7))))
+             (coerce (loop repeat count append (coerce piece 'list))
+                     '(simple-array (unsigned-byte 8) (*))))))
+    (let ((small (pieces 1000)) (large (pieces 8000)))
+      ;; By the square, the large one would take eight times as long as eight small
+      ;; ones.  Another program can hold up any one of the runs.
+      (expect (loop repeat 3
+                      thereis (< (seconds (lambda ()
+                                            (protocol-beta:decode-message 'sample large)))
+                                 (+ 1/10
+                                    (* 3 (seconds (lambda ()
+                                                    (loop repeat 8
+                                                          do (protocol-beta:decode-message
+                                                              'sample small))))))))))))
 
 (deftest many-unknown-fields
     (:suite messages :claim "Thousands of unknown fields are kept in order")
