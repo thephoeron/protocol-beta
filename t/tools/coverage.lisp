@@ -49,6 +49,12 @@ taken, and the unexecuted lines inside functions."
                 ((and inside (search "state-2'" line))
                  (format t "~&~A ~A not executed~%" name text))))))))
 
+;; The compiled files count what runs, which makes them slow.  They are deleted, so that
+;; the next program to load PROTOCOL-BETA doesn't get them.
+(dolist (file (asdf:required-components "protocol-beta" :other-systems nil
+                                                        :component-type 'asdf:cl-source-file))
+  (mapc #'uiop:delete-file-if-exists (asdf:output-files 'asdf:compile-op file)))
+
 (let ((report (cl-falsify:run (uiop:find-symbol* '#:all '#:protocol-beta-test)))
       (directory (merge-pathnames "coverage/" (uiop:getcwd))))
   (sb-cover:report directory)

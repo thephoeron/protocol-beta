@@ -50,6 +50,6 @@ says of cl-protobufs was read in its repository at commit `31a37a1`, of
 ## How fast it is
 
 On SBCL 2.6.11, on one x86-64 machine, an order with 10,000 lines of four fields,
-336,246 octets in all, took 14 ms to encode and 12 ms to decode, or about 25
-million octets a second. Other Lisps are slower, some of them many times. The two
+336,246 octets in all, took 14 ms to encode and 10 ms to decode, or about 24
+and 34 million octets a second. Other Lisps are slower, some of them many times. The two
 libraries haven't been measured side by side.

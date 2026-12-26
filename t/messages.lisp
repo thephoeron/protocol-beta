@@ -658,6 +658,7 @@ values, and the same unknown fields."
     (expect-equal '(numbers) (encoding-problem message)))
   (expect-equal '(texts) (encoding-problem (make-instance 'many :texts "abc")))
   (expect-equal '(raw) (encoding-problem (make-instance 'implicit :raw 5)))
+  (expect-equal '(twice) (encoding-problem (make-instance 'implicit :twice "1")))
   (expect-equal '(by-number) (encoding-problem (make-instance 'maps :by-number '((1 "a")))))
   (dolist (table (list (table 1 2) (table "a" "b") (table 2147483648 "a")))
     (expect-equal '(by-number) (encoding-problem (make-instance 'maps :by-number table)))))
