@@ -33,7 +33,9 @@
         (uiop:run-program (list (uiop:getenv "PROTOC") "-I" *directory* "-I" "proto"
                                 "-I" "t/data/google" "--descriptor_set_out=/dev/null"
                                 "case.proto")
-                          :ignore-error-status t :error-output :string)
+                          :ignore-error-status t :error-output :string
+                          ;; It may quote octets that aren't UTF-8.
+                          :external-format :latin-1)
       (declare (ignore output))
       (if (zerop status)
           nil

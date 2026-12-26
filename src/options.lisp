@@ -301,7 +301,7 @@ one language, which are extensions, are left out."
         when (and key (not (field-descriptor-extendee field)))
           append (list key
                        (or (cdr (assoc (descriptor-name value) values :test #'string=))
-                           (fail-linking descriptor nil "Feature \"~A\" can't be ~A."
+                           (fail-linking descriptor (feature-token descriptor) "Feature \"~A\" can't be ~A."
                                          (descriptor-name field) (descriptor-name value))))))
 
 (defun feature-token (descriptor)
@@ -341,6 +341,13 @@ if they are inside another option."
                  (when (and removed (>= edition removed))
                    (fail-linking descriptor place "This file's edition has the option \"~A\" no more."
                                  (descriptor-name field)))))
+             (when (and (field-descriptor-extendee field)
+                        (eq (descriptor-file field) (or (descriptor-file descriptor) descriptor))
+                        (string= (descriptor-full-name (field-descriptor-extendee field))
+                                 "google.protobuf.FeatureSet"))
+               (fail-linking descriptor place
+                             "The feature \"~A\" can't be used in the file that defines it."
+                             (descriptor-name field)))
              (when (and targets (not (member target targets :key #'descriptor-name :test #'string=)))
                (fail-linking descriptor place "The option \"~A\" can't be set here."
                              (descriptor-name field)))

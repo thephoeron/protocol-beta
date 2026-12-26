@@ -223,4 +223,47 @@
   "option (y) = 5;") 2 14 "between braces")
 (("import 'google/protobuf/descriptor.proto'; extend google.protobuf.FileOptions { optional int32 x = 50000; repeated B y = 50001; optional B z = 50002; } message B { optional int32 i = 1; repeated string s = 2; optional B b = 3; }"
   "option (y).i = 5;") 2 8 "isn't a single message")
+;; Odds and ends
+(("message A { optional .S s = 1; } service S { }") 1 22 "is not a type")
+(("package p; message A { optional .p s = 1; }") 1 33 "is not a type")
+(("message A { optional int32 a = 1;" "oneof a { int32 b = 2; } }") 2 7 "already defined")
+(("message A { extensions 5; extend A { optional group G = 5 { } } }"))
+(("message A { oneof o { int32 x = 1; map y = 2; } } message map { }"))
+(("syntax = 'proto3'; import 'google/protobuf/descriptor.proto'; message A { google.protobuf.FieldDescriptorProto.Type t = 1; }") 1 75 "is closed")
+(("syntax = 'proto3'; import 'google/protobuf/descriptor.proto'; extend google.protobuf.FileOptions { string x = 50000; }"))
+(("syntax = 'proto3'; import 'google/protobuf/descriptor.proto'; extend google.protobuf.SourceCodeInfo { string x = 536000000; }") 1 110 "extensions, except")
+(("edition = '2024'; export service S { }") 1 26 "only before a message")
+(("edition = '2024'; export message A { } local enum E { X = 0; } message B { local message C { } }"))
+(("edition = '2023'; option features.field_presence = FIELD_PRESENCE_UNKNOWN;") 1 26 "can't be")
+(("edition = '2024'; option java_multiple_files = true;") 1 26 "no more")
+(("import '\\xFF';") 1 8 "UTF-8")
+(("option java_package = -") 1 24 "Expected a number")
+(("option java_package = -'a';") 1 24 "Expected a number")
+(("option java_package = -b;") 1 24 "Expected a number")
+(("option java_package = ;") 1 23 "Expected a value")
+(("import 'google/protobuf/descriptor.proto'; message B { optional float f = 1; optional double d = 2; optional bytes b = 3; repeated bool r = 4; optional group G = 5 { } } extend google.protobuf.FileOptions { optional B x = 50000; }"
+  "option (x) = { f: inf d: -inf b: 'a' r: [] G { } }; message M { optional float a = 1 [default = -1e999]; optional float b = 2 [default = -0.0]; optional double c = 3 [default = -nan]; optional double d = 4 [default = 1e999]; }"))
+(("import 'google/protobuf/descriptor.proto'; message B { optional float f = 1; optional double d = 2; optional bytes b = 3; repeated bool r = 4; optional group G = 5 { } } extend google.protobuf.FileOptions { optional B x = 50000; }"
+  "option (x) = { f: nan d: 5 g { } r: [ true ] r: false };"))
+(("import 'google/protobuf/descriptor.proto'; extend google.protobuf.FileOptions { optional float x = 50000; optional bytes y = 50001; }"
+  "option (x) = 'a';") 2 14 "a number")
+(("import 'google/protobuf/descriptor.proto'; extend google.protobuf.FileOptions { optional float x = 50000; optional bytes y = 50001; }"
+  "option (x) = infinite;") 2 14 "a number")
+(("import 'google/protobuf/descriptor.proto'; extend google.protobuf.FileOptions { optional float x = 50000; optional bytes y = 50001; }"
+  "option (y) = 5;") 2 14 "a string")
+(("import 'google/protobuf/descriptor.proto'; extend google.protobuf.FileOptions { optional A x = 50000; } message A { optional int32 a = 1; }"
+  "option (x) = { a 5 };") 2 18 "Expected \":\"")
+(("import 'google/protobuf/descriptor.proto'; import 'google/protobuf/any.proto'; extend google.protobuf.FileOptions { optional google.protobuf.Any x = 50000; optional A y = 50001; } message A { optional string a = 1; }"
+  "option (x) = { [type.googleapis.com/A] { a: 'b' } };"))
+(("import 'google/protobuf/descriptor.proto'; import 'google/protobuf/any.proto'; extend google.protobuf.FileOptions { optional google.protobuf.Any x = 50000; optional A y = 50001; } message A { optional string a = 1; }"
+  "option (y) = { [type.googleapis.com/A] { a: 'b' } };") 2 16 "Only a google.protobuf.Any")
+(("import 'google/protobuf/descriptor.proto'; import 'google/protobuf/any.proto'; extend google.protobuf.FileOptions { optional google.protobuf.Any x = 50000; optional A y = 50001; } message A { optional string a = 1; }"
+  "option (x) = { [type.googleapis.com/B] { a: 'b' } };") 2 16 "not a message type")
+(("import 'google/protobuf/descriptor.proto'; import 'google/protobuf/any.proto'; extend google.protobuf.FileOptions { optional google.protobuf.Any x = 50000; optional A y = 50001; } message A { optional string a = 1; }"
+  "option (x) = { [type.googleapis.com/A]: 'b' };") 2 16 "followed by a message")
+(("message A { optional float a = 1 [default = 1e39]; optional float b = 2 [default = -1e39]; optional double c = 3 [default = 1e309]; optional double d = 4 [default = -1e309]; }"))
+(("message A { }" "message A { }") 2 9 "already defined")
+(("message A { optional a.B a = 1; } message a { message B { } }"))
+(("syntax = 'proto3'; message A { option deprecated_legacy_json_field_conflicts = true; int32 a_b = 1; int32 aB = 2; }"))
+(("edition = '2023'; import 'google/protobuf/descriptor.proto'; message X { bool a = 1 [features.field_presence = EXPLICIT, targets = TARGET_TYPE_FILE, feature_support = { edition_introduced: EDITION_2023 }, edition_defaults = { edition: EDITION_LEGACY value: 'true' }]; } extend google.protobuf.FeatureSet { X enum_type = 9995; } option features.(enum_type).a = true;") 1 336 "in the file that defines it")
 )

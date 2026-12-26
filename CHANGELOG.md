@@ -6,6 +6,24 @@ All notable changes to PROTOCOL-BETA are listed here. The format follows
 API may still change with a minor version. The 0.0.x versions are the
 milestones on the way to 0.1.0.
 
+## [0.0.2] - 2026-12-26
+
+### Added
+
+- The schema compiler, internal for now: it reads proto2, proto3 and Editions
+  2023 and 2024 files with their imports, options and features, and checks
+  them. Google's own test schemas compile to the descriptors `protoc` 37.1 makes.
+- `schema-error`, which gives the file, line, column and reason.
+- The `.proto` files that come with `protoc`, as part of the library.
+- `t/tools/compare-with-protoc.lisp`, which asks the library and `protoc` about
+  the same altered schemas.
+- [docs/schemas.md](docs/schemas.md): what is read, how it compares with
+  `protoc`, and what isn't checked.
+
+### Fixed
+
+- `float-equals-p` with an infinity on LispWorks.
+
 ## [0.0.1] - 2026-12-26
 
 ### Added

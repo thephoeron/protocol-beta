@@ -14,12 +14,11 @@
 
 (defun check-descriptor (descriptor)
   "Signal a SCHEMA-ERROR if DESCRIPTOR isn't valid."
-  (etypecase descriptor
+  (typecase descriptor
     (file-descriptor (check-file descriptor))
     (message-descriptor (check-message descriptor))
     (field-descriptor (check-field descriptor))
-    (enum-descriptor (check-enum descriptor))
-    (descriptor nil)))
+    (enum-descriptor (check-enum descriptor))))
 
 (defun check-file (file)
   "Check what FILE says for everything in it."
@@ -32,36 +31,34 @@
   "Refuse two of ITEMS, fields, enum values and ranges of DESCRIPTOR, that share
 a number.  Two values of an enum may; CHECK-ALIASES sees to those."
   (flet ((start (item)
-           (etypecase item
+           (typecase item
              (field-descriptor (field-descriptor-number item))
              (enum-value-descriptor (enum-value-descriptor-number item))
-             (range-descriptor (range-descriptor-start item))))
+             (t (range-descriptor-start item))))
          (end (item)
-           (etypecase item
+           (typecase item
              (field-descriptor (field-descriptor-number item))
              (enum-value-descriptor (enum-value-descriptor-number item))
-             (range-descriptor (range-descriptor-end item)))))
-    ;; In order of their starts, an item can only overlap one that ends after
-    ;; the start of the next.
-    (let ((furthest nil))
+             (t (range-descriptor-end item)))))
+    ;; In order of their starts, each only has to be compared with the one before:
+    ;; the first overlap ends the check.
+    (let ((previous nil))
       (dolist (item (stable-sort (copy-list items) #'< :key #'start))
-        (when (and furthest (<= (start item) (end furthest))
-                   (not (and (enum-value-descriptor-p item) (enum-value-descriptor-p furthest))))
+        (when (and previous (<= (start item) (end previous))
+                   (not (and (enum-value-descriptor-p item) (enum-value-descriptor-p previous))))
           (multiple-value-bind (range other)
-              (if (range-descriptor-p item) (values item furthest) (values furthest item))
+              (if (range-descriptor-p item) (values item previous) (values previous item))
             (cond ((not (range-descriptor-p range))
-                   (fail-linking other (and (field-descriptor-p other)
-                                            (field-descriptor-number-token other))
+                   (fail-linking other (field-descriptor-number-token other)
                                  "Number ~D is used by \"~A\" and \"~A\"."
-                                 (start other) (descriptor-name furthest) (descriptor-name item)))
+                                 (start other) (descriptor-name previous) (descriptor-name item)))
                   ((range-descriptor-p other)
                    (fail-linking item nil "The range from ~D to ~D overlaps another in \"~A\"."
                                  (start item) (end item) (descriptor-full-name descriptor)))
                   (t (fail-linking other nil
                                    "\"~A\" uses number ~D, which is reserved or set aside for extensions."
                                    (descriptor-name other) (start other))))))
-        (when (or (null furthest) (> (end item) (end furthest)))
-          (setf furthest item))))))
+        (setf previous item)))))
 
 (defun check-ranges (ranges minimum maximum)
   "Refuse one of RANGES that is empty or not within MINIMUM and MAXIMUM."

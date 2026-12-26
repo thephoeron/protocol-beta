@@ -387,6 +387,11 @@ of the message type it declares, which is returned."
                                 :token token :name name
                                 :comment (descriptor-comment field)))))
 
+(defun before-angle-p (parser)
+  "True if the token after the one PARSER is at, which isn't the last, is <."
+  (let ((next (aref (parser-tokens parser) (1+ (parser-index parser)))))
+    (and (eq (token-type next) :symbol) (char= (token-value next) #\<))))
+
 (defun parse-field (parser parent &key oneof extendee-name extendee-token)
   "Step over a field.  Returns it, and the message type it declares if it is a
 map or a group."
@@ -401,11 +406,10 @@ map or a group."
     (when (and label oneof)
       (fail-at (parser-file parser) start "A member of a oneof has no label."))
     ;; "map" and "group" may also be the names of types.
-    (let ((map-p (and (at-p parser "map")
-                      (skip-p parser "map")
-                      (or (at-p parser #\<) (decf (parser-index parser)))
-                      (at-p parser #\<)))
+    (let ((map-p (and (at-p parser "map") (before-angle-p parser)))
           (group-p nil))
+      (when map-p
+        (next-token parser))
       (cond (map-p (setf nested (parse-map-field parser field parent)))
             (t
              (cond ((or label oneof))

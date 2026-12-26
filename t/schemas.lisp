@@ -107,6 +107,7 @@
          (text-lines " On the next line, with an empty one below.")
          nil
          " one "
+         " On the same line."
          (format nil "*~% doc~%"))
    (comments "syntax = 'proto3'; message A {"
              "  // Above a,"
@@ -128,6 +129,9 @@
              ""
              "  int32 g = 7;"
              "  /* one */ int32 h = 8; /* two */"
+             "  int32 j = 10; /* On the same line.*/"
+             "  // On the next one."
+             ""
              "  /**"
              "   * doc"
              "   */"
@@ -190,6 +194,45 @@
     (expect-equal "c.proto:1:51: \"A\" is not defined.  It is defined in \"a.proto\", which this file doesn't import."
                   (compile-problem "c.proto" a private user))))
 
+(deftest public-imports-meet
+    (:suite schemas :claim "Two public imports of the same file make its names visible once")
+  (expect-equal nil (compile-problem "d.proto" '("a.proto" "message A { }")
+                                     '("b.proto" "import public 'a.proto';")
+                                     '("c.proto" "import public 'a.proto'; import public 'b.proto';")
+                                     '("d.proto" "import 'c.proto'; message D { optional A a = 1; }"))))
+
+(deftest proto3-extends-only-options
+    (:suite schemas :claim "A proto3 file can't extend another file's message")
+  (expect-equal "b.proto:1:65: proto3 has no extensions, except of the options."
+                (compile-problem "b.proto" '("a.proto" "message A { extensions 1; }")
+                                 '("b.proto" "syntax = 'proto3'; import 'a.proto'; extend A { optional string b = 1; }"))))
+
+(deftest features-of-languages-are-their-own
+    (:suite schemas :claim "An extension of the features changes no feature of the library's, even one with the same name")
+  (let ((file (compiled "b.proto"
+                        '("a.proto"
+                          "edition = '2023'; import 'google/protobuf/descriptor.proto';"
+                          "message X {"
+                          "  enum E { NONE = 0; CLOSED = 1; }"
+                          "  E e = 1 [features.field_presence = EXPLICIT, targets = TARGET_TYPE_FILE,"
+                          "           feature_support = { edition_introduced: EDITION_2023 },"
+                          "           edition_defaults = { edition: EDITION_LEGACY value: 'NONE' }];"
+                          "}"
+                          "extend google.protobuf.FeatureSet { X enum_type = 9995; }")
+                        '("b.proto"
+                          "edition = '2023'; import 'a.proto';"
+                          "option features.(enum_type).e = CLOSED;"))))
+    (expect-equal :open (protocol-beta::feature file :enum-type))))
+
+(deftest schemas-print-briefly
+    (:suite schemas :claim "Schemas and descriptors print as a line that names them, not what they are linked to")
+  (let* ((schema (protocol-beta::compile-schema '("t.proto")
+                                                :sources (list (list "t.proto" (lines "package p; message A { }")))))
+         (file (gethash "t.proto" (protocol-beta::schema-files schema))))
+    (expect (search "1 file" (princ-to-string schema)))
+    (expect (search "t.proto" (princ-to-string file)))
+    (expect (search "p.A" (princ-to-string (first-message file))))))
+
 (deftest cycles-are-refused
     (:suite schemas :claim "Files that import each other are refused with the names of the cycle")
   (expect-equal "b.proto:1:8: The files import each other: a.proto -> b.proto -> a.proto."
@@ -238,10 +281,78 @@
 (deftest missing-files-are-named
     (:suite schemas :claim "The error for a file that isn't there, or whose name could leave the directories, gives its name")
   (expect-equal "x.proto:The file \"x.proto\" wasn't found." (compile-problem "x.proto"))
-  (dolist (name '("" "/x.proto" "a//x.proto" "./x.proto" "../x.proto" "a/../x.proto" "a\\x.proto"
-                  "c:x.proto" "a/"))
+  (dolist (name (list "" "/x.proto" "a//x.proto" "./x.proto" "../x.proto" "a/../x.proto" "a\\x.proto"
+                  "c:x.proto" "a/" "a:x" (string (code-char 0))))
     (expect-equal (format nil "~A:\"~:*~A\" isn't a relative path with \"/\" between its parts." name)
                   (compile-problem name))))
+
+;;; What fields end up with
+
+(defun field-reports (key &rest lines)
+  "What KEY gives for each field of the last message in LINES."
+  (mapcar key (protocol-beta::message-descriptor-fields
+               (first (last (protocol-beta::file-descriptor-messages
+                             (compiled "t.proto" (cons "t.proto" lines))))))))
+
+(deftest names-resolve-innermost-first
+    (:suite schemas :claim "A name means the nearest thing it can, going outwards from the message it is written in")
+  (expect-equal '("C.A" "A" "B")
+                (field-reports (lambda (field)
+                                 (protocol-beta::descriptor-full-name
+                                  (protocol-beta::field-descriptor-reference field)))
+                               "message A { } message B { }"
+                               "message C { message A { } optional A a = 1; optional .A b = 2; optional B c = 3; }"))
+  (expect-equal '("p.C.A" "p.A" "p.B" "p.A")
+                (field-reports (lambda (field)
+                                 (protocol-beta::descriptor-full-name
+                                  (protocol-beta::field-descriptor-reference field)))
+                               "package p; message A { } message B { }"
+                               "message C { message A { } optional A a = 1; optional p.A b = 2;"
+                               "  optional B c = 3; optional .p.A d = 4; }")))
+
+(deftest defaults-have-their-values
+    (:suite schemas :claim "Defaults are rounded to the field's type and keep their sign, infinities and NaN")
+  (expect-equal '(:-infinity :infinity :-infinity :nan 3/2 -5 "a" (0 255))
+                (field-reports (lambda (field)
+                                 (let ((value (protocol-beta::field-descriptor-default field)))
+                                   (cond ((typep value 'float)
+                                          (let ((class (protocol-beta:classify-float value)))
+                                            (if (eq class :finite) (rational value) class)))
+                                         ((typep value '(simple-array (unsigned-byte 8) (*)))
+                                          (coerce value 'list))
+                                         (t value))))
+                               "message M { optional double a = 1 [default = -1e999];"
+                               "optional float b = 2 [default = 1e39]; optional float c = 3 [default = -inf];"
+                               "optional double d = 4 [default = nan]; optional float e = 5 [default = 1.5];"
+                               "optional int64 f = 6 [default = -5]; optional string g = 7 [default = 'a'];"
+                               "optional bytes h = 8 [default = '\\0\\xff']; }")))
+
+(deftest members-of-oneofs-have-features
+    (:suite schemas :claim "A member of a oneof takes the features of its file as other fields do")
+  (expect-equal '(:group :group)
+                (field-reports #'protocol-beta::field-descriptor-type
+                               "edition = '2023'; option features.message_encoding = DELIMITED;"
+                               "message M { M a = 1; oneof b { M c = 2; } }")))
+
+(deftest presence-follows-features
+    (:suite schemas :claim "A field's presence and packing follow its syntax and features")
+  (flet ((report (&rest lines)
+           (apply #'field-reports (lambda (field)
+                                    (list (protocol-beta::presence field)
+                                          (protocol-beta::field-descriptor-packed-p field)))
+                  lines)))
+    (expect-equal '((:required nil) (:explicit nil) (nil nil) (nil t))
+                  (report "message M { required int32 a = 1; optional int32 b = 2;"
+                          "repeated int32 c = 3; repeated int32 d = 4 [packed = true]; }"))
+    (expect-equal '((:implicit nil) (:explicit nil) (nil t) (nil nil) (nil nil) (:explicit nil) (:explicit nil))
+                  (report "syntax = 'proto3'; message M { int32 a = 1; optional int32 b = 2;"
+                          "repeated int32 c = 3; repeated int32 d = 4 [packed = false]; repeated string e = 5;"
+                          "M f = 6; oneof g { int32 h = 7; } }"))
+    (expect-equal '((:explicit nil) (:implicit nil) (:required nil) (nil t) (nil nil))
+                  (report "edition = '2023'; message M { int32 a = 1;"
+                          "int32 b = 2 [features.field_presence = IMPLICIT];"
+                          "int32 c = 3 [features.field_presence = LEGACY_REQUIRED]; repeated int32 d = 4;"
+                          "repeated int32 e = 5 [features.repeated_field_encoding = EXPANDED]; }"))))
 
 ;;; Limits
 
@@ -270,6 +381,8 @@
              (protocol-beta:schema-error (condition) (protocol-beta:schema-error-reason condition)))))
     (expect-equal nil (sized 100 100))
     (expect-equal "The file is larger than the limit of 100 octets." (sized 101 100)))
+  (expect-signals protocol-beta:schema-error
+      (protocol-beta::read-file-octets (data-file "own/google/protobuf/any.proto") 10))
   (expect-equal "The file is larger than the limit of 10 octets."
                 (handler-case (protocol-beta::compile-schema
                                '("google/protobuf/any.proto") :max-size 10

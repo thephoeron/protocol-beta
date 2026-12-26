@@ -49,6 +49,13 @@
     (expect-equal value (protocol-beta::zigzag-decode (protocol-beta::zigzag-encode value)))
     (expect (typep (protocol-beta::zigzag-encode value) '(unsigned-byte 64)))))
 
+(deftest signed-integers-at-the-edges
+    (:suite wire :claim "Bit 63 alone makes a 64-bit integer negative")
+  (loop for (unsigned signed) in '((#x7FFFFFFFFFFFFFFF #x7FFFFFFFFFFFFFFF) (#x4000000000000000 #x4000000000000000)
+                                   (#x8000000000000000 #x-8000000000000000) (#xFFFFFFFFFFFFFFFF -1))
+        do (expect-equal signed (protocol-beta::signed-64 unsigned))
+           (expect-equal unsigned (protocol-beta::unsigned-64 signed))))
+
 (deftest zigzag-known-answers
     (:suite wire :claim "Zigzag maps the values in the encoding guide's table")
   (loop for (value zigzag) in '((0 0) (-1 1) (1 2) (-2 3) (#x7FFFFFFF #xFFFFFFFE) (#x-80000000 #xFFFFFFFF))

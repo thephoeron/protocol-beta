@@ -88,11 +88,6 @@ An octet beyond ASCII comes as the character with that code."
   "True if CHAR may be part of an identifier."
   (or (ascii-letter-p char) (ascii-digit-p char)))
 
-(defun identifier-string-p (string)
-  "True if STRING is an identifier."
-  (and (plusp (length string)) (ascii-letter-p (char string 0))
-       (every #'identifier-character-p string)))
-
 (defun blank-p (char)
   "True if CHAR is white space."
   (member (char-code char) '(9 10 11 12 13 32)))
