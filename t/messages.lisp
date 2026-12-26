@@ -299,6 +299,9 @@ values, and the same unknown fields."
     (protocol-beta:missing-field (condition)
       (expect-equal 'also (protocol-beta:missing-field-name condition))
       (expect-equal "The required field also is missing at octet 2." (princ-to-string condition))))
+  ;; In a message that has none itself
+  (make-class 'lenient '(:name strict-inside :number 1 :field-type strict))
+  (expect-equal '(protocol-beta:missing-field 4 (strict-inside)) (decoding-problem 'lenient "0a 02 08 01"))
   ;; In two pieces that merge
   (expect-equal nil (decoding-problem 'strict "08 01 10 02 1a 02 08 01 1a 02 10 02"))
   (expect-equal '(needed) (encoding-problem (make-instance 'strict :also 1)))
@@ -448,7 +451,11 @@ values, and the same unknown fields."
     (:suite messages :claim "Unknown fields of two pieces of a message are kept from both")
   (expect-equal (hex "f8 01 01 f8 01 02")
                  (protocol-beta:unknown-fields
-                  (inner (decoded 'sample "1a 03 f8 01 01 1a 03 f8 01 02"))) :test #'equalp))
+                  (inner (decoded 'sample "1a 03 f8 01 01 1a 03 f8 01 02"))) :test #'equalp)
+  ;; The second piece has none.
+  (let ((unknown (protocol-beta:unknown-fields (inner (decoded 'sample "1a 03 f8 01 01 1a 02 08 05")))))
+    (expect-equal (hex "f8 01 01") unknown :test #'equalp)
+    (expect (typep unknown '(simple-array (unsigned-byte 8) (*))))))
 
 (deftest many-unknown-fields
     (:suite messages :claim "Thousands of unknown fields are kept in order")

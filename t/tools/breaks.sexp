@@ -1281,4 +1281,37 @@
   base-64-is-checked)
  ("a decimal is rounded down" "floats"
   "(digits (round (* magnitude" "(digits (floor (* magnitude"
-  json-decimals-are-rounded-to-the-nearest))
+  json-decimals-are-rounded-to-the-nearest)
+ ("a varint of one octet is taken past the end" "reader"
+  "(if (< position (reader-end reader)) (aref (reader-octets reader) position) #x80)"
+  "(if (< position (length (reader-octets reader))) (aref (reader-octets reader) position) #x80)"
+  within-a-message)
+ ("an octet with its high bit set is a whole varint" "reader"
+  "(cond ((< octet #x80)" "(cond ((<= octet #x80)"
+  bad-varints)
+ ("a varint of two octets is written as one" "writer"
+  "(if (< value #x80) 1 (varint-size value))" "(if (<= value #x80) 1 (varint-size value))"
+  varint-known-answers)
+ ("required fields are checked in the outermost message only" "decoder"
+  "(when (layout-required-p (class-layout class))
+    (setf (decoder-required-p decoder) t))" "(when (and (layout-required-p (class-layout class)) (null (reader-path (decoder-reader decoder))))
+    (setf (decoder-required-p decoder) t))"
+  required-fields)
+ ("no message has required fields" "metaclass"
+  ":required-p (find :required fields :key #'field-label)" ":required-p nil"
+  required-fields)
+ ("initial values of slots are forgotten" "metaclass"
+  "(and (c2mop:slot-definition-initfunction slot)" "(and nil (c2mop:slot-definition-initfunction slot)"
+  initforms-are-kept)
+ ("initializing a message again loses its unknown fields" "metaclass"
+  "(unless (slot-boundp message 'unknown-octets)" "(progn"
+  messages-are-initialized-again)
+ ("initializing a message again loses its extensions" "metaclass"
+  "(unless (slot-boundp message 'extensions)" "(progn"
+  messages-are-initialized-again)
+ ("a message keeps what its field had for a wire type" "metaclass"
+  "(setf (cached-layout class) nil)" "(unless (cached-layout class) (setf (cached-layout class) nil))"
+  messages-of-a-redefined-class)
+ ("the growing buffer of unknown fields stays in the message" "decoder"
+  "(when (and buffer (not (typep buffer 'octets)))" "(when nil"
+  unknown-fields-merge))

@@ -372,8 +372,10 @@ one just above it."
     (expect-equal "{\"orElse\":{\"orElse\":{}}}" (json-problem message :max-depth 3))
     (expect (search "nested deeper than the limit" (json-problem message :max-depth 2)))
     (expect (search "nested deeper than the limit"
-                    (json-problem (make-instance 'json-sample :list '(1)) :max-depth 1))))
-  ;; A message that contains itself
+                    (json-problem (make-instance 'json-sample :list '(1)) :max-depth 1)))))
+
+(deftest json-of-a-message-in-itself
+    (:suite json :claim "A message that contains itself is too deep for JSON")
   (let ((message (make-instance 'json-sample)))
     (setf (slot-value message 'or-else) message)
     (expect (search "nested deeper than the limit" (json-problem message)))))

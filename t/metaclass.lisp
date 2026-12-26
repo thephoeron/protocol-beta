@@ -171,6 +171,42 @@ A compiler that sees such a name in a call warns that it is undefined."
                 (layout-summary 'changing-below))
   (expect-equal 2 (call 'changing-a (make-instance 'changing-below))))
 
+(deftest messages-of-a-redefined-class
+    (:suite metaclass :claim "A message made before its class was redefined keeps its values and is encoded and decoded by the new definition")
+  (make-class 'moving (slot-specification 'moving-a 1 :int32) (slot-specification 'moving-b 2 :string)
+              (slot-specification 'moving-c 3 'moving) (slot-specification 'moving-d 4 :int32 :oneof 'way))
+  (let ((messages (loop repeat 3
+                        collect (protocol-beta:decode-message
+                                 'moving (octets 8 5 18 1 97 26 5 8 6 248 1 2 32 9 248 1 1)))))
+    ;; A new number and type, a slot fewer, a slot more and a longer oneof
+    (make-class 'moving (slot-specification 'moving-e 2 :int32 :default 3) (slot-specification 'moving-a 7 :sint32)
+                (slot-specification 'moving-c 3 'moving) (slot-specification 'moving-d 4 :int32 :oneof 'way)
+                (slot-specification 'moving-f 5 :int32 :oneof 'way))
+    (destructuring-bind (first second third) messages
+      (expect-equal '(26 5 56 12 248 1 2 32 9 56 10 248 1 1)
+                    (coerce (protocol-beta:encode-message first) 'list))
+      (expect-equal '(5 3 6) (list (call 'moving-a second) (call 'moving-e second)
+                                   (call 'moving-a (call 'moving-c second))))
+      (call '(setf moving-f) 1 second)
+      (expect-equal nil (protocol-beta:field-set-p second 'moving-d))
+      (protocol-beta:merge-message third (protocol-beta:decode-message 'moving (octets 16 1 40 2)))
+      (expect-equal '(16 1 26 5 56 12 248 1 2 40 2 56 10 248 1 1)
+                    (coerce (protocol-beta:encode-message third) 'list)))))
+
+(deftest initforms-are-kept
+    (:suite metaclass :claim "The initial value of a slot that is no field is in every new message, a decoded one too")
+  (make-class 'filled (slot-specification 'filled-a 1 :int32)
+              (list :name 'note :initform "new" :initfunction (constantly "new")))
+  (dolist (message (list (make-instance 'filled) (protocol-beta:decode-message 'filled (octets))))
+    (expect-equal "new" (slot-value message 'note))))
+
+(deftest messages-are-initialized-again
+    (:suite metaclass :claim "Initializing a message again keeps what it holds, its unknown fields and extensions too")
+  (let ((message (protocol-beta:decode-message 'extended (octets 8 5 248 1 1))))
+    (expect (protocol-beta::layout-bare-p (protocol-beta::class-layout (find-class 'extended))))
+    (expect (eq message (shared-initialize message t)))
+    (expect-equal '(8 5 248 1 1) (coerce (protocol-beta:encode-message message) 'list))))
+
 (deftest plain-classes-stay-out
     (:suite metaclass :claim "Only message classes have fields, and a message class can inherit from an ordinary one")
   (expect (typep (find-class 'choice) 'protocol-beta:message-class))

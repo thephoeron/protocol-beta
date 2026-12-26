@@ -185,6 +185,9 @@
   (let ((reader (protocol-beta::make-octet-reader (octets #x80 #x01 #x05))))
     (expect-signals protocol-beta:truncated-input
         (protocol-beta::call-within reader 1 #'protocol-beta::read-varint)))
+  (let ((reader (protocol-beta::make-octet-reader (octets #x05))))
+    (expect-signals protocol-beta:truncated-input
+        (protocol-beta::call-within reader 0 #'protocol-beta::read-varint)))
   (let ((reader (protocol-beta::make-octet-reader (octets #x80 #x01 #x05))))
     (expect-equal 128 (protocol-beta::call-within reader 2 #'protocol-beta::read-varint))
     (expect-equal 5 (protocol-beta::read-varint reader))
