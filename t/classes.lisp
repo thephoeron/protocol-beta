@@ -229,6 +229,11 @@ OPTIONS signals, or NIL."
                ("not the name of a oneof" :number 1 :field-type :int32 :oneof "choice")
                ("can't have a default" :number 1 :field-type :int32 :label :repeated :default 1)
                ("can't have a default" :number 1 :field-type (:map :int32 :int32) :default 1)
+               ("can't be the default" :number 1 :field-type :int32 :default "1")
+               ("can't be the default" :number 1 :field-type :uint32 :default -1)
+               ("can't be the default" :number 1 :field-type :float :default 1d300)
+               ("can't be the default" :number 1 :field-type :bytes :default (256))
+               ("can't be the default" :number 1 :field-type :bool :default :false)
                ("member of a oneof" :number 1 :field-type :int32 :label :required :oneof choice)
                ("member of a oneof" :number 1 :field-type (:map :int32 :int32) :oneof choice)
                ("no label" :number 1 :field-type (:map :int32 :int32) :label :repeated)
@@ -237,6 +242,18 @@ OPTIONS signals, or NIL."
         do (expect-equal t (and (search reason (or (apply #'definition-problem options) "accepted")) t)
                          :description (format nil "~A: ~S" reason options)))
   (expect (null (find-class 'refused-class nil))))
+
+(deftest defaults-are-values
+    (:suite classes :claim "A default is what the same value would be when decoded, whatever it was given as")
+  (let ((message (make-instance (make-class 'with-defaults
+                                            (slot-specification 'default-a 1 :float :default 1/2)
+                                            (slot-specification 'default-b 2 :double :default 3)
+                                            (slot-specification 'default-c 3 :bytes :default #(1 2))
+                                            (slot-specification 'default-d 4 :double :default :-infinity)))))
+    (expect-equal '(0.5f0 3d0) (list (slot-value message 'default-a) (slot-value message 'default-b)))
+    (expect (typep (slot-value message 'default-c) 'protocol-beta::octets))
+    (expect (equalp #(1 2) (slot-value message 'default-c)))
+    (expect-equal :-infinity (protocol-beta:classify-float (slot-value message 'default-d)))))
 
 (deftest shared-numbers-are-refused
     (:suite classes :claim "Two fields with one number are refused, and so is a class that inherits such a pair")

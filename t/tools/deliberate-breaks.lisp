@@ -23,9 +23,13 @@
         count t
         do (setf start (1+ found))))
 
-(defun read-definition (string start)
-  "The form of STRING, a source file, that spans START, as text."
-  (let ((*package* (find-package '#:protocol-beta))
+(defun file-package-name (file)
+  "The name of the package that src/FILE is in."
+  (if (string= file "asdf") "PROTOCOL-BETA/ASDF" "PROTOCOL-BETA"))
+
+(defun read-definition (string start package)
+  "The form of STRING, a source file in PACKAGE, that spans START, as text."
+  (let ((*package* (find-package package))
         (position 0))
     (loop
       (multiple-value-bind (form end) (read-from-string string t nil :start position)
@@ -40,7 +44,7 @@
          (count (occurrences old source)))
     (unless (= count 1)
       (error "~S occurs ~D times in ~A." old count file))
-    (let* ((text (read-definition source (search old source)))
+    (let* ((text (read-definition source (search old source) (file-package-name file)))
            (position (search old text)))
       (concatenate 'string (subseq text 0 position) new
                    (subseq text (+ position (length old)))))))
@@ -62,7 +66,7 @@
            (handler-bind ((warning #'muffle-warning))
              (let ((*error-output* (make-broadcast-stream)))
                (load (make-string-input-stream
-                      (format nil "(cl:in-package #:protocol-beta) ~A" definition)))
+                      (format nil "(cl:in-package ~S) ~A" (file-package-name file) definition)))
                (setf caught (every #'falsified-p tests)))))
           (sb-ext:exit :code (if caught 0 1) :abort t))
         (zerop (sb-posix:wexitstatus (nth-value 1 (sb-posix:waitpid process 0)))))))

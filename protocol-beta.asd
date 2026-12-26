@@ -5,10 +5,10 @@
 
 (in-package #:cl-user)
 
-(defpackage #:protocol-beta/asdf
+(defpackage #:protocol-beta-system
   (:use #:cl #:asdf #:uiop))
 
-(in-package #:protocol-beta/asdf)
+(in-package #:protocol-beta-system)
 
 (defsystem "protocol-beta"
   :name "PROTOCOL-BETA"
@@ -44,8 +44,20 @@
                (:file "options")
                (:file "checks")
                (:file "names")
-               (:file "classes"))
+               (:file "classes")
+               (:file "source"))
   :in-order-to ((test-op (test-op "protocol-beta/test"))))
+
+(defsystem "protocol-beta/asdf"
+  :name "PROTOCOL-BETA/ASDF"
+  :description "Protocol Buffers schemas as components of ASDF systems."
+  :author "Claude (Anthropic)"
+  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
+  :version (:read-file-form "VERSION")
+  :license "MIT"
+  :depends-on ("protocol-beta")
+  :pathname "src/"
+  :components ((:file "asdf")))
 
 (defsystem "protocol-beta/test"
   :name "PROTOCOL-BETA/TEST"
@@ -54,7 +66,7 @@
   :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
   :version (:read-file-form "VERSION")
   :license "MIT"
-  :depends-on ("protocol-beta" "closer-mop" "cl-falsify")
+  :depends-on ("protocol-beta" "protocol-beta/asdf" "closer-mop" "cl-falsify")
   :serial t
   :pathname "t/"
   :components ((:file "package")
@@ -69,6 +81,7 @@
                (:file "classes")
                (:file "extensions")
                (:file "conformance")
+               (:file "source")
                (:file "docs"))
   :perform (test-op (op c)
              (symbol-call '#:cl-falsify '#:test-system

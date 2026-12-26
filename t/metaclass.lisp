@@ -72,7 +72,7 @@
     (expect-equal -5 (left choice))
     (expect-equal "none" (right choice))
     (expect-equal nil (middle choice))
-    (expect-equal :infinity (other choice))
+    (expect-equal :infinity (protocol-beta:classify-float (other choice)))
     (expect-equal "plain" (remark key))
     (expect-equal t (middle (make-instance 'narrower-choice)))
     (dolist (slot '(algorithm key)) (expect (not (slot-boundp key slot))))

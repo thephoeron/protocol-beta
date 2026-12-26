@@ -157,12 +157,14 @@ of maps, and return a list of what it returns."
       (map-messages #'visit file))
     (nreverse results)))
 
-(defun imported-files (file)
+(defun imported-files (file &optional without)
   "FILE and every file it imports, directly or not, each after what it imports.
-Those imported only for their options are left out."
+Those imported only for their options are left out, and so are those whose names
+are in WITHOUT and what only they import."
   (let ((files '()))
     (labels ((visit (file)
-               (unless (member file files)
+               (unless (or (member file files)
+                           (member (descriptor-name file) without :test #'string=))
                  (dolist (import (file-descriptor-imports file))
                    (unless (eq (import-kind import) :option)
                      (visit (import-file import))))
@@ -170,31 +172,59 @@ Those imported only for their options are left out."
       (visit file))
     (nreverse files)))
 
-(defun define-types (files packages)
-  "Define the enums and classes for all that FILES declare."
-  (let* ((naming (make-naming packages))
-         (enums '())
-         (classes '()))
+(defun read-files (file)
+  "The names of FILE and of every file it imports for any reason."
+  (let ((names '()))
+    (labels ((visit (file)
+               (unless (member (descriptor-name file) names :test #'string=)
+                 (push (descriptor-name file) names)
+                 (dolist (import (file-descriptor-imports file))
+                   (when (import-file import)
+                     (visit (import-file import)))))))
+      (visit file))
+    (nreverse names)))
+
+(defun type-definitions (naming files)
+  "The definitions, as ENUM-DEFINITION and CLASS-DEFINITION return them, of the enums
+and of the messages that FILES declare."
+  (let ((enums '())
+        (classes '()))
     (dolist (file files)
       (map-types (lambda (type)
                    (if (enum-descriptor-p type)
                        (push (enum-definition naming type) enums)
                        (push (class-definition naming type) classes)))
                  file))
+    (values (nreverse enums) (nreverse classes))))
+
+(defun define-types (naming files)
+  "Define the enums, classes and extensions that FILES declare."
+  (multiple-value-bind (enums classes) (type-definitions naming files)
     ;; Enums first: a symbol that names neither yet is taken for a class.
-    (dolist (definition (nreverse enums))
+    (dolist (definition enums)
       (apply #'ensure-enum definition))
     (loop with superclasses = (list (find-class 'message))
-          for (name . options) in (nreverse classes)
+          for (name . options) in classes
           do (apply #'c2mop:ensure-class name :metaclass (find-class 'message-class)
-                                              :direct-superclasses superclasses options))
-    (define-extensions naming files)
-    naming))
+                                              :direct-superclasses superclasses options)))
+  (define-extensions naming files))
 
 (defun source-octets (source)
   "SOURCE, a list of a name and a string or vector of octets, with octets."
   (destructuring-bind (name contents) source
     (list name (if (stringp contents) (string-octets contents) (coerce-octets contents)))))
+
+(defun compile-file-schema (file directories sources max-size)
+  "The descriptor of the .proto file that FILE, a string or a pathname, stands for."
+  (let ((name (if (pathnamep file) (file-namestring file) file))
+        (directories (if (pathnamep file)
+                         (cons (merge-pathnames (make-pathname :name nil :type nil :version nil
+                                                               :defaults file))
+                               directories)
+                         directories)))
+    (gethash name (schema-files (compile-schema (list name)
+                                                :sources (mapcar #'source-octets sources)
+                                                :directories directories :max-size max-size)))))
 
 (defun load-schema (file &key (directories (list *default-pathname-defaults*)) sources packages
                               (max-size +default-max-schema-size+))
@@ -209,14 +239,7 @@ Each package of the schema becomes a Lisp package; PACKAGES, lists of the name o
 one and a Lisp package, says which to use instead.  MAX-SIZE is the most octets
 to read from a file.  Signals a SCHEMA-ERROR, and defines no class, if a file is
 missing or isn't valid, or if two names would be the same in Lisp."
-  (let* ((name (if (pathnamep file) (file-namestring file) file))
-         (directories (if (pathnamep file)
-                          (cons (merge-pathnames (make-pathname :name nil :type nil :version nil
-                                                                :defaults file))
-                                directories)
-                          directories))
-         (schema (compile-schema (list name) :sources (mapcar #'source-octets sources)
-                                             :directories directories :max-size max-size))
-         (file (gethash name (schema-files schema)))
-         (naming (define-types (imported-files file) packages)))
+  (let ((file (compile-file-schema file directories sources max-size))
+        (naming (make-naming packages)))
+    (define-types naming (imported-files file))
     (map-types (lambda (type) (type-symbol naming type)) file)))

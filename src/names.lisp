@@ -53,21 +53,43 @@ directories and type, if it has none."
 (defvar *schema-packages* '()
   "The names of the Lisp packages that were made for schemas.")
 
-(defun ensure-schema-package (file packages)
+(defun schema-package (name chosen-p)
+  "The Lisp package called NAME, made if there is none, or NIL if there is one that
+wasn't made here.  With CHOSEN-P that one will do."
+  (let ((package (find-package name)))
+    (cond ((null package)
+           (push name *schema-packages*)
+           (make-package name :use '()))
+          ((or chosen-p (member name *schema-packages* :test #'string=)) package))))
+
+(defun file-package (file packages)
   "The Lisp package for the names in FILE.  PACKAGES is a list of lists of a
 package's name in a schema and the Lisp package to use for it.  Without one, it
 is made if need be; one with the same name that wasn't made here is an error."
   (let* ((name (file-package-name file))
          (given (assoc name packages :test #'string=))
-         (lisp-name (if given (string (second given)) (lisp-name name)))
-         (package (find-package lisp-name)))
-    (cond ((and package (or given (member lisp-name *schema-packages* :test #'string=)))
-           package)
-          (package
-           (fail-linking file nil "There is a Lisp package called ~A already.  Choose the one for \"~A\" with :PACKAGES."
-                         lisp-name name))
-          (t (push lisp-name *schema-packages*)
-             (make-package lisp-name :use '())))))
+         (lisp-name (if given (string (second given)) (lisp-name name))))
+    (or (schema-package lisp-name given)
+        (fail-linking file nil "There is a Lisp package called ~A already.  Choose the one for \"~A\" with :PACKAGES."
+                      lisp-name name))))
+
+(defun export-name (name package)
+  "The symbol called NAME in PACKAGE, exported if it is PACKAGE's own."
+  (let ((symbol (intern name package)))
+    (when (eq (symbol-package symbol) package)
+      (export symbol package))
+    symbol))
+
+(defun ensure-schema-package (name symbols &key chosen)
+  "The Lisp package called NAME, made if there is none, with the symbols that have
+the names of SYMBOLS exported.  The source that SCHEMA-SOURCE writes calls this.
+Signals a SCHEMA-ERROR if there is a package called NAME that wasn't made for a
+schema, unless it was CHOSEN for this one."
+  (let ((package (or (schema-package (string name) chosen)
+                     (error 'schema-error
+                            :reason (format nil "There is a Lisp package called ~A already." name)))))
+    (dolist (symbol symbols package)
+      (export-name (string symbol) package))))
 
 ;;; Symbols
 
@@ -87,12 +109,10 @@ in: Outer.Inner."
 (defun schema-symbol (naming name descriptor)
   "The symbol for NAME, which DESCRIPTOR declares, exported from the Lisp package
 for its file."
-  (let* ((package (ensure-schema-package (descriptor-file descriptor) (naming-packages naming)))
-         (symbol (intern (lisp-name name) package)))
+  (let ((symbol (export-name (lisp-name name)
+                             (file-package (descriptor-file descriptor) (naming-packages naming)))))
     (when (eq (symbol-package symbol) (find-package '#:common-lisp))
       (fail-linking descriptor nil "\"~A\" would redefine the symbol ~S of Common Lisp." name symbol))
-    (when (eq (symbol-package symbol) package)
-      (export symbol package))
     symbol))
 
 (defun type-symbol (naming descriptor)

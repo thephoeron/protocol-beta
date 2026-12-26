@@ -68,6 +68,17 @@ decoder does with one that isn't UTF-8, unless VERIFY-P."
      (write-bytes writer value))
     (t (write-integer writer value type))))
 
+(defun scalar-default (type default)
+  "What a field of the scalar TYPE reads as if DEFAULT was given as its default: what
+decoding the encoding of that would give.  Signals an ENCODE-ERROR if it has
+none."
+  (write-scalar (make-octet-writer) default type nil)
+  (case type
+    (:float (bits-single (single-bits default)))
+    (:double (bits-double (double-bits default)))
+    (:bytes (coerce-octets default))
+    (t default)))
+
 (defun write-submessage (writer value field check-p)
   "Write VALUE, a message, as FIELD says.  CHECK-P is as for WRITE-MESSAGE."
   (unless (typep value (field-referent field))

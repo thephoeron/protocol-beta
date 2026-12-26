@@ -51,6 +51,8 @@
            #:enum-keyword
            ;; Schemas
            #:load-schema
+           #:schema-source
+           #:ensure-schema-package
            #:schema-error
            #:schema-error-file
            #:schema-error-line

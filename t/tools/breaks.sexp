@@ -404,9 +404,6 @@
  ("acronyms are split" "names"
   "(and (< (1+ index) (length word)) (lower-case-p (char word (1+ index))))" "t"
   names-become-lisp-names)
- ("a Lisp package is taken over" "names"
-  "(or given (member lisp-name *schema-packages* :test #'string=))" "t"
-  packages-are-chosen)
  ("a symbol of Common Lisp is redefined" "names"
   "(when (eq (symbol-package symbol) (find-package '#:common-lisp))" "(when nil"
   common-lisp-is-left-alone)
@@ -516,4 +513,67 @@
   merging-follows-the-rules)
  ("messages of different classes merge" "merge"
   "(unless (eq (message-class-of source) class)" "(unless t"
-  merging-follows-the-rules))
+  merging-follows-the-rules)
+ ;; Schemas as source
+ ("a default isn't checked" "metaclass"
+  "(null (ignore-errors (list (scalar-default field-type default))))" "nil"
+  wrong-options-are-refused)
+ ("a default stays as it was given" "metaclass"
+  "(scalar-default field-type default)
+                             default)" "default default)"
+  defaults-are-values)
+ ("a stranger's package is used" "names"
+  "((or chosen-p (member name *schema-packages* :test #'string=)) package)" "(t package)"
+  source-makes-packages-with-care)
+ ("a chosen package is refused" "names"
+  "((or chosen-p (member name *schema-packages* :test #'string=)) package)" "((member name *schema-packages* :test #'string=) package)"
+  source-makes-packages-with-care)
+ ("names in a package aren't exported" "names"
+  "(when (eq (symbol-package symbol) package)
+      (export symbol package))" "nil"
+  source-makes-packages-with-care schemas-become-classes)
+ ("a slot loses its documentation" "source"
+  "(getf slot :documentation)" "nil"
+  source-is-readable)
+ ("an enum loses its documentation" "source"
+  "'ensure-enum name numbered closed documentation" "'ensure-enum name numbered closed nil"
+  source-is-readable)
+ ("a closed enum becomes open" "source"
+  "'ensure-enum name numbered closed documentation" "'ensure-enum name numbered nil documentation"
+  source-defines-the-same)
+ ("a name in an extension is evaluated" "source"
+  "(unless (constantp value)" "(unless t"
+  source-defines-the-same)
+ ("source is written without its extensions" "source"
+  "(setf extensions (nreverse extensions))" "(setf extensions '())"
+  source-defines-the-same)
+ ("a MessageSet is written as an ordinary message" "source"
+  "'message-class message-set documentation" "'message-class nil documentation"
+  source-defines-the-same)
+ ("a string in source isn't escaped" "source"
+  "(string (prin1 value stream))" "(string (format stream \"\\\"~A\\\"\" value))"
+  source-defines-the-same)
+ ("NaN is written as a float" "source"
+  "(if (eq kind :finite)" "(if t"
+  source-defines-the-same)
+ ("what is defined elsewhere is defined again" "classes"
+  "(member (descriptor-name file) without :test #'string=)" "nil"
+  source-can-leave-out-imports)
+ ;; Schemas in systems
+ ("a component defines what one before it does" "asdf"
+  "(copy-list (first (last-names schema)))" "nil"
+  systems-have-schemas)
+ ("what a module depends on is forgotten" "asdf"
+  "(loop for part = component then (asdf:component-parent part)
+            while part" "(loop for part = component then nil
+            while part"
+  systems-have-schemas)
+ ("a change to an imported schema goes unnoticed" "asdf"
+  "(import-paths component (second (last-names component)))" "nil"
+  systems-have-schemas)
+ ("the first directory is the only one" "asdf"
+  "                   :directories (roots component)" "                   :directories (list (first (roots component)))"
+  systems-have-schemas)
+ ("packages chosen for a schema are ignored" "asdf"
+  ":packages (schema-file-packages component)" ":packages nil"
+  systems-have-schemas))

@@ -117,7 +117,6 @@ is the largest number it can have."
                          (default nil default-p) oneof (presence :explicit)
                        &allow-other-keys)
       options
-    (declare (ignore default))
     (let ((plural-p (or (eq label :repeated) (map-type-p field-type))))
       (cond ((not number-p) "a field needs a :NUMBER")
             ((not (typep number `(integer 1 ,maximum)))
@@ -132,6 +131,9 @@ is the largest number it can have."
              (format nil "~S is not a kind of presence" presence))
             ((not (symbolp oneof)) (format nil "~S is not the name of a oneof" oneof))
             ((and default-p plural-p) "a repeated field or a map can't have a default")
+            ((and default-p (scalar-type-p field-type)
+                  (null (ignore-errors (list (scalar-default field-type default)))))
+             (format nil "~S can't be the default of a field of the type ~S" default field-type))
             ((and oneof (or plural-p (eq label :required)))
              "a member of a oneof can't be required, repeated or a map")
             ((and (map-type-p field-type) (not (eq label :optional))) "a map has no label")
@@ -200,7 +202,9 @@ may have the same one.  With MESSAGE-SET-P, messages have the old MessageSet enc
                 :key-type (and map-p (second field-type))
                 :label (if map-p :map label)
                 :oneof oneof
-                :default default
+                :default (if (and default-p (scalar-type-p field-type))
+                             (scalar-default field-type default)
+                             default)
                 :default-p default-p
                 :implicit-p (eq presence :implicit)
                 :packed-p packed

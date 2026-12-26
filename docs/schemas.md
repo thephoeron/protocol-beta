@@ -48,6 +48,89 @@ file is missing or isn't valid, or if two names would be the same in Lisp.
 Loading a schema again redefines its classes in place, and messages that exist
 already follow as other instances do.
 
+## Schemas in a system
+
+A program that is built with [ASDF][] can have its schemas among its files. They
+are read when it is built, and not again when it runs:
+
+```common-lisp
+(defsystem "shop"
+  :defsystem-depends-on ("protocol-beta/asdf")
+  :depends-on ("protocol-beta")
+  :components ((:module "proto"
+                :components (("protocol-beta/asdf:schema-file" "money")
+                             ("protocol-beta/asdf:schema-file" "shop"
+                              :depends-on ("money"))))
+               (:file "shop" :depends-on ("proto"))))
+```
+
+[ASDF]: https://asdf.common-lisp.dev/
+
+The component `"shop"` is the file `proto/shop.proto`. ASDF writes its
+[Lisp source](#schema-source) as `shop-proto.lisp` among the compiled files, then
+compiles and loads that. A change to a schema, or to one that it imports, makes
+ASDF do so again.
+
+A schema that imports another component's names it in `:depends-on`, so that
+each class is defined once. Imports that no component before it defines are
+defined with it. Two more options are for when the usual ones don't fit:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `:directories` | that of the component's module | the directories in which the schema and its imports are found by name, as strings relative to the system |
+| `:packages` | none | the Lisp packages to use, as for `load-schema` |
+
+A package named in `:packages` has to exist already if you use it for other
+things, so define it in a file that the schema depends on.
+
+### `schema-source`
+
+**Kind:** function.
+
+**Syntax:** `schema-source file &key directories sources packages max-size without` → `source`, `defined`, `read`
+
+Returns the text of a Lisp file that defines what `load-schema` would define for the
+same arguments: `defclass` forms, and calls of `ensure-enum`, `ensure-extension`
+and `ensure-schema-package`. What the schemas named in `without`, a list of the
+names they are imported by, define is left out, and has to be there before the
+file is loaded. The other two values are lists of such names too: the schemas
+whose definitions are in the source, and all that were read.
+
+```lisp
+(schema-source "note.proto"
+               :sources '(("note.proto" "syntax = 'proto3'; message Note { string text = 1; }")))
+=> ";;;; Made by PROTOCOL-BETA from the Protocol Buffers schema
+;;;; note.proto
+;;;; Change that instead of this file.
+
+(in-package #:cl-user)
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (protocol-beta:ensure-schema-package '#:note
+    '(#:note
+      #:text)))
+
+(defclass note:note (protocol-beta:message)
+  ((note:text :accessor note:text :initarg :text
+    :number 1 :field-type :string :presence :implicit))
+  (:metaclass protocol-beta:message-class))
+"
+```
+
+The source is for the Lisp that made it: how a float is written can differ.
+
+### `ensure-schema-package`
+
+**Kind:** function.
+
+**Syntax:** `ensure-schema-package name symbols &key chosen` → `package`
+
+Makes the Lisp package `name`, unless there is one, and exports from it the symbols
+that have the names of `symbols`. The source of a schema calls it instead of
+`defpackage` because several schemas can share a package. Signals a
+[`schema-error`](conditions.md#schema-error) if a package `name` exists that wasn't
+made for a schema, unless `chosen` is true.
+
 ## Names
 
 | In the schema | In Lisp |
