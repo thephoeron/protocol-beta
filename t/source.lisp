@@ -225,10 +225,10 @@ extend Line { optional bytes note = 5 [default = 'a\\0']; }
   (expect-equal '("a.proto" "b.proto" "d.proto" "c.proto")
                 (third (multiple-value-list
                         (protocol-beta:schema-source
-                         "a.proto" :sources '(("a.proto" "import 'b.proto'; import 'c.proto';")
-                                              ("b.proto" "import 'd.proto';")
-                                              ("c.proto" "import 'd.proto';")
-                                              ("d.proto" "")))))
+                         "a.proto" :sources '(("a.proto" "package pb_test.xa; import 'b.proto'; import 'c.proto';")
+                                              ("b.proto" "package pb_test.xb; import 'd.proto';")
+                                              ("c.proto" "package pb_test.xc; import 'd.proto';")
+                                              ("d.proto" "package pb_test.xd;")))))
                 :description "a file that two others import"))
 
 ;;; Systems
