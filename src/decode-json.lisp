@@ -117,8 +117,7 @@ the schema, or that of an extension in brackets."
   (let ((layout (class-layout class))
         (end (1- (length name))))
     (if (and (plusp end) (char= (char name 0) #\[) (char= (char name end) #\]))
-        (let ((field (gethash (subseq name 1 end) (layout-schema-names layout))))
-          (and field (field-extension-p field) field))
+        (values (gethash (subseq name 1 end) (layout-extension-names layout)))
         (values (gethash name (layout-json-names layout))))))
 
 (defun read-json-field (reader message field seen)
@@ -167,13 +166,7 @@ looks at."
 
 (defun split-paths (string)
   "The parts of STRING between its commas, or none if it is empty."
-  (if (string= string "")
-      '()
-      (loop with start = 0
-            for end = (position #\, string :start start)
-            collect (subseq string start end)
-            while end
-            do (setf start (1+ end)))))
+  (if (string= string "") '() (split-at #\, string)))
 
 (defun read-json-mask (reader class)
   "Read a FieldMask of CLASS."
@@ -243,10 +236,7 @@ message."
       (cond (packed-class
              (let ((message (read-json-packed reader packed-class)))
                (set-numbered-value any 1 url)
-               (set-numbered-value any 2 (encode-message message :check-required nil
-                                                                 ;; A Struct nests three deep
-                                                                 ;; for each object.
-                                                                 :max-depth (* 4 (1+ (reader-max-depth reader)))))))
+               (set-numbered-value any 2 (packed-octets reader message))))
             (url (fail-text reader "There is no message class for the type URL ~S" url))
             (members-p (fail-text reader "This Any has no \"@type\""))
             (t (read-json-object reader #'identity)
@@ -289,7 +279,8 @@ class doesn't have, and with names that an enum doesn't have: signal an :ERROR o
 them.  Unless CHECK-REQUIRED is NIL, a missing required field is an error."
   (let ((class (find-message-class class))
         (reader (make-text-reader json :max-size max-size :max-depth max-depth
-                                       :unknown-fields unknown-fields)))
+                                       :unknown-fields unknown-fields
+                                       :check-required check-required)))
     (skip-blanks reader)
     (let ((message (read-json-message reader class)))
       (expect-json-end reader)

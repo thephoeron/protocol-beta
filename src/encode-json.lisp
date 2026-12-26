@@ -9,39 +9,18 @@
 ;;; number and the keys of maps sorted, so the same message gives the same text on
 ;;; every Lisp.
 
-(defstruct (json-writer (:include message-writer) (:conc-name writer-) (:copier nil) (:predicate nil)
+(defstruct (json-writer (:include text-writer) (:conc-name writer-) (:copier nil) (:predicate nil)
                         (:constructor make-json-writer
                             (stream max-depth depth-left check-required-p defaults-p
                              numeric-enums-p schema-names-p)))
   "A stream of characters and the options of ENCODE-JSON."
-  (stream nil :type stream :read-only t)
-  (check-required-p t :read-only t)
   (defaults-p nil :read-only t)
   (numeric-enums-p nil :read-only t)
   (schema-names-p nil :read-only t))
 
 (defun write-json-string (writer string)
-  "Write STRING in quotes.  Signals an ENCODE-ERROR if it holds half of a surrogate
-pair."
-  (unless (whole-surrogates-p string)
-    (fail-writing writer string "a string holds half of a surrogate pair"))
-  (let ((stream (writer-stream writer)))
-    (write-char #\" stream)
-    (loop for index from 0 below (length string)
-          for char = (char string index)
-          for code = (char-code char)
-          do (cond ((<= #xD800 code #xDBFF)
-                    ;; Where one character can stand for the pair, it does.
-                    (incf index)
-                    (write-code (+ #x10000 (ash (- code #xD800) 10)
-                                   (- (char-code (char string index)) #xDC00))
-                                stream))
-                   ((or (char= char #\") (char= char #\\))
-                    (write-char #\\ stream)
-                    (write-char char stream))
-                   ((or (< code 32) (= code 127)) (format stream "\\u~(~4,'0x~)" code))
-                   (t (write-char char stream))))
-    (write-char #\" stream)))
+  "Write STRING as JSON.  Signals an ENCODE-ERROR if it holds half of a surrogate pair."
+  (write-quoted writer string (lambda (code stream) (format stream "\\u~(~4,'0x~)" code))))
 
 (defun write-json-real (writer value type)
   "Write VALUE, a :FLOAT or a :DOUBLE."

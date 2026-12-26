@@ -36,7 +36,9 @@
    (message-set :initform nil :accessor class-message-set
                 :documentation "What the class option :MESSAGE-SET says.")
    (schema-name :initform nil :accessor class-schema-name
-                :documentation "What the class option :SCHEMA-NAME says."))
+                :documentation "What the class option :SCHEMA-NAME says.")
+   (reserved-names :initform '() :accessor class-reserved-names
+                   :documentation "What the class option :RESERVED-NAMES says."))
   (:documentation "The metaclass of message classes."))
 
 (defmethod c2mop:validate-superclass ((class message-class) (superclass standard-class))
@@ -217,7 +219,8 @@ as the VALUE-FIELD."
   "The fields and extensions of a message class, in order of field number.  BY-NAME
 has only the fields, and EXTENSIONS the rest by name: a field and an extension
 may have the same one.  JSON-NAMES has the fields by both their names in JSON and
-in the schema, and SCHEMA-NAMES the fields and extensions by the latter.  With
+in the schema.  SCHEMA-NAMES has them by the latter alone, and EXTENSION-NAMES has
+the extensions.  RESERVED-NAMES are those that a schema sets aside.  With
 MESSAGE-SET-P, messages have the old MessageSet encoding."
   (fields #() :type simple-vector :read-only t)
   (by-name (make-hash-table :test 'eq) :type hash-table :read-only t)
@@ -225,6 +228,8 @@ MESSAGE-SET-P, messages have the old MessageSet encoding."
   (extensions (make-hash-table :test 'eq) :type hash-table :read-only t)
   (json-names (make-hash-table :test 'equal) :type hash-table :read-only t)
   (schema-names (make-hash-table :test 'equal) :type hash-table :read-only t)
+  (extension-names (make-hash-table :test 'equal) :type hash-table :read-only t)
+  (reserved-names '() :type list :read-only t)
   (message-set-p nil :read-only t))
 
 (defun options-field (name extension-p
@@ -287,6 +292,7 @@ Signals INVALID-FIELD-DEFINITION if the type isn't defined."
         (extensions (make-hash-table :test 'eq))
         (json-names (make-hash-table :test 'equal))
         (schema-names (make-hash-table :test 'equal))
+        (extension-names (make-hash-table :test 'equal))
         (fields '())
         (ancestors (remove-if-not (lambda (ancestor) (typep ancestor 'message-class))
                                   (c2mop:class-precedence-list class))))
@@ -312,9 +318,10 @@ Signals INVALID-FIELD-DEFINITION if the type isn't defined."
           (unless (gethash (field-name extension) extensions)
             (add (field-name extension) extension extensions)))))
     (dolist (field fields)
-      (setf (gethash (field-schema-name field) schema-names) field)
-      (unless (field-extension-p field)
-        (setf (gethash (field-schema-name field) json-names) field)))
+      (if (field-extension-p field)
+          (setf (gethash (field-schema-name field) extension-names) field)
+          (setf (gethash (field-schema-name field) schema-names) field
+                (gethash (field-schema-name field) json-names) field)))
     ;; A name that was meant for JSON wins.
     (dolist (field fields)
       (unless (field-extension-p field)
@@ -322,6 +329,8 @@ Signals INVALID-FIELD-DEFINITION if the type isn't defined."
     (make-layout :fields (sort (coerce fields 'simple-vector) #'< :key #'field-number)
                  :by-name by-name :by-number by-number :extensions extensions
                  :json-names json-names :schema-names schema-names
+                 :extension-names extension-names
+                 :reserved-names (reduce #'append ancestors :key #'class-reserved-names)
                  :message-set-p (some #'class-message-set ancestors))))
 
 (defun class-layout (class)
@@ -403,9 +412,11 @@ instances of CLASS after it has set the slot, if it has no method that does."
       (dolist (writer (c2mop:slot-definition-writers slot))
         (add-after-writer writer class (c2mop:slot-definition-name slot))))))
 
-(defmethod initialize-instance :before ((class message-class) &key name direct-slots schema-name)
+(defmethod initialize-instance :before ((class message-class) &key name direct-slots schema-name
+                                                                reserved-names)
   "Refuse slots that don't describe valid fields before there is a class."
   (check-schema-name name schema-name)
+  (check-reserved-option name reserved-names)
   (check-slots name direct-slots))
 
 ;;; Message types by the names that schemas give them, for what names a type as it
@@ -414,16 +425,17 @@ instances of CLASS after it has set the slot, if it has no method that does."
 (defvar *message-types* (make-hash-table :test 'equal)
   "The message classes that have a :SCHEMA-NAME, by that name.")
 
-(defun set-class-options (class message-set schema-name)
-  "Note what the class options :MESSAGE-SET and :SCHEMA-NAME were given for CLASS:
-DEFCLASS makes a list of either."
+(defun set-class-options (class message-set schema-name reserved-names)
+  "Note what the class options :MESSAGE-SET, :SCHEMA-NAME and :RESERVED-NAMES were given
+for CLASS: DEFCLASS makes a list of each."
   (flet ((value (option) (if (consp option) (first option) option)))
     (let ((name (value schema-name))
           (old (class-schema-name class)))
       (when (and old (eq (gethash old *message-types*) class))
         (remhash old *message-types*))
       (setf (class-message-set class) (value message-set)
-            (class-schema-name class) name)
+            (class-schema-name class) name
+            (class-reserved-names class) reserved-names)
       (when name
         (setf (gethash name *message-types*) class)))))
 
@@ -435,19 +447,30 @@ is a string."
       (error 'invalid-field-definition :class-name class-name
                                        :reason (format nil "~S is not a name in a schema" name)))))
 
-(defmethod initialize-instance :after ((class message-class) &key message-set schema-name)
+(defun check-reserved-option (class-name option)
+  "Refuse OPTION, what the class CLASS-NAME was given as its :RESERVED-NAMES, unless it
+is a list of strings."
+  (unless (and (listp option) (every #'stringp option))
+    (error 'invalid-field-definition :class-name class-name
+                                     :reason (format nil "~S are not names to reserve" option))))
+
+(defmethod initialize-instance :after ((class message-class) &key message-set schema-name
+                                                               reserved-names)
   "Prepare the writers of a new message class."
-  (set-class-options class message-set schema-name)
+  (set-class-options class message-set schema-name reserved-names)
   (install-oneof-writers class))
 
-(defmethod reinitialize-instance :before ((class message-class) &key direct-slots schema-name)
+(defmethod reinitialize-instance :before ((class message-class) &key direct-slots schema-name
+                                                                  reserved-names)
   "Refuse slots that don't describe valid fields, and leave the class as it was."
   (check-schema-name (class-name class) schema-name)
+  (check-reserved-option (class-name class) reserved-names)
   (check-slots (class-name class) direct-slots))
 
-(defmethod reinitialize-instance :after ((class message-class) &key message-set schema-name)
+(defmethod reinitialize-instance :after ((class message-class) &key message-set schema-name
+                                                                 reserved-names)
   "Forget what was computed for a redefined message class, and prepare it again."
-  (set-class-options class message-set schema-name)
+  (set-class-options class message-set schema-name reserved-names)
   (forget-layout class)
   (install-oneof-writers class))
 

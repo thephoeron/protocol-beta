@@ -44,13 +44,14 @@
 
 (defun write-class (definition stream)
   "Write the DEFCLASS form for DEFINITION, from CLASS-DEFINITION."
-  (destructuring-bind (name &key direct-slots message-set schema-name documentation) definition
+  (destructuring-bind (name &key direct-slots message-set schema-name reserved-names documentation)
+      definition
     (format stream "~2%(defclass ~S (~S)~%  (" name 'message)
     (loop for (slot . more) on direct-slots
           do (write-slot slot stream)
              (when more (format stream "~%   ")))
-    (format stream ")~%  (:metaclass ~S)~@[~%  (:message-set ~S)~]~%  (:schema-name ~S)~@[~%  (:documentation ~S)~])"
-            'message-class message-set schema-name documentation)))
+    (format stream ")~%  (:metaclass ~S)~@[~%  (:message-set ~S)~]~%  (:schema-name ~S)~@[~%  (:reserved-names~{ ~S~})~]~@[~%  (:documentation ~S)~])"
+            'message-class message-set schema-name reserved-names documentation)))
 
 (defun write-enum (definition stream)
   "Write the form that makes an enum of DEFINITION, from ENUM-DEFINITION."

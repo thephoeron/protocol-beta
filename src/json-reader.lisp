@@ -105,10 +105,6 @@ string, or END."
 
 ;;; Numbers
 
-(defun digits-end (text start end)
-  "Where the ASCII digits that START is at end in TEXT."
-  (or (position-if-not #'ascii-digit-p text :start start :end end) end))
-
 (defun parse-json-number (text start end)
   "The number that starts at START in TEXT, by JSON's grammar.  Returns its value, a
 rational, :-ZERO, or :INFINITY for one far too large, and where it ends.  Returns NIL
@@ -131,22 +127,11 @@ if there is none, or :TOO-LONG if it has more digits than any number needs."
              nil)
             ((> (- (or exponent-end fraction-end) whole) +max-number-length+)
              :too-long)
-            (t (let ((value (decimal-rational
-                             (+ (* (parse-integer text :start whole :end whole-end)
-                                   (expt 10 (- fraction-end fraction)))
-                                (if (= fraction fraction-end)
-                                    0
-                                    (parse-integer text :start fraction :end fraction-end)))
-                             (- (if exponent
-                                    ;; Nothing beyond a few thousand makes a difference.
-                                    (max -1000000
-                                         (min 1000000 (parse-integer text :start exponent :end exponent-end)))
-                                    0)
-                                (- fraction-end fraction)))))
+            (t (let ((value (decimal-value text whole whole-end fraction fraction-end
+                                           exponent exponent-end)))
                  (values (cond ((not negative-p) value)
                                ((eq value :infinity) :infinity)
-                               ((zerop value) :-zero)
-                               (t (- value)))
+                               (t (negated value)))
                          (or exponent-end fraction-end))))))))
 
 (defun read-json-number (reader)

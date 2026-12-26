@@ -40,7 +40,7 @@
       (if (zerop status)
           nil
           (or (find-if-not (lambda (line) (search "warning" line))
-                           (protocol-beta::split-lines error))
+                           (protocol-beta::split-at #\Newline error))
               "no reason")))))
 
 (defun our-error (octets)

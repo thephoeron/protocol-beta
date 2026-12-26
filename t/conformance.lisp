@@ -65,14 +65,21 @@ name, its file, and the names of its package and class.")
             :unknown-fields (if (eq (funcall (conformance-name "TEST-CATEGORY") request)
                                     :json-ignore-unknown-parsing-test)
                                 :discard
-                                :error)))))
+                                :error)))
+    (:text-format (protocol-beta:decode-text
+                   class (funcall (conformance-name "TEXT-PAYLOAD") request)))))
 
 (defun write-payload (request message)
   "The name of the field of ConformanceResponse for MESSAGE in the format that REQUEST
 asks for, and its value."
   (ecase (funcall (conformance-name "REQUESTED-OUTPUT-FORMAT") request)
     (:protobuf (values "PROTOBUF-PAYLOAD" (protocol-beta:encode-message message)))
-    (:json (values "JSON-PAYLOAD" (protocol-beta:encode-json message)))))
+    (:json (values "JSON-PAYLOAD" (protocol-beta:encode-json message)))
+    (:text-format
+     (values "TEXT-PAYLOAD"
+             (protocol-beta:encode-text
+              message :unknown-fields (funcall (conformance-name "PRINT-UNKNOWN-FIELDS")
+                                               request))))))
 
 (defun judge-payload (request)
   "The kind of answer to REQUEST, as the name of a field of ConformanceResponse, and
@@ -81,10 +88,9 @@ its value."
                      :test #'string=)))
     (cond ((null type)
            (values "SKIPPED" "The library doesn't have this message type's edition yet."))
-          ((not (and (member (payload-format request) '(:protobuf :json))
-                     (member (funcall (conformance-name "REQUESTED-OUTPUT-FORMAT") request)
-                             '(:protobuf :json))))
-           (values "SKIPPED" "The library doesn't have this format yet."))
+          ((or (eq (payload-format request) :jspb)
+               (eq (funcall (conformance-name "REQUESTED-OUTPUT-FORMAT") request) :jspb))
+           (values "SKIPPED" "JSPB is a format of Google's own."))
           (t
            (destructuring-bind (package class) (cddr type)
              (handler-case (write-payload request (read-payload request (find-name class package)))

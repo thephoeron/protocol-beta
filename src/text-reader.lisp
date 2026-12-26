@@ -10,10 +10,11 @@
 
 (defstruct (text-reader (:include message-reader) (:conc-name reader-) (:copier nil) (:predicate nil)
                         (:constructor %make-text-reader
-                            (text end depth-left max-depth unknown-fields)))
+                            (text end depth-left max-depth unknown-fields check-required-p)))
   "A reader of text."
   (text "" :type simple-string :read-only t)
-  (unknown-fields :error :type (member :error :discard) :read-only t))
+  (unknown-fields :error :type (member :error :discard) :read-only t)
+  (check-required-p t :read-only t))
 
 (defmethod place ((reader text-reader))
   "Count the lines up to where READER is."
@@ -29,9 +30,10 @@
   (fail reader 'invalid-text :reason (apply #'format nil control arguments)))
 
 (defun make-text-reader (text &key (max-size +default-max-size+) (max-depth +default-max-depth+)
-                                   (unknown-fields :error))
+                                   (unknown-fields :error) (check-required t))
   "A reader of TEXT, a string or its octets in UTF-8.  MAX-SIZE limits how long that
-may be, or is NIL, and MAX-DEPTH how deeply values may nest."
+may be, or is NIL, and MAX-DEPTH how deeply values may nest.  UNKNOWN-FIELDS and
+CHECK-REQUIRED are as for DECODE-JSON."
   (check-type text vector)
   (check-type max-size (or null (integer 0)))
   (check-type max-depth (integer 0))
@@ -41,9 +43,9 @@ may be, or is NIL, and MAX-DEPTH how deeply values may nest."
   (let ((string (if (stringp text)
                     (coerce text 'simple-string)
                     (let ((octets (coerce-octets text)))
-                      (or (decode-utf-8 octets 0 (length octets))
-                          (error 'invalid-utf-8 :position 0))))))
-    (%make-text-reader string (length string) max-depth max-depth unknown-fields)))
+                      (multiple-value-bind (string wrong) (decode-utf-8 octets 0 (length octets))
+                        (or string (error 'invalid-utf-8 :position wrong)))))))
+    (%make-text-reader string (length string) max-depth max-depth unknown-fields check-required)))
 
 (defun next-char (reader)
   "The character READER is at, or NIL at the end."
@@ -106,7 +108,41 @@ no such character."
         (write-char (code-char (+ #xD800 high)) stream)
         (write-char (code-char (+ #xDC00 low)) stream))))
 
+;;; Numbers
+
+(defun digits-end (text start end)
+  "Where the ASCII digits that START is at end in TEXT."
+  (or (position-if-not #'ascii-digit-p text :start start :end end) end))
+
+(defun decimal-value (text whole whole-end fraction fraction-end exponent exponent-end)
+  "The number whose digits before the point, after it, and in the exponent after its sign
+or not, are at these places in TEXT.  There may be none before the point or after it,
+and EXPONENT is NIL if there is no exponent.  Returns a rational, or :INFINITY for one
+far too large."
+  (flet ((digits (start end)
+           (if (= start end) 0 (parse-integer text :start start :end end))))
+    (decimal-rational (+ (* (digits whole whole-end) (expt 10 (- fraction-end fraction)))
+                         (digits fraction fraction-end))
+                      (- (if exponent
+                             ;; Nothing beyond a few thousand makes a difference.
+                             (max -1000000 (min 1000000 (digits exponent exponent-end)))
+                             0)
+                         (- fraction-end fraction)))))
+
+(defun negated (value)
+  "VALUE, zero or more or :INFINITY, with a minus sign."
+  (cond ((eq value :infinity) :-infinity)
+        ((eql value 0) :-zero)
+        (t (- value))))
+
 ;;; Setting fields
+
+(defun packed-octets (reader message)
+  "MESSAGE, which READER has read as the content of an Any, as octets."
+  (when (reader-check-required-p reader)
+    (check-required reader message))
+  ;; A Struct nests three deep for each object of JSON.
+  (encode-message message :check-required nil :max-depth (* 4 (1+ (reader-max-depth reader)))))
 
 (defun mark-seen (reader seen field)
   "Note in SEEN, a hash table, that FIELD has a value.  Signals INVALID-TEXT if it, or

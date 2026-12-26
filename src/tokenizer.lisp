@@ -146,7 +146,7 @@ it.  Returns their text."
         (advance scanner)
         (advance scanner)
         (with-output-to-string (out)
-          (loop for line in (split-lines text)
+          (loop for line in (split-at #\Newline text)
                 for rest = (string-left-trim '(#\Space #\Tab) line)
                 for first-p = t then nil
                 do (unless first-p
@@ -157,11 +157,11 @@ it.  Returns their text."
                                        (t rest))
                                  out)))))))
 
-(defun split-lines (text)
-  "The lines of TEXT, a list of strings."
+(defun split-at (char string)
+  "The parts of STRING between its CHARs, a list of strings."
   (loop with start = 0
-        for end = (position #\Newline text :start start)
-        collect (subseq text start end)
+        for end = (position char string :start start)
+        collect (subseq string start end)
         while end
         do (setf start (1+ end))))
 

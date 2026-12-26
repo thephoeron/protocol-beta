@@ -15,7 +15,7 @@
       (let ((text (string-trim '(#\Space #\Tab #\Newline)
                                (format nil "~{~A~^~%~}"
                                        (mapcar (lambda (line) (string-trim '(#\Space #\Tab) line))
-                                               (split-lines comment))))))
+                                               (split-at #\Newline comment))))))
         (if (string= text "") nil text)))))
 
 (defparameter *shipped-files*
@@ -141,6 +141,8 @@ value is left out."
                   :schema-name (descriptor-full-name message))
             (when (message-set-p message)
               '(:message-set t))
+            (when (message-descriptor-reserved-names message)
+              (list :reserved-names (message-descriptor-reserved-names message)))
             (when documentation
               (list :documentation documentation)))))
 

@@ -64,6 +64,9 @@
            ;; JSON
            #:encode-json
            #:decode-json
+           ;; The text format
+           #:encode-text
+           #:decode-text
            ;; Enums
            #:ensure-enum
            #:enum-values

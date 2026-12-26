@@ -50,10 +50,14 @@
                (:file "well-known")
                (:file "digits")
                (:file "text-reader")
+               (:file "text-writer")
                (:file "json-reader")
                (:file "json-forms")
                (:file "decode-json")
-               (:file "encode-json"))
+               (:file "encode-json")
+               (:file "text-forms")
+               (:file "decode-text")
+               (:file "encode-text"))
   :in-order-to ((test-op (test-op "protocol-beta/test"))))
 
 (defsystem "protocol-beta/asdf"

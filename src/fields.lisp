@@ -101,14 +101,18 @@ from, in order.  They are written back after the fields it has."
   (or (%unknown-fields message)
       (make-array 0 :element-type 'octet)))
 
+(defun check-fields (octets)
+  "Signal a DECODE-ERROR if OCTETS aren't fields."
+  (let ((reader (make-octet-reader octets :max-size nil)))
+    (loop until (reader-done-p reader)
+          do (multiple-value-call #'skip-value reader (read-tag reader)))))
+
 (defun (setf unknown-fields) (octets message)
   "Replace the unknown fields of MESSAGE with OCTETS, or remove them if it is NIL.
 Signals a DECODE-ERROR if OCTETS aren't fields."
   (message-class-of message)
   (let ((octets (coerce-octets (or octets #()))))
-    (let ((reader (make-octet-reader octets :max-size nil)))
-      (loop until (reader-done-p reader)
-            do (multiple-value-call #'skip-value reader (read-tag reader))))
+    (check-fields octets)
     (setf (%unknown-fields message) (and (plusp (length octets)) octets))))
 
 ;;; Extensions
