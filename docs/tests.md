@@ -67,6 +67,8 @@ Every branch is taken on SBCL but these:
   file that shrinks while it is read.
 - `find-in-directory` with a name that its Lisp takes for a wild pathname, such as
   `*.proto`. SBCL and CMUCL take none for one; the other five take this branch.
+- `find-in-directory` with a directory for which `probe-file` signals an error. Only
+  CLISP does.
 
 sb-cover also lists some lines that are not branches: the types of structure
 slots, and the lambda lists of functions whose keyword arguments have constants
