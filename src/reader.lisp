@@ -110,12 +110,14 @@ there are too many octets."
         (incf shift 7)))))
 
 (defun read-tag (reader)
-  "Read a tag.  Returns its field number and wire type."
+  "Read a tag.  Returns its field number and wire type.  A tag has 32 bits, so one of
+more than five octets is refused even where the rest are zeros."
   (let* ((start (reader-position reader))
          (tag (read-varint reader))
          (number (ash tag -3))
          (wire-type (logand tag 7)))
-    (unless (and (<= 1 number +max-field-number+) (typep wire-type 'wire-type))
+    (unless (and (<= 1 number +max-field-number+) (typep wire-type 'wire-type)
+                 (<= (- (reader-position reader) start) 5))
       (setf (reader-position reader) start)
       (fail reader 'invalid-tag))
     (values number wire-type)))

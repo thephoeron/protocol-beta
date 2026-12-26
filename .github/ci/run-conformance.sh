@@ -19,6 +19,8 @@ RESULT=$?
 cat conformance/report.txt
 if ! cmp conformance/requests.bin t/data/conformance/requests.bin; then
   echo "The saved requests are out of date: copy conformance/requests.bin to t/data/conformance/."
+  echo "This is that file, compressed with xz, in base64:"
+  xz -9e < conformance/requests.bin | base64
   RESULT=1
 fi
 exit $RESULT

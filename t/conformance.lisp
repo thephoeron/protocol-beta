@@ -102,3 +102,21 @@ NIL at its end."
         do (write-byte (ldb (byte 8 position) (length octets)) stream))
   (write-sequence octets stream)
   (finish-output stream))
+
+(deftest conformance-requests-replay
+    (:suite conformance :claim "Every saved request of Google's conformance suite gets the answer that its runner accepted")
+  (load-conformance-types)
+  (with-open-file (stream (data-file "conformance/requests.bin") :element-type '(unsigned-byte 8))
+    (let ((count 0) (different 0))
+      (loop for request = (read-frame stream)
+            while request
+            do (let ((expected (read-frame stream))
+                     (answer (answer-request request)))
+                 (incf count)
+                 (unless (equalp expected answer)
+                   (incf different)
+                   (when (<= different 10)
+                     (expect (equalp expected answer)
+                             :description (format nil "request ~D: ~S" count request))))))
+      (expect-equal 0 different)
+      (expect (> count 2800) :description count))))

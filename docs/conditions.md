@@ -73,8 +73,8 @@ it has to be, up to ten octets, is accepted, as in Google's implementations.
 
 **Kind:** condition type, a subtype of `decode-error`.
 
-A field's tag has the field number 0 or a wire type that doesn't exist, or a
-group ends that was never started.
+A field's tag has the field number 0 or a wire type that doesn't exist, or takes
+more than five octets, or a group ends that was never started.
 
 ## `invalid-utf-8`
 

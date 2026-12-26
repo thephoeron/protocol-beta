@@ -395,3 +395,66 @@ edition, from Google's conformance tests."
           (protocol-beta:decode-error (condition)
             (expect (<= 0 (protocol-beta:decode-error-position condition) (length octets)))
             (expect (stringp (princ-to-string condition)))))))))
+
+;;; Editions
+
+(defparameter *mixed-features*
+  "package pb_test.mixed~A;
+option features.field_presence = IMPLICIT;
+option features.repeated_field_encoding = EXPANDED;
+option features.message_encoding = DELIMITED;
+option features.enum_type = CLOSED;
+option features.utf8_validation = NONE;
+enum Closed { ONE = 1; TWO = 2; }
+enum Open { option features.enum_type = OPEN; NONE = 0; SOME = 1; }
+message Inner { int32 a = 1; }
+message Outer {
+  int32 implicit = 1;
+  int32 explicit = 2 [features.field_presence = EXPLICIT];
+  int32 required = 3 [features.field_presence = LEGACY_REQUIRED];
+  repeated int32 expanded = 4;
+  repeated int32 packed = 5 [features.repeated_field_encoding = PACKED];
+  Inner group = 6;
+  Inner prefixed = 7 [features.message_encoding = LENGTH_PREFIXED];
+  repeated Closed closed = 8;
+  repeated Open open = 9;
+  string loose = 10;
+  string strict = 11 [features.utf8_validation = VERIFY];
+  map<int32, Inner> table = 12;
+  oneof choice { int32 number = 13; Inner message = 14; }
+}
+"
+  "The rest of a schema whose features change the encoding, some of them again for one
+field.  ~A is the end of its package's name.")
+
+(deftest features-change-the-encoding
+    (:suite classes :claim "Every feature that bears on the encoding, set for a file and again for a field, encodes as protoc writes it")
+  (dolist (edition '("2023" "2024"))
+    (load-text (format nil "edition = '~A'; ~@?" edition *mixed-features* edition))
+    (flet ((name (name) (find-name name (concatenate 'string "PB-TEST.MIXED" edition))))
+      (let ((message (make-instance (name "OUTER") :implicit 0 :explicit 0 :required 0
+                                                   :expanded '(1 2) :packed '(1 2)
+                                                   :group (make-instance (name "INNER") :a 1)
+                                                   :prefixed (make-instance (name "INNER") :a 0)
+                                                   :closed '(:one :two) :open '(:some :none)
+                                                   :loose (octets 255) :strict ""
+                                                   :table (table 1 (make-instance (name "INNER") :a 2))
+                                                   :number 0))
+            ;; What protoc 37.1 makes of the same message
+            (octets (hex "10 00 18 00 20 01 20 02 2a 02 01 02 33 08 01 34 3a 00 40 01 40 02 48 01 48 00 52 01 ff 62 06 08 01 12 02 08 02 68 00")))
+        (expect (equalp octets (protocol-beta:encode-message message)) :description edition)
+        (let ((decoded (protocol-beta:decode-message (name "OUTER") octets)))
+          (expect (equalp octets (protocol-beta:encode-message decoded)))
+          (expect-equal 0 (length (protocol-beta:unknown-fields decoded)))
+          (expect-equal '(nil t t) (loop for field in '("IMPLICIT" "EXPLICIT" "REQUIRED")
+                                         collect (and (protocol-beta:field-set-p decoded (name field))
+                                                      t))))
+        ;; The other form of each repeated field, a missing required field, a number
+        ;; that the closed enum lacks and text that isn't UTF-8
+        (expect-equal '(24 0 32 1 42 1 1) (encoded (decoded (name "OUTER") "18 00 22 01 01 28 01")))
+        (expect-equal 'protocol-beta:missing-field (first (decoding-problem (name "OUTER") "08 01")))
+        (let ((decoded (decoded (name "OUTER") "18 00 40 03 48 03")))
+          (expect-equal '(64 3) (coerce (protocol-beta:unknown-fields decoded) 'list))
+          (expect-equal '(3) (coerce (slot-value decoded (name "OPEN")) 'list)))
+        (expect-equal 'protocol-beta:invalid-utf-8
+                      (first (decoding-problem (name "OUTER") "18 00 5a 01 ff")))))))

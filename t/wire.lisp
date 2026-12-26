@@ -83,13 +83,16 @@
                               (written #'protocol-beta::write-tag number type)))))
 
 (deftest bad-tags
-    (:suite wire :claim "Field number 0, a number above 2^29-1 and wire types 6 and 7 are refused, where the tag starts")
+    (:suite wire :claim "Field number 0, a number above 2^29-1, wire types 6 and 7 and more than five octets are refused, where the tag starts")
   (dolist (tag (list 0 5 (ash 1 32) (logior 8 6) (logior 8 7)))
     (expect-signals protocol-beta:invalid-tag
         (read-back #'protocol-beta::read-tag (written #'protocol-beta::write-varint tag))))
   (expect-equal 0 (handler-case (read-back #'protocol-beta::read-tag (octets #x0E))
                     (protocol-beta:invalid-tag (condition)
-                      (protocol-beta:decode-error-position condition)))))
+                      (protocol-beta:decode-error-position condition))))
+  (expect-values '(1 0) (read-back #'protocol-beta::read-tag (octets #x88 #x80 #x80 #x80 0)))
+  (expect-signals protocol-beta:invalid-tag
+      (read-back #'protocol-beta::read-tag (octets #x88 #x80 #x80 #x80 #x80 0))))
 
 (deftest lengths-are-checked-first
     (:suite wire :claim "A length beyond the input is refused before anything of that size is allocated")
