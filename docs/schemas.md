@@ -1,9 +1,74 @@
 # Schemas
 
-The library reads `.proto` files itself. This page says which files it accepts,
-how that compares with `protoc`, and what it doesn't check. The functions that
-make classes from a schema come with the next milestone; for now the schema
-compiler is internal.
+The library reads `.proto` files itself and makes classes from them. This page
+says how, which files it accepts, how that compares with `protoc`, and what it
+doesn't check.
+
+## `load-schema`
+
+**Kind:** function.
+
+**Syntax:** `load-schema file &key directories sources packages max-size` → `names`
+
+Defines a [message class](messages.md) for each message and an [enum](enums.md)
+for each enum of a `.proto` file and of the files it imports. Returns a list of
+the symbols that name those of the file itself.
+
+`file` is a pathname, or a string: the name by which another `.proto` file would
+import it. Files are looked for in three places, in this order:
+
+1. `sources`, a list of lists of a name and the file's contents, a string or a
+   vector of octets.
+2. `directories`, a list of pathnames. By default it holds
+   `*default-pathname-defaults*`. The directory of `file` comes first if that is
+   a pathname.
+3. The files that come with the library, those of `google/protobuf/`.
+
+```lisp
+(load-schema "shop.proto"
+             :sources '(("shop.proto" "
+  syntax = 'proto3';
+  package corner_shop;
+
+  // What a customer asked for.
+  message OrderLine {
+    string item = 1;
+    int32 howMany = 2;
+    enum Wrapping { NONE = 0; GIFT_BOX = 1; }
+    Wrapping wrapping = 3;
+  }
+")))
+
+(encode-message (make-instance 'corner-shop:order-line :item "tea" :how-many 2 :wrapping :gift-box))
+=> #(10 3 116 101 97 16 2 24 1)
+```
+
+Signals a [`schema-error`](conditions.md#schema-error), and defines no class, if a
+file is missing or isn't valid, or if two names would be the same in Lisp.
+Loading a schema again redefines its classes in place, and messages that exist
+already follow as other instances do.
+
+## Names
+
+| In the schema | In Lisp |
+|---|---|
+| the package `corner_shop.v1` | the package `CORNER-SHOP.V1`, which uses no other |
+| the message `OrderLine` | the class `order-line` |
+| the enum `Wrapping` inside it | the enum `order-line.wrapping` |
+| the value `GIFT_BOX` | the keyword `:gift-box` |
+| the field `howMany` or `how_many` | the slot, accessor and initarg `how-many` |
+| a `oneof` | a symbol, for [`oneof-case`](messages.md#oneof-case) |
+| a comment | the documentation of what it belongs to |
+
+All these symbols are exported. A schema with no package goes by the name of its
+file. Two names that would become one symbol where that matters, like the fields
+`foo_bar` and `fooBar` of a message, are an error.
+
+A Lisp package that exists already and wasn't made for a schema is never used by
+accident: that is an error too. To choose the package, give `packages` a list of
+lists of a schema's package and a Lisp package, such as
+`(("corner_shop" #:shop))`. In one that you choose, a name that would redefine a
+symbol of Common Lisp is refused.
 
 ## What it reads
 
@@ -19,7 +84,8 @@ compiler is internal.
   path.
 - **CR LF and LF** line ends alike, with the same positions in errors.
 
-No Lisp symbol is interned from a schema, and the Lisp reader never sees one.
+The Lisp reader never sees a schema, and no symbol is made from one that isn't
+valid.
 
 ## How it compares with protoc
 
@@ -57,6 +123,7 @@ A schema can come from someone else too, so reading one is bounded:
   package.
 - **Numbers:** 1000 digits.
 
-Within these, a file can still take far more memory than its size: one written
-for the purpose took 270 times as much on SBCL. For schemas from people you don't
-trust, set a smaller limit on size.
+`max-size` sets the first. Within these limits, a file can still take far more
+memory than its size: one written for the purpose took 270 times as much on SBCL.
+A schema also makes symbols, which stay. Load only schemas from people you trust,
+or set a much smaller `max-size`.

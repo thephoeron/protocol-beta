@@ -88,6 +88,26 @@ or a group end that matches no group start."))
   (format stream "The input exceeds the ~(~A~) limit of ~D"
           (limit-exceeded-kind condition) (limit-exceeded-limit condition)))
 
+(define-condition unknown-field (decode-error)
+  ((number :initarg :number :reader unknown-field-number
+           :documentation "The number of the field."))
+  (:documentation "A field that the message's class doesn't have, or a closed enum's value that
+the enum doesn't have, where the caller asked for these to be errors."))
+
+(defmethod describe-decode-error ((condition unknown-field) stream)
+  "Say which field is unknown."
+  (format stream "Field number ~D is unknown, or has an unknown value,"
+          (unknown-field-number condition)))
+
+(define-condition missing-field (decode-error)
+  ((name :initarg :name :reader missing-field-name
+         :documentation "The name of the field."))
+  (:documentation "A message without one of its required fields."))
+
+(defmethod describe-decode-error ((condition missing-field) stream)
+  "Say which field is missing."
+  (format stream "The required field ~(~A~) is missing" (missing-field-name condition)))
+
 ;;; Encoding
 
 (define-condition encode-error (protocol-beta-error)

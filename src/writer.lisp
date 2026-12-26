@@ -123,17 +123,25 @@ Returns the new start."
                (write-code-point writer code)
                (setf end start)))))
 
-(defun call-measured (writer function)
-  "Call FUNCTION, which writes to WRITER, then write how many octets it wrote.
-Counts one level of nesting."
+(defun call-with-length (writer function)
+  "Call FUNCTION, which writes to WRITER, then write how many octets it wrote."
+  (let ((before (writer-size writer)))
+    (funcall function writer)
+    (write-varint writer (- (writer-size writer) before))))
+
+(defun call-nested (writer function)
+  "Call FUNCTION, which writes to WRITER, one level deeper.  Signals an
+ENCODE-ERROR if that is too deep."
   (when (zerop (writer-depth-left writer))
     (fail-writing writer (writer-max-depth writer)
                   "messages are nested deeper than the limit, or contain themselves"))
   (decf (writer-depth-left writer))
-  (let ((before (writer-size writer)))
-    (funcall function writer)
-    (write-varint writer (- (writer-size writer) before))
-    (incf (writer-depth-left writer))))
+  (funcall function writer)
+  (incf (writer-depth-left writer)))
+
+(defun call-measured (writer function)
+  "Call FUNCTION one level deeper, then write how many octets it wrote."
+  (call-with-length writer (lambda (writer) (call-nested writer function))))
 
 ;;; Integers to their unsigned forms
 

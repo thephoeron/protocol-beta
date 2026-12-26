@@ -19,6 +19,8 @@ from the repository's root:
   line that isn't covered.
 - `t/tools/compare-with-protoc.lisp` compares the library's verdict on altered
   schemas with `protoc`'s. It needs a `protoc` 37.1 program.
+- `t/tools/compare-messages-with-protoc.lisp` compares the octets of random
+  messages with what `protoc` writes for them. It needs `protoc` too.
 - `t/tools/protoc-descriptors.lisp` writes `protoc`'s descriptors of Google's
   schemas, which the tests compare with, to `t/data/descriptors/`. It needs
   `protoc` too.

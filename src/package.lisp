@@ -23,13 +23,29 @@
            #:encode-error
            #:encode-error-value
            #:encode-error-path
+           #:unknown-field
+           #:unknown-field-number
+           #:missing-field
+           #:missing-field-name
            ;; Floats a Lisp may not be able to represent
            #:classify-float
            ;; Messages
            #:message
            #:message-class
            #:invalid-field-definition
+           #:encode-message
+           #:decode-message
+           #:field-set-p
+           #:clear-field
+           #:oneof-case
+           #:unknown-fields
+           ;; Enums
+           #:ensure-enum
+           #:enum-values
+           #:enum-number
+           #:enum-keyword
            ;; Schemas
+           #:load-schema
            #:schema-error
            #:schema-error-file
            #:schema-error-line

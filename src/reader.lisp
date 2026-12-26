@@ -178,7 +178,7 @@ deeper.  Signals TRUNCATED-INPUT if fewer are left."
   (let ((end (reader-end reader)))
     (descend reader)
     (setf (reader-end reader) (+ (reader-position reader) length))
-    (prog1 (funcall function reader)
+    (multiple-value-prog1 (funcall function reader)
       (setf (reader-end reader) end)
       (ascend reader))))
 

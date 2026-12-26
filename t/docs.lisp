@@ -56,18 +56,22 @@
              (setf block nil))
             (block (push line block))))))
 
-(defun block-steps (text)
-  "The forms of TEXT, each as (FORM), or as (FORM VALUE) if a value is shown."
-  (let ((steps '()) (position 0))
-    (loop
-      (multiple-value-bind (form end) (read-from-string text nil text :start position)
-        (setf position end)
-        (cond ((eq form text) (return (nreverse steps)))
-              ((and (symbolp form) (string= form "=>"))
-               (multiple-value-bind (value end) (read-from-string text t nil :start position)
-                 (setf position end
-                       (cdr (first steps)) (list value))))
-              (t (push (list form) steps)))))))
+(defun next-step (text start)
+  "The form in TEXT from START on, as (FORM), or as (FORM VALUE) if a value is
+shown, and where it ends.  Returns NIL at the end.  Reads no further than that: a
+form may make the package that the next one needs."
+  (flet ((skip-blanks (start)
+           (or (position #\Space text :start start
+                                      :test-not (lambda (space char)
+                                                  (or (char= char space) (char= char #\Newline))))
+               (length text))))
+    (when (< (skip-blanks start) (length text))
+      (multiple-value-bind (form end) (read-from-string text t nil :start start)
+        (let ((next (skip-blanks end)))
+          (if (and (< (1+ next) (length text)) (string= "=>" text :start2 next :end2 (+ next 2)))
+              (multiple-value-bind (value end) (read-from-string text t nil :start (+ next 2))
+                (values (list form value) end))
+              (values (list form) end)))))))
 
 (defun wrong-examples (lines)
   "Run the examples in LINES.  Returns each form that didn't give the value
@@ -77,9 +81,10 @@ shown, with that value and what it gave."
          (wrong '()))
     (unwind-protect
          (dolist (text (lisp-blocks lines) (nreverse wrong))
-           ;; Read again after each form: a form may define what the next needs.
-           (loop for index from 0
-                 for step = (nth index (block-steps text))
+           (loop with position = 0
+                 for step = (multiple-value-bind (step end) (next-step text position)
+                              (setf position end)
+                              step)
                  while step
                  do (let ((value (handler-bind ((warning #'muffle-warning))
                                    (eval (first step)))))

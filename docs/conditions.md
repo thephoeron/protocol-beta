@@ -11,6 +11,8 @@ protocol-beta-error
 │   ├── invalid-varint
 │   ├── invalid-tag
 │   ├── invalid-utf-8
+│   ├── unknown-field
+│   ├── missing-field
 │   └── limit-exceeded
 ├── encode-error
 ├── invalid-field-definition
@@ -80,6 +82,32 @@ group ends that was never started.
 
 A string field's octets are not valid UTF-8.
 
+## `unknown-field`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+A field that the message's class doesn't have, or a number that a closed enum
+doesn't have, when `decode-message` was asked to treat these as errors.
+
+### `unknown-field-number`
+
+**Kind:** reader function of `unknown-field`.
+
+The number of the field.
+
+## `missing-field`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+A message lacks a required field. This is checked once all the input has been
+read, so the position is where it ends.
+
+### `missing-field-name`
+
+**Kind:** reader function of `missing-field`.
+
+The name of the field's slot.
+
 ## `limit-exceeded`
 
 **Kind:** condition type, a subtype of `decode-error`.
@@ -103,7 +131,8 @@ The limit that was in force: a number of octets or of levels.
 
 **Kind:** condition type, a subtype of `protocol-beta-error`.
 
-A message can't be encoded, because of a value that its field can't hold.
+A message can't be encoded: a field holds a value that it can't, a required one
+isn't set, two members of a `oneof` are, or the result would pass a limit.
 
 ### `encode-error-value`
 
@@ -121,7 +150,9 @@ A list of the names of the fields that were being written, outermost first.
 
 **Kind:** condition type, a subtype of `protocol-beta-error`.
 
-A message class was defined with slots that don't describe valid fields.
+A message class was defined with slots that don't describe valid fields, or an
+enum with values that it can't have. A field whose type isn't defined signals it
+when the field is first used.
 
 ## `schema-error`
 
