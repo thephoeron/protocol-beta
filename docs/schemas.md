@@ -161,8 +161,8 @@ symbol of Common Lisp is refused.
 
 ## What it reads
 
-- **proto2, proto3, and Editions 2023 and 2024.** A file of Edition 2026 is
-  refused by name until version 0.3.0.
+- **proto2, proto3, and Editions 2023, 2024 and 2026.** `UNSTABLE`, which Google tries
+  new features with, is refused.
 - **The whole language:** messages, fields, enums, `oneof`, maps, groups,
   extensions, services, `reserved`, `export` and `local`, and options, custom
   ones included.
@@ -175,6 +175,24 @@ symbol of Common Lisp is refused.
 
 The Lisp reader never sees a schema, and no symbol is made from one that isn't
 valid.
+
+## What newer editions ask for
+
+Editions 2024 and 2026 have rules that don't change how a message is encoded. A file
+that breaks one is refused, as by `protoc`, and each rule is a feature that the file can
+turn off:
+
+| Rule | From | Feature that turns it off |
+|---|---|---|
+| Names follow a style: `lower_snake_case` for packages, fields and oneofs, `TitleCase` for types, services and methods, `UPPER_SNAKE_CASE` for the values of enums. An underscore stands before a letter | 2024 | `enforce_naming_style = STYLE_LEGACY` |
+| A field or oneof isn't called `descriptor`, nor `has_x`, `get_x`, `set_x`, `clear_x` or `x_value` beside one called `x` | 2026 | `enforce_naming_style = STYLE2024` |
+| Another file uses only the messages and enums that are exported. In 2024 those are the ones outside any message, unless `export` or `local` stands before one. In 2026 they are the ones with `export` before them | 2024 | `default_symbol_visibility = EXPORT_ALL` |
+| `export` stands only before a type outside any message, or an enum in a local message that reserves every number | 2026 | `default_symbol_visibility = EXPORT_TOP_LEVEL` |
+| A message has at most 1500 fields and 1000 oneofs, a oneof 1200 fields, and an enum 1700 values | 2026 | `enforce_proto_limits = LEGACY_NO_EXPLICIT_LIMITS` |
+
+`load-schema` exports every type from its Lisp package, whatever the schema says: which
+types are local is between `.proto` files. In Edition 2026, a value of an enum can also
+have [a name of its own in JSON](json.md#names-of-enum-values).
 
 ## How it compares with protoc
 
@@ -198,8 +216,6 @@ a way that doesn't change how messages are encoded:
   others, and the options that belong to C++ and Java.
 - The `declaration` and `verification` options of extension ranges.
 - Required fields left out of a message used as the value of an option.
-- The naming style and visibility rules of Edition 2024. These come with
-  version 0.3.0.
 
 ## Limits
 

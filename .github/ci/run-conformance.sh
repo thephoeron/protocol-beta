@@ -11,7 +11,7 @@ rm -rf conformance
 mkdir conformance
 # Compile everything before the runner starts to wait for answers.
 t/tools/conformance-testee.sh < /dev/null
-RECORD=$PWD/conformance/requests.bin "$RUNNER" --enforce_recommended --maximum_edition 2024 \
+RECORD=$PWD/conformance/requests.bin "$RUNNER" --enforce_recommended --maximum_edition 2026 \
   --failure_list t/data/conformance/failures.txt \
   --record_requests conformance/names.txt --output_dir conformance \
   t/tools/conformance-testee.sh > conformance/report.txt 2>&1

@@ -1,0 +1,13 @@
+// The same for a file of Edition 2026, where types are local unless exported.
+edition = "2026";
+
+package strict;
+
+message Closed {}
+export message Open {}
+
+message Kinds {
+  export enum Kind { KIND_NONE = 0; }
+  enum Hidden { HIDDEN_NONE = 0; }
+  reserved 1 to max;
+}

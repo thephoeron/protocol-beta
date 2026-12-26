@@ -4,7 +4,26 @@ All notable changes to PROTOCOL-BETA are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0.0 the
 API may still change with a minor version. The 0.0.x versions are the
-milestones on the way to 0.1.0, and the 0.1.x ones those on the way to 0.2.0.
+milestones on the way to 0.1.0, the 0.1.x ones those on the way to 0.2.0, and the
+0.2.x ones those on the way to 0.3.0.
+
+## [0.2.1] - 2026-12-26
+
+A milestone on the way to 0.3.0: Edition 2026.
+
+### Added
+
+- Schemas of Edition 2026, with its naming style, visibility and limits on what a
+  message or enum declares.
+- Names of enum values for JSON alone, from the option `(pb.enumvalue.json)` or the
+  argument `json-names` of `ensure-enum`.
+
+### Changed
+
+- `load-schema` and `schema-source` refuse a file of Edition 2024 whose names break the
+  edition's style, or that uses a type which another file keeps to itself, as `protoc`
+  does. The file can turn both rules off with
+  [features](docs/schemas.md#what-newer-editions-ask-for).
 
 ## [0.2.0] - 2026-12-26
 

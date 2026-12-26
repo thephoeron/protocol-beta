@@ -103,7 +103,7 @@ allows it, because readers disagree about which value counts.
 | `bool` | `true` or `false` |
 | `string` | a string |
 | `bytes` | a string in base 64 |
-| an enum | the name of the value in the schema, or a number that has no name |
+| an enum | the name of the value in the schema, or [one of its own](#names-of-enum-values), or a number that has no name |
 | a message | an object |
 | a repeated field | an array |
 | a map | an object, whose names are the keys |
@@ -125,3 +125,22 @@ Google's [well-known types](well-known.md) have forms of their own:
 | `Any` | the message, with its type URL as `"@type"`; a message with a form of its own goes in `"value"` |
 
 An `Any` can be written and read only if there is a class for its type.
+
+## Names of enum values
+
+From Edition 2026 a schema can choose what JSON calls a value of an enum:
+
+```proto
+edition = "2026";
+import option "google/protobuf/json_enumvalue_options.proto";
+
+enum Season {
+  SEASON_UNKNOWN = 0;
+  SEASON_SPRING = 1 [(pb.enumvalue.json).string = "spring"];
+}
+```
+
+`encode-json` writes `"spring"`, and `decode-json` reads that, `"SEASON_SPRING"` and `1`.
+The text format has only the declared name. As with `protoc`, two values can't share a
+name, two names of one number need the same one, and a name that is a number has to be the
+value's own.

@@ -31,7 +31,7 @@ from the repository's root:
 
 Google tests its own Protocol Buffers libraries with a runner, a C++ program that
 sends requests to a program and judges the answers. A CI job builds the runner
-from protobuf 37.1 and points it at the library on SBCL, for editions up to 2024,
+from protobuf 37.1 and points it at the library on SBCL, for editions up to 2026,
 with the recommended tests enforced as well as the required ones:
 
 | Tests | Passed | Skipped | Failed |

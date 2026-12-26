@@ -6,7 +6,7 @@
 ;;;; standard input and writes answers to standard output until the input ends.
 ;;;; It runs on SBCL:
 ;;;;
-;;;;   conformance_test_runner --maximum_edition 2024 \
+;;;;   conformance_test_runner --maximum_edition 2026 \
 ;;;;     --failure_list t/data/conformance/failures.txt t/tools/conformance-testee.sh
 ;;;;
 ;;;; If the environment variable RECORD names a file, each request that isn't

@@ -1,0 +1,19 @@
+// Types that other files may and may not use, for the cases in schema-cases.sexp.
+edition = "2024";
+
+package seen;
+
+message Open {
+  message Inner {}
+  export message Outer {}
+  enum Kind { KIND_NONE = 0; }
+  export enum Shown { SHOWN_NONE = 0; }
+  extensions 100 to 200;
+}
+
+local message Closed {
+  extensions 100 to 200;
+}
+
+enum Grade { GRADE_NONE = 0; }
+local enum Secret { SECRET_NONE = 0; }

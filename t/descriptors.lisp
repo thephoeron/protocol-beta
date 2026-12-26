@@ -371,9 +371,7 @@ lead there and the two values, or NIL if they are the same."
 
 (defun supported-p (tree)
   "True if TREE, a file's, is of an edition that the library supports."
-  (not (member (cdr (assoc "edition" tree :test #'string=))
-               '((:word "EDITION_2026") (:word "EDITION_UNSTABLE"))
-               :test #'equal)))
+  (not (equal (cdr (assoc "edition" tree :test #'string=)) '(:word "EDITION_UNSTABLE"))))
 
 (deftest descriptors-match-protoc
     (:suite descriptors :claim "Google's schemas compile to the descriptors protoc makes of them")
@@ -443,7 +441,8 @@ lead there and the two values, or NIL if they are the same."
 (defun schema-problem (octets)
   "The SCHEMA-ERROR that compiling the schema in OCTETS signals, or NIL."
   (handler-case (progn (protocol-beta::compile-schema '("t.proto")
-                                                      :sources (list (list "t.proto" octets)))
+                                                      :sources (list (list "t.proto" octets))
+                                                      :directories (list (data-file "imports/")))
                        nil)
     (protocol-beta:schema-error (condition) condition)))
 

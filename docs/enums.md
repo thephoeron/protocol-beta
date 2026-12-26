@@ -32,7 +32,7 @@ are closed in proto2 and open in proto3, and an edition's features say which.
 
 **Kind:** function.
 
-**Syntax:** `ensure-enum name numbered &key closed documentation schema-name names` → `name`
+**Syntax:** `ensure-enum name numbered &key closed documentation schema-name names json-names` → `name`
 
 Defines the enum called `name`, or defines it again. `numbered` is a list of its
 values, each a list of a keyword and a number that fits in 32 bits. The first
@@ -44,7 +44,9 @@ is read as the first. In a file that also uses `name` as a type, put the call in
 schema calls the values, for JSON and the text format, where that isn't the keyword
 in upper case with underscores for hyphens: a list of lists of a string and a
 keyword. `(("GiftBox" :gift-box))` is one. A keyword may have several names, and is
-written as the first.
+written as the first. `json-names` is a list like it of the names that JSON alone has for
+the values, which may be any strings. `encode-json` writes those instead, and
+`decode-json` reads either.
 
 Signals [`invalid-field-definition`](conditions.md#invalid-field-definition) if
 the values can't be those of an enum.

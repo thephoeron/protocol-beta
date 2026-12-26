@@ -22,11 +22,11 @@
 (defconstant +edition-proto2+ 998 "What descriptor.proto numbers proto2.")
 (defconstant +edition-proto3+ 999 "What descriptor.proto numbers proto3.")
 
-(defparameter *editions* '(("2023" . 1000) ("2024" . 1001))
+(defparameter *editions* '(("2023" . 1000) ("2024" . 1001) ("2026" . 1002))
   "The editions this version supports.")
 
-(defparameter *later-editions* '("2026")
-  "The editions known to exist that this version doesn't support.")
+(defparameter *unsupported-editions* '("UNSTABLE")
+  "Editions that a file can name but that aren't for use.")
 
 (defstruct (parser (:copier nil) (:predicate nil)
                    (:constructor make-parser (file tokens)))
@@ -681,8 +681,8 @@ edition as descriptor.proto numbers it."
            (multiple-value-bind (edition token) (parse-value)
              (or (cdr (assoc edition *editions* :test #'string=))
                  (fail-at (parser-file parser) token
-                          (if (member edition *later-editions* :test #'string=)
-                              "Edition ~A is not supported yet."
+                          (if (member edition *unsupported-editions* :test #'string=)
+                              "Edition ~A is not supported."
                               "Unknown edition \"~A\".")
                           edition))))
           (t +edition-proto2+))))

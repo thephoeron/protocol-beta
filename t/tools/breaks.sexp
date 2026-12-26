@@ -541,12 +541,12 @@
   "(getf slot :documentation)" "nil"
   source-is-readable)
  ("an enum loses its documentation" "source"
-  "'ensure-enum name numbered closed schema-name names documentation"
-  "'ensure-enum name numbered closed schema-name names nil"
+  "'ensure-enum name numbered closed schema-name names json-names documentation"
+  "'ensure-enum name numbered closed schema-name names json-names nil"
   source-is-readable)
  ("a closed enum becomes open" "source"
-  "'ensure-enum name numbered closed schema-name names documentation"
-  "'ensure-enum name numbered nil schema-name names documentation"
+  "'ensure-enum name numbered closed schema-name names json-names documentation"
+  "'ensure-enum name numbered nil schema-name names json-names documentation"
   source-defines-the-same)
  ("a name in an extension is evaluated" "source"
   "(unless (constantp value)" "(unless t"
@@ -1107,4 +1107,115 @@
   "(if (field-descriptor-extendee field)
       (format nil \"(~A)\" (descriptor-full-name field))" "(if nil
       (format nil \"(~A)\" (descriptor-full-name field))"
+  schemas-are-judged-as-protoc-does)
+ ("a doubled underscore passes" "editions"
+  "(not (alpha-char-p (char name (1+ position)))))))" "(char= #\\_ (char name (1+ position))))))"
+  schemas-are-judged-as-protoc-does)
+ ("a capital letter passes in lower_snake_case" "editions"
+  "(some #'upper-case-p name)" "nil"
+  schemas-are-judged-as-protoc-does)
+ ("a name may start with an underscore" "editions"
+  "((not (alpha-char-p (char name 0))) \"should start with a letter\")" ""
+  schemas-are-judged-as-protoc-does)
+ ("a type may start with a small letter" "editions"
+  "(not (upper-case-p (char name 0)))" "nil"
+  schemas-are-judged-as-protoc-does)
+ ("a field may be called descriptor" "editions"
+  "(string= name \"descriptor\")" "(string= name \"\")"
+  schemas-are-judged-as-protoc-does)
+ ("clear_x passes" "editions"
+  "(\"clear_\" \"\")" "" schemas-are-judged-as-protoc-does)
+ ("x_value passes" "editions"
+  "(\"\" \"_value\")" "" schemas-are-judged-as-protoc-does)
+ ("a collision with a oneof passes" "editions"
+  "(append (message-descriptor-fields message)
+                                (message-descriptor-oneofs message))" "(message-descriptor-fields message)"
+  schemas-are-judged-as-protoc-does)
+ ("collisions matter in Edition 2024 too" "editions"
+  "(eq (feature descriptor :enforce-naming-style) :style2026)" "t"
+  schemas-are-judged-as-protoc-does)
+ ("an extension is checked beside its neighbours, not its message's fields" "editions"
+  "(or (and (field-descriptor-p descriptor)
+                                                               (field-descriptor-extendee descriptor))
+                                                          (descriptor-parent descriptor))"
+  "(or (and (message-descriptor-p (descriptor-parent descriptor))
+                                                               (descriptor-parent descriptor))
+                                                          (make-message-descriptor))"
+  schemas-are-judged-as-protoc-does)
+ ("the style can't be turned off" "editions"
+  "(unless (eq (feature descriptor :enforce-naming-style) :style-legacy)" "(progn"
+  schemas-are-judged-as-protoc-does)
+ ("the limits can't be turned off" "editions"
+  "(and (> count limit)
+             (eq (feature descriptor :enforce-proto-limits) :proto-limits2026))" "(> count limit)"
+  edition-2026-limits-declarations)
+ ("1501 fields pass" "editions" "1500" "1501" edition-2026-limits-declarations)
+ ("1000 oneofs are too many" "editions" "1000" "999" edition-2026-limits-declarations)
+ ("1201 fields of a oneof pass" "editions" "1200" "1201" edition-2026-limits-declarations)
+ ("1700 values are too many" "editions" "1700" "1699" edition-2026-limits-declarations)
+ ("a keyword before a type is ignored" "editions"
+  "(or (type-visibility type) (feature type :default-symbol-visibility))" "(feature type :default-symbol-visibility)"
+  schemas-are-judged-as-protoc-does)
+ ("a nested type is exported in Edition 2024" "editions"
+  "(:export-top-level (not (nested-p type)))" "(:export-top-level t)"
+  schemas-are-judged-as-protoc-does)
+ ("a local type is hidden from its own file" "editions"
+  "(not (eq (descriptor-file type) (descriptor-file descriptor)))" "t"
+  schemas-are-judged-as-protoc-does)
+ ("a local message can be extended" "editions"
+  "(check-visible descriptor (field-descriptor-extendee descriptor)
+                    (field-descriptor-extendee-token descriptor))" "nil"
+  schemas-are-judged-as-protoc-does)
+ ("a method can return a local message" "editions"
+  "(check-visible descriptor (method-descriptor-output descriptor)
+                    (method-descriptor-output-token descriptor))" "nil"
+  schemas-are-judged-as-protoc-does)
+ ("a namespace may be exported" "editions"
+  "(not (exported-p message))" "t"
+  schemas-are-judged-as-protoc-does)
+ ("a namespace may have two ranges" "editions"
+  "(= (length ranges) 1)" "ranges"
+  schemas-are-judged-as-protoc-does)
+ ("a namespace may leave numbers" "editions"
+  "(= (range-descriptor-end (first ranges)) +max-field-number+)" "t"
+  schemas-are-judged-as-protoc-does)
+ ("a namespace may be nested" "editions"
+  "(and (not (nested-p message))" "(and t"
+  schemas-are-judged-as-protoc-does)
+ ("a message in a namespace may be exported" "editions"
+  "(and (enum-descriptor-p descriptor)
+                          (namespace-p" "(and t
+                          (namespace-p"
+  schemas-are-judged-as-protoc-does)
+ ("JSON keeps to the declared names" "encode-json"
+  "(or (gethash keyword (enum-json-names enum))" "(or nil"
+  json-has-its-own-enum-names)
+ ("JSON doesn't read its own names" "decode-json"
+  "(gethash name (enum-json-named enum))" "nil"
+  json-has-its-own-enum-names)
+ ("one name in JSON is read as the last value with it" "enums"
+  "(unless (gethash string named)
+             (setf" "(progn
+             (setf"
+  json-has-its-own-enum-names)
+ ("a schema's names for JSON are dropped" "classes"
+  ":json-names (value-json-names enum)" ":json-names nil"
+  conformance-requests-replay)
+ ("source leaves out the names for JSON" "source"
+  "~@[~%  :json-names '~S~]" "~@[~*~]"
+  source-defines-the-same)
+ ("a name in JSON may be another value's number" "checks"
+  "(/= integer number)" "nil"
+  schemas-are-judged-as-protoc-does)
+ ("a minus sign is ignored" "checks"
+  "(if (eql sign #\\-) (- magnitude) magnitude)" "magnitude"
+  schemas-are-judged-as-protoc-does)
+ ("two names of a value may differ in JSON" "checks"
+  "(unless (equal (and given-p custom)" "(when (eq :never (and given-p custom)"
+  schemas-are-judged-as-protoc-does)
+ ("two values may share a name in JSON" "checks"
+  "(when (and other (/= (enum-value-descriptor-number other) number))" "(when (and nil other (/= (enum-value-descriptor-number other) number))"
+  schemas-are-judged-as-protoc-does)
+ ("a null character passes in a name for JSON" "checks"
+  "(find (code-char 0) custom)" "nil"
   schemas-are-judged-as-protoc-does))

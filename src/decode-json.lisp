@@ -54,6 +54,7 @@ READER is to discard those."
           (if (next-char-p reader #\")
               (let ((name (read-json-string reader)))
                 (or (gethash name (enum-named enum))
+                    (gethash name (enum-json-named enum))
                     (let ((number (and (eql (length name) (nth-value 1 (parse-json-number name 0 (length name))))
                                        (number-as reader :int32 (quoted-number reader name)))))
                       (and number (number-value enum number)))))

@@ -279,7 +279,12 @@ list of the values of LISP-VALUE, or the reason that it means nothing."
                                       ((:names (("" :a)))
                                        "(\"\" :A) is not a list of a name in the schema and one of its keywords")
                                       ((:names (("B" :b)))
-                                       "(\"B\" :B) is not a list of a name in the schema and one of its keywords"))
+                                       "(\"B\" :B) is not a list of a name in the schema and one of its keywords")
+                                      ((:json-names (("" :b)))
+                                       "(\"\" :B) is not a list of a name in JSON and one of its keywords")
+                                      ((:json-names ((5 :a)))
+                                       "(5 :A) is not a list of a name in JSON and one of its keywords")
+                                      ((:json-names (("" :a))) nil))
           do (expect-equal expected
                            (reason (lambda ()
                                      (apply #'protocol-beta:ensure-enum 'named-enum '((:a 0)) options)))))))

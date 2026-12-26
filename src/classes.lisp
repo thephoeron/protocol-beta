@@ -50,7 +50,8 @@
           :closed (closed-enum-p enum)
           :documentation (documentation-text enum)
           :schema-name (descriptor-full-name enum)
-          :names (value-names enum))))
+          :names (value-names enum)
+          :json-names (value-json-names enum))))
 
 (defun value-names (enum)
   "The :NAMES with which ENSURE-ENUM makes ENUM: those that it wouldn't guess."
@@ -61,6 +62,14 @@
           for keyword = (value-keyword value)
           unless (equal (gethash keyword names) (list (default-value-name keyword)))
             collect (list (descriptor-name value) keyword))))
+
+(defun value-json-names (enum)
+  "The :JSON-NAMES with which ENSURE-ENUM makes ENUM."
+  (remove-duplicates (loop for value in (enum-descriptor-enum-values enum)
+                           for name = (custom-json-name value)
+                           when name
+                             collect (list name (value-keyword value)))
+                     :test #'equal :from-end t))
 
 ;;; Messages
 

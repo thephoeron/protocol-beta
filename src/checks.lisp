@@ -289,7 +289,8 @@ it for names that aren't chosen with json_name."
     (check-numbers enum (append enum-values reserved))
     (check-reserved-names enum (enum-descriptor-reserved-names enum) enum-values)
     (check-aliases enum)
-    (check-value-names enum)))
+    (check-value-names enum)
+    (check-custom-json-names enum)))
 
 (defun check-aliases (enum)
   "Refuse two values of ENUM with one number, unless it has allow_alias, and
@@ -338,3 +339,57 @@ once stripped, which other languages do.  proto2 enums may opt out."
             (fail-linking value nil "\"~A\" and \"~A\" are the same without case and the enum's name."
                           (descriptor-name other) (descriptor-name value)))
           (setf (gethash name names) value))))))
+
+(defun custom-json-name (value)
+  "What VALUE, a value of an enum, is called in JSON by its option (pb.enumvalue.json), or NIL
+if it doesn't have that.  The second value is true if the option gives a name; one that
+doesn't means an empty name."
+  (multiple-value-bind (settings set-p)
+      (option-value (descriptor-option-values value) "(pb.enumvalue.json)")
+    (if (and set-p (listp settings))
+        (multiple-value-bind (name name-p) (option-value settings "string")
+          (if (stringp name) (values name name-p) (values "" nil)))
+        (values nil nil))))
+
+(defun written-integer (text)
+  "The 32-bit integer that TEXT is when read as a decimal number, or NIL."
+  (let* ((text (string-trim (map 'list #'code-char '(9 10 11 12 13 32)) text))
+         (sign (if (string= text "") nil (find (char text 0) "+-")))
+         (digits (subseq text (if sign 1 0)))
+         (short (string-left-trim "0" digits)))
+    (when (and (string/= digits "")
+               (every (lambda (char) (char<= #\0 char #\9)) digits)
+               (<= (length short) 10))
+      (let* ((magnitude (if (string= short "") 0 (parse-integer short)))
+             (integer (if (eql sign #\-) (- magnitude) magnitude)))
+        (and (typep integer '(signed-byte 32)) integer)))))
+
+(defun check-custom-json-names (enum)
+  "Refuse names in JSON for the values of ENUM that could be read as another value, or that
+differ between two names of one value."
+  (let ((names (make-hash-table :test 'equal))
+        (primaries (make-hash-table)))
+    (dolist (value (enum-descriptor-enum-values enum))
+      (multiple-value-bind (custom given-p) (custom-json-name value)
+        (let* ((number (enum-value-descriptor-number value))
+               (integer (and custom (written-integer custom)))
+               (primary (or (gethash number primaries)
+                            (setf (gethash number primaries) value))))
+          (when (find (code-char 0) custom)
+            (fail-linking value nil "The name of \"~A\" in JSON has a null character."
+                          (descriptor-name value)))
+          (when (and integer (/= integer number))
+            (fail-linking value nil "The name of \"~A\" in JSON is a number, but not its own."
+                          (descriptor-name value)))
+          (unless (equal (and given-p custom)
+                         (multiple-value-bind (name name-p) (custom-json-name primary)
+                           (and name-p name)))
+            (fail-linking value nil "\"~A\" and \"~A\" are one value, so they need the same name in JSON."
+                          (descriptor-name primary) (descriptor-name value)))
+          (dolist (name (list (descriptor-name value) custom))
+            (let ((other (and name (gethash name names))))
+              (when (and other (/= (enum-value-descriptor-number other) number))
+                (fail-linking value nil "\"~A\" and \"~A\" have the same name in JSON, \"~A\"."
+                              (descriptor-name other) (descriptor-name value) name))
+              (when (and name (not other))
+                (setf (gethash name names) value)))))))))

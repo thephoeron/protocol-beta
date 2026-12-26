@@ -79,15 +79,14 @@ the files so far would count for the rest of the run otherwise."
 
 (defun enum-facts (enum)
   "The names that the schema of ENUM gives it and its values."
-  (list (protocol-beta::enum-schema-name enum)
-        (sort (loop for keyword being the hash-keys of (protocol-beta::enum-names enum)
-                      using (hash-value name)
-                    collect (list keyword name))
-              #'string< :key #'second)
-        (sort (loop for name being the hash-keys of (protocol-beta::enum-named enum)
-                      using (hash-value keyword)
-                    collect (list keyword name))
-              #'string< :key #'second)))
+  (flet ((sorted-entries (table)
+           (sort (loop for key being the hash-keys of table using (hash-value value)
+                       collect (list key value))
+                 #'string< :key #'first)))
+    (cons (protocol-beta::enum-schema-name enum)
+          (mapcar #'sorted-entries
+                  (list (protocol-beta::enum-names enum) (protocol-beta::enum-named enum)
+                        (protocol-beta::enum-json-names enum) (protocol-beta::enum-json-named enum))))))
 
 (defun type-facts (name)
   "Everything about the class or enum called NAME that its schema says."
@@ -191,6 +190,8 @@ extend Line { optional bytes note = 5 [default = 'a\\0']; }
                                    ("google/protobuf/unittest.proto"
                                     "proto2_unittest" "proto2_unittest_import")
                                    ("conformance/test_protos/test_messages_edition2023.proto"
+                                    "protobuf_test_messages.editions")
+                                   ("conformance/test_protos/test_messages_edition2026.proto"
                                     "protobuf_test_messages.editions"))
         for arguments = (list file :directories (list (data-file "google/")))
         for names = (apply #'protocol-beta:load-schema arguments)

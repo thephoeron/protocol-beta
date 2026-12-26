@@ -271,25 +271,36 @@ the message type MESSAGE, and return them."
      ("LENGTH_PREFIXED" . :length-prefixed) ("DELIMITED" . :delimited))
     ("json_format" :json-format ("ALLOW" . :allow) ("LEGACY_BEST_EFFORT" . :legacy-best-effort))
     ("enforce_naming_style" :enforce-naming-style
-     ("STYLE2024" . :style2024) ("STYLE_LEGACY" . :style-legacy))
+     ("STYLE2024" . :style2024) ("STYLE_LEGACY" . :style-legacy) ("STYLE2026" . :style2026))
     ("default_symbol_visibility" :default-symbol-visibility
      ("EXPORT_ALL" . :export-all) ("EXPORT_TOP_LEVEL" . :export-top-level)
-     ("LOCAL_ALL" . :local-all) ("STRICT" . :strict)))
+     ("LOCAL_ALL" . :local-all) ("STRICT" . :strict))
+    ("enforce_proto_limits" :enforce-proto-limits
+     ("LEGACY_NO_EXPLICIT_LIMITS" . :legacy-no-explicit-limits)
+     ("PROTO_LIMITS2026" . :proto-limits2026)))
   "The features of descriptor.proto's FeatureSet and their values.")
 
 (defparameter *feature-defaults*
   '((998 :field-presence :explicit :enum-type :closed :repeated-field-encoding :expanded
      :utf8-validation :none :message-encoding :length-prefixed :json-format :legacy-best-effort
-     :enforce-naming-style :style-legacy :default-symbol-visibility :export-all)
+     :enforce-naming-style :style-legacy :default-symbol-visibility :export-all
+     :enforce-proto-limits :legacy-no-explicit-limits)
     (999 :field-presence :implicit :enum-type :open :repeated-field-encoding :packed
      :utf8-validation :verify :message-encoding :length-prefixed :json-format :allow
-     :enforce-naming-style :style-legacy :default-symbol-visibility :export-all)
+     :enforce-naming-style :style-legacy :default-symbol-visibility :export-all
+     :enforce-proto-limits :legacy-no-explicit-limits)
     (1000 :field-presence :explicit :enum-type :open :repeated-field-encoding :packed
      :utf8-validation :verify :message-encoding :length-prefixed :json-format :allow
-     :enforce-naming-style :style-legacy :default-symbol-visibility :export-all)
+     :enforce-naming-style :style-legacy :default-symbol-visibility :export-all
+     :enforce-proto-limits :legacy-no-explicit-limits)
     (1001 :field-presence :explicit :enum-type :open :repeated-field-encoding :packed
      :utf8-validation :verify :message-encoding :length-prefixed :json-format :allow
-     :enforce-naming-style :style2024 :default-symbol-visibility :export-top-level))
+     :enforce-naming-style :style2024 :default-symbol-visibility :export-top-level
+     :enforce-proto-limits :legacy-no-explicit-limits)
+    (1002 :field-presence :explicit :enum-type :open :repeated-field-encoding :packed
+     :utf8-validation :verify :message-encoding :length-prefixed :json-format :allow
+     :enforce-naming-style :style2026 :default-symbol-visibility :strict
+     :enforce-proto-limits :proto-limits2026))
   "The features of each edition, as descriptor.proto gives them.")
 
 (defun feature (descriptor name)

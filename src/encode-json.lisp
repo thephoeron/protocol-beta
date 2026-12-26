@@ -68,7 +68,8 @@ JSON."
          (stream (writer-stream writer)))
     (cond ((null-enum-p field) (write-string "null" stream))
           ((and keyword (not (writer-numeric-enums-p writer)))
-           (write-json-string writer (gethash keyword (enum-names enum))))
+           (write-json-string writer (or (gethash keyword (enum-json-names enum))
+                                         (gethash keyword (enum-names enum)))))
           (t (format stream "~D" number)))))
 
 (defun write-json-value (writer value field)

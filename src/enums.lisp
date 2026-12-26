@@ -19,7 +19,9 @@
   (keywords (make-hash-table) :type hash-table)
   (schema-name nil :type (or null string))
   (names (make-hash-table :test 'eq) :type hash-table)
-  (named (make-hash-table :test 'equal) :type hash-table))
+  (named (make-hash-table :test 'equal) :type hash-table)
+  (json-names (make-hash-table :test 'eq) :type hash-table)
+  (json-named (make-hash-table :test 'equal) :type hash-table))
 
 (defmethod print-object ((enum enum) stream)
   "Show the name of ENUM."
@@ -60,9 +62,9 @@ them as its values."
   "What a schema most likely calls the value of an enum that is KEYWORD in Lisp."
   (substitute #\_ #\- (symbol-name keyword)))
 
-(defun check-enum-names (name numbered names schema-name)
-  "Refuse NAMES and SCHEMA-NAME, for the enum NAME with the values NUMBERED, unless
-they are what ENSURE-ENUM takes."
+(defun check-enum-names (name numbered names json-names schema-name)
+  "Refuse NAMES, JSON-NAMES and SCHEMA-NAME, for the enum NAME with the values NUMBERED,
+unless they are what ENSURE-ENUM takes."
   (flet ((refuse (control &rest arguments)
            (error 'invalid-field-definition :class-name name
                                             :reason (apply #'format nil control arguments))))
@@ -72,9 +74,22 @@ they are what ENSURE-ENUM takes."
       (unless (and (typep entry '(cons string (cons keyword null)))
                    (name-p (first entry))
                    (assoc (second entry) numbered))
-        (refuse "~S is not a list of a name in the schema and one of its keywords" entry)))))
+        (refuse "~S is not a list of a name in the schema and one of its keywords" entry)))
+    (dolist (entry json-names)
+      (unless (and (typep entry '(cons string (cons keyword null)))
+                   (assoc (second entry) numbered))
+        (refuse "~S is not a list of a name in JSON and one of its keywords" entry)))))
 
-(defun ensure-enum (name numbered &key closed documentation schema-name names)
+(defun fill-names (entries names named)
+  "Put ENTRIES, lists of a string and a keyword, in the tables NAMES, from a keyword to its
+first string, and NAMED, from a string to its first keyword."
+  (loop for (string keyword) in entries
+        do (unless (gethash string named)
+             (setf (gethash string named) keyword))
+           (unless (gethash keyword names)
+             (setf (gethash keyword names) string))))
+
+(defun ensure-enum (name numbered &key closed documentation schema-name names json-names)
   "Define or redefine the enum NAME, a symbol, and return NAME.  NUMBERED is a list
 of its values, each a list of a keyword and its number, and the first one is the
 default.  Of two keywords with one number, the first is what that number reads
@@ -83,18 +98,19 @@ as.  A CLOSED enum has no other values.  NAME becomes a type too.
 SCHEMA-NAME is the full name of the enum in its schema.  NAMES is a list of what
 the schema calls its values, each a list of a string and the keyword.  A keyword
 that isn't in it has its own name there, with underscores; one with several is
-written as the first."
+written as the first.  JSON-NAMES is a list like it of the names that JSON writes instead,
+which may be any strings; JSON is read with either."
   (check-enum-values name numbered)
-  (check-enum-names name numbered names schema-name)
+  (check-enum-names name numbered names json-names schema-name)
   (let ((enum (or (find-enum name) (make-enum :name name)))
         (numbers (make-hash-table :test 'eq))
         (keywords (make-hash-table))
         (value-names (make-hash-table :test 'eq))
-        (named (make-hash-table :test 'equal)))
-    (loop for (value-name keyword) in names
-          do (setf (gethash value-name named) keyword)
-             (unless (gethash keyword value-names)
-               (setf (gethash keyword value-names) value-name)))
+        (named (make-hash-table :test 'equal))
+        (value-json-names (make-hash-table :test 'eq))
+        (json-named (make-hash-table :test 'equal)))
+    (fill-names names value-names named)
+    (fill-names json-names value-json-names json-named)
     (loop for (keyword number) in numbered
           do (setf (gethash keyword numbers) number)
              (unless (gethash number keywords)
@@ -111,6 +127,8 @@ written as the first."
           (enum-schema-name enum) schema-name
           (enum-names enum) value-names
           (enum-named enum) named
+          (enum-json-names enum) value-json-names
+          (enum-json-named enum) json-named
           (get name 'enum) enum)
     ;; A type has no functional interface.
     (eval `(deftype ,name ()

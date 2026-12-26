@@ -55,9 +55,10 @@
 
 (defun write-enum (definition stream)
   "Write the form that makes an enum of DEFINITION, from ENUM-DEFINITION."
-  (destructuring-bind (name numbered &key closed documentation schema-name names) definition
-    (format stream "~2%(~S '~S~%  '(~{~S~^~%    ~})~@[~%  :closed ~S~]~%  :schema-name ~S~@[~%  :names '~S~]~@[~%  :documentation ~S~])"
-            'ensure-enum name numbered closed schema-name names documentation)))
+  (destructuring-bind (name numbered &key closed documentation schema-name names json-names)
+      definition
+    (format stream "~2%(~S '~S~%  '(~{~S~^~%    ~})~@[~%  :closed ~S~]~%  :schema-name ~S~@[~%  :names '~S~]~@[~%  :json-names '~S~]~@[~%  :documentation ~S~])"
+            'ensure-enum name numbered closed schema-name names json-names documentation)))
 
 (defun write-extension (definition stream)
   "Write the form that makes an extension of DEFINITION, from EXTENSION-DEFINITION."

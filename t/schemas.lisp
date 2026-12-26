@@ -233,6 +233,41 @@
     (expect (search "t.proto" (princ-to-string file)))
     (expect (search "p.A" (princ-to-string (first-message file))))))
 
+(deftest edition-2026-limits-declarations
+    (:suite schemas :claim "A message or enum of Edition 2026 may declare as much as it allows and no more, and with the feature off as much as it likes")
+  (labels ((numbered (count control)
+             (format nil (concatenate 'string "~{" control "~}") (loop for number from 1 to count collect number)))
+           (problem (text &optional (edition "2026"))
+             (let ((problem (schema-problem (utf-8 (format nil "edition = '~A'; ~A" edition text)))))
+               (and problem (protocol-beta:schema-error-reason problem))))
+           (check (what limit text)
+             (expect-equal nil (problem (funcall text limit)) :description what)
+             (expect (search (format nil "more than ~D ~A." limit what) (problem (funcall text (1+ limit)))))
+             (expect-equal nil (problem (funcall text (1+ limit)) "2024") :description what)
+             (expect-equal nil (problem (concatenate 'string "option features.enforce_naming_style = STYLE2024; "
+                                                     (let ((text (funcall text (1+ limit))))
+                                                       (concatenate 'string (subseq text 0 (1+ (position #\{ text)))
+                                                                    " option features.enforce_proto_limits = LEGACY_NO_EXPLICIT_LIMITS;"
+                                                                    (subseq text (1+ (position #\{ text)))))))
+                           :description what)))
+    (check "fields" 1500 (lambda (count)
+                           (format nil "message M { ~A }" (numbered count "int32 f~D = ~:*~D; "))))
+    (check "oneofs" 1000 (lambda (count)
+                           (format nil "message M { ~A }" (numbered count "oneof o~D { int32 f~:*~D = ~:*~D; } "))))
+    (check "values" 1700 (lambda (count)
+                           (format nil "enum E { E_NONE = 0; ~A }" (numbered (1- count) "E_V~D = ~:*~D; "))))
+    ;; The oneof is what has the option.
+    (let ((text (lambda (count)
+                  (format nil "message M { int32 more = 1500; oneof one { ~A } }"
+                          (numbered count "int32 f~D = ~:*~D; ")))))
+      (expect-equal nil (problem (funcall text 1200)))
+      (expect (search "\"one\" has more than 1200 fields." (problem (funcall text 1201)))))
+    ;; What protoc makes of proto3's optional fields isn't a oneof.
+    (expect-equal nil (let ((problem (schema-problem
+                                      (utf-8 (format nil "syntax = 'proto3'; message M { ~A }"
+                                                     (numbered 1100 "optional int32 f~D = ~:*~D; "))))))
+                        (and problem (princ-to-string problem))))))
+
 (deftest cycles-are-refused
     (:suite schemas :claim "Files that import each other are refused with the names of the cycle")
   (expect-equal "b.proto:1:8: The files import each other: a.proto -> b.proto -> a.proto."

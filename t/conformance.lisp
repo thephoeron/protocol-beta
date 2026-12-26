@@ -29,20 +29,23 @@
      "PROTOBUF-TEST-MESSAGES.EDITIONS.PROTO3" "TEST-ALL-TYPES-PROTO3")
     ("protobuf_test_messages.editions.TestAllTypesEdition2023"
      "conformance/test_protos/test_messages_edition2023.proto"
-     "PROTOBUF-TEST-MESSAGES.EDITIONS" "TEST-ALL-TYPES-EDITION2023"))
+     "PROTOBUF-TEST-MESSAGES.EDITIONS" "TEST-ALL-TYPES-EDITION2023")
+    ("protobuf_test_messages.editions.TestAllTypesEdition2026"
+     "conformance/test_protos/test_messages_edition2026.proto"
+     "PROTOBUF-TEST-MESSAGES.EDITIONS" "TEST-ALL-TYPES-EDITION2026"))
   "Each message type that the runner asks for and the library supports: its full
 name, its file, and the names of its package and class.")
 
-(defun load-google (file package)
-  "Load Google's schema FILE, whose Lisp package is called PACKAGE, unless it is loaded."
-  (unless (find-package package)
+(defun load-google (file package class)
+  "Load Google's schema FILE unless CLASS, the name of one of its classes, is in PACKAGE."
+  (unless (and (find-package package) (find-symbol class package))
     (protocol-beta:load-schema file :directories (list (data-file "google/")))))
 
 (defun load-conformance-types ()
   "Load what ANSWER-REQUEST needs."
-  (load-google "conformance/conformance.proto" "CONFORMANCE")
-  (loop for (nil file package) in *conformance-types*
-        do (load-google file package)))
+  (load-google "conformance/conformance.proto" "CONFORMANCE" "CONFORMANCE-REQUEST")
+  (loop for (nil file package class) in *conformance-types*
+        do (load-google file package class)))
 
 (defun conformance-name (name)
   "The symbol NAME of the package of the runner's own messages."

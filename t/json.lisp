@@ -119,6 +119,9 @@ the DECODE-ERROR."
 (protocol-beta:ensure-enum 'json-kind '((:none 0) (:big-one 1) (:one 1) (:less -5))
                            :names '(("bigOne" :big-one) ("BIG" :big-one)))
 (protocol-beta:ensure-enum 'json-closed '((:first 1) (:second 2)) :closed t)
+(protocol-beta:ensure-enum 'json-renamed '((:none 0) (:big-one 1) (:one 1) (:quoted 2) (:six 6) (:same 7))
+                           :json-names '(("" :none) ("big one" :big-one) ("big one" :one)
+                                         ("a\"b" :quoted) ("6" :six) ("second" :six)))
 
 (defclass json-sample (protocol-beta:message)
   ((small :initarg :small :number 1 :field-type :int32)
@@ -138,7 +141,8 @@ the DECODE-ERROR."
    (nothing :initarg :nothing :number 15 :field-type google.protobuf:null-value)
    (anything :initarg :anything :number 16 :field-type google.protobuf:value)
    (when-made :initarg :when-made :number 17 :field-type google.protobuf:timestamp)
-   (loose :initarg :loose :number 18 :field-type :string :verify-utf-8 nil))
+   (loose :initarg :loose :number 18 :field-type :string :verify-utf-8 nil)
+   (renamed :initarg :renamed :number 19 :field-type json-renamed :label :repeated))
   (:metaclass protocol-beta:message-class)
   (:schema-name "pb_test.JsonSample")
   (:documentation "A message with fields of every kind that JSON treats in its own way."))
@@ -233,6 +237,27 @@ the DECODE-ERROR."
                          :unknown-fields :discard))
   (expect (stringp (json-of 'json-sample "{\"closed\":9}"))))
 
+(deftest json-has-its-own-enum-names
+    (:suite json :claim "JSON writes the names that an enum has only there and reads those and the others, and text keeps to the others")
+  (let* ((renamed-values '(:none :big-one :one :quoted :six :same 6 8))
+         (message (make-instance 'json-sample :renamed renamed-values))
+         (json "{\"renamed\":[\"\",\"big one\",\"big one\",\"a\\\"b\",\"6\",\"SAME\",\"6\",8]}"))
+    (expect-equal json (protocol-beta:encode-json message))
+    (expect-equal "{\"renamed\":[0,1,1,2,6,7,6,8]}" (protocol-beta:encode-json message :numeric-enums t))
+    (expect (same-message-p (protocol-beta:decode-json 'json-sample json)
+                            (protocol-beta:decode-message 'json-sample (protocol-beta:encode-message message))))
+    (expect-equal "renamed: BIG_ONE renamed: ONE"
+                  (string-right-trim " " (protocol-beta:encode-text
+                                         (make-instance 'json-sample :renamed '(:big-one :one))
+                                         :single-line t)))
+    (expect-signals protocol-beta:decode-error (protocol-beta:decode-text 'json-sample "renamed: \"big one\"")))
+  (loop for (json . value) in '(("\"NONE\"" . 0) ("\"\"" . 0) ("\"BIG_ONE\"" . 1) ("\"ONE\"" . 1)
+                                ("\"second\"" . 6) ("\"6\"" . 6) ("\"7\"" . 7))
+        do (expect-equal (list 154 1 1 value) (json-of 'json-sample (format nil "{\"renamed\":[~A]}" json))
+                         :description json))
+  (dolist (json '("\"Big one\"" "\" \"" "\"Second\""))
+    (expect (stringp (json-of 'json-sample (format nil "{\"renamed\":[~A]}" json))) json)))
+
 (deftest json-lists-and-maps
     (:suite json :claim "Lists and maps are read and written with the keys of maps in quotes and sorted")
   (let ((message (make-instance 'json-sample :list '(1 -2) :by-flag (table t :none nil :less)
@@ -249,7 +274,7 @@ the DECODE-ERROR."
 (deftest json-defaults
     (:suite json :claim "Fields that can't tell whether they are set are written on request, and no others")
   (expect-equal "{}" (protocol-beta:encode-json (make-instance 'json-sample)))
-  (expect-equal "{\"small\":0,\"list\":[],\"kinds\":[],\"byFlag\":{},\"byNumber\":{},\"flag\":false}"
+  (expect-equal "{\"small\":0,\"list\":[],\"kinds\":[],\"byFlag\":{},\"byNumber\":{},\"flag\":false,\"renamed\":[]}"
                 (protocol-beta:encode-json (make-instance 'json-sample :small 0) :defaults t))
   (expect-equal "{\"number\":0,\"text\":\"\",\"raw\":\"\",\"flag\":true,\"twice\":0,\"shade\":\"NONE\"}"
                 (protocol-beta:encode-json (make-instance 'implicit :flag t) :defaults t)))

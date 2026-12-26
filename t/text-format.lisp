@@ -467,7 +467,8 @@
 
 (deftest text-message-set
     (:suite text-format :claim "An extension of a MessageSet that its own type declares has the name of that type")
-  (load-google "google/protobuf/test_messages_proto2.proto" "PROTOBUF-TEST-MESSAGES.PROTO2")
+  (load-google "google/protobuf/test_messages_proto2.proto" "PROTOBUF-TEST-MESSAGES.PROTO2"
+               "TEST-ALL-TYPES-PROTO2")
   (let* ((class (find-name "TEST-ALL-TYPES-PROTO2.MESSAGE-SET-CORRECT" "PROTOBUF-TEST-MESSAGES.PROTO2"))
          (name "protobuf_test_messages.proto2.TestAllTypesProto2.MessageSetCorrectExtension1")
          (text (format nil "[~A] { str: \"a\" }" name)))

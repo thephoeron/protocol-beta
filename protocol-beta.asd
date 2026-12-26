@@ -43,6 +43,7 @@
                (:file "linker")
                (:file "options")
                (:file "checks")
+               (:file "editions")
                (:file "names")
                (:file "classes")
                (:file "source")

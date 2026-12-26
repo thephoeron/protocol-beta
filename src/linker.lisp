@@ -274,6 +274,7 @@ SCHEMA-ERROR at TOKEN if there is none."
   (map-descriptors (lambda (descriptor) (interpret-options schema descriptor)) file)
   (map-descriptors #'resolve-features file)
   (map-descriptors #'check-descriptor file)
+  (check-edition-rules file)
   file)
 
 ;;; Finding files

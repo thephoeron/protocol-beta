@@ -38,9 +38,9 @@ says of cl-protobufs was read in its repository at commit `31a37a1`, of
 | | PROTOCOL-BETA | cl-protobufs |
 |---|---|---|
 | Schemas | read in Lisp | compiled by `protoc` with a C++ plug-in |
-| Syntaxes | proto2, proto3, Editions 2023 and 2024 | proto2, proto3 and Editions; its plug-in declares support up to 2026 |
+| Syntaxes | proto2, proto3, Editions 2023, 2024 and 2026 | proto2, proto3 and Editions; its plug-in declares support up to 2026 |
 | Tested on | seven Lisps in CI, and LispWorks by hand | SBCL, CCL, ABCL and ECL in CI |
-| Google's conformance suite | [every test up to Edition 2024](tests.md#googles-conformance-suite) | no result in its repository |
+| Google's conformance suite | [every test up to Edition 2026](tests.md#googles-conformance-suite) | no result in its repository |
 | JSON | yes | yes |
 | Text format | yes | yes |
 | Messages | instances of `message-class` | structures |

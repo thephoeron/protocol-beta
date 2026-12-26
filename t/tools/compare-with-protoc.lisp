@@ -31,7 +31,8 @@
       (write-sequence octets out))
     (multiple-value-bind (output error status)
         (uiop:run-program (list (uiop:getenv "PROTOC") "-I" *directory* "-I" "proto"
-                                "-I" "t/data/google" "--descriptor_set_out=/dev/null"
+                                "-I" "t/data/imports" "-I" "t/data/google"
+                                "--descriptor_set_out=/dev/null"
                                 "case.proto")
                           :ignore-error-status t :error-output :string
                           ;; It may quote octets that aren't UTF-8.
@@ -47,7 +48,8 @@
   "What the library says is wrong with the schema in OCTETS, or NIL."
   (handler-case (progn (protocol-beta::compile-schema
                         '("case.proto") :sources (list (list "case.proto" octets))
-                                        :directories (list (data-file "google/")))
+                                        :directories (list (data-file "imports/")
+                                                           (data-file "google/")))
                        nil)
     (protocol-beta:schema-error (condition) (princ-to-string condition))
     (error (condition) (format nil "BUG: ~S ~A" (type-of condition) condition))))
@@ -72,7 +74,8 @@
                                        collect (pieces (case-octets case)))
                                (loop for name in '("map_unittest" "unittest_mset" "unittest_features"
                                                    "unittest_proto3_optional" "unittest_import"
-                                                   "unittest_retention" "map_proto2_unittest")
+                                                   "unittest_retention" "map_proto2_unittest"
+                                                   "unittest_lite_edition_2024")
                                      collect (pieces (file-octets
                                                       (data-file (format nil "google/google/protobuf/~A.proto"
                                                                          name))))))
