@@ -135,7 +135,7 @@
 (("message A { extensions 100; } extend A { }") 1 38 "at least one field")
 (("message A { extensions 100; } extend A { ; optional int32 b = 100; }") 1 42 "Expected")
 (("message A { oneof a { int32 b = 1; ; } }") 1 36 "Expected")
-(("extend int32 { optional int32 b = 100; }") 1 14 "is not a message type")
+(("extend int32 { optional int32 b = 100; }") 1 8 "is not a message type")
 (("enum E { X = 0; } extend E { optional int32 b = 100; }") 1 26 "is not a message type")
 (("message A { extensions 4; } extend A { map<int32, int32> b = 4; }") 1 43 "A map can't")
 (("message A { extensions 4; } extend A { optional int32 b = 4 [json_name = 'c']; }") 1 55 "json_name")
@@ -160,7 +160,7 @@
 (("message A { } service S { rpc M (A) returns (stream A); rpc N (stream .A) returns (A) { } }"))
 (("message A { } service S { rpc M (A) returns (A) { option deprecated = true; } option deprecated = true; }"))
 (("message A { } service S { rpc M (A) returns (B); }") 1 46 "is not defined")
-(("message A { } service S { rpc M (int32) returns (A); }") 1 39 "is not a message type")
+(("message A { } service S { rpc M (int32) returns (A); }") 1 34 "is not a message type")
 (("message A { } service S { rpc M (A) returns (A); rpc M (A) returns (A); }") 1 54 "already defined")
 (("message A { } service S { optional int32 a = 1; }") 1 27 "Expected \"rpc\"")
 ;; proto3

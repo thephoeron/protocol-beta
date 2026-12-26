@@ -12,12 +12,13 @@
 
 (defstruct (decoder (:copier nil) (:predicate nil)
                     (:constructor make-decoder (reader unknown-fields strict-utf-8-p)))
-  "A call to DECODE-MESSAGE: the reader and the options, and whether any message read so
-far has required fields."
+  "A call to DECODE-MESSAGE: the reader, the options, whether any message read so far has
+required fields, and the messages whose unknown fields are still a vector that grows."
   (reader nil :type octet-reader :read-only t)
   (unknown-fields :keep :type (member :keep :discard :error) :read-only t)
   (strict-utf-8-p nil :read-only t)
-  (required-p nil))
+  (required-p nil)
+  (growing '() :type list))
 
 (defun new-message (decoder class)
   "A message of CLASS for DECODER to read."
@@ -25,7 +26,9 @@ far has required fields."
     (setf (decoder-required-p decoder) t))
   (make-instance class))
 
-;;; Unknown fields.  While a message is read, its slot holds a vector that grows.
+;;; Unknown fields.  While a message is read, its slot holds a vector that grows.  A
+;;; message that comes in a second piece keeps that until everything has been read:
+;;; copying what it holds after each of very many pieces would take hours.
 
 (defun append-unknown (message octets start end)
   "Add OCTETS from START to END to the unknown fields of MESSAGE."
@@ -49,12 +52,20 @@ far has required fields."
       (setf (%unknown-fields message)
             (replace (make-array (length buffer) :element-type 'octet) buffer)))))
 
+(defun save-unknown (decoder message octets start end)
+  "Add OCTETS from START to END to the unknown fields of MESSAGE, which DECODER is
+reading."
+  (when (typep (%unknown-fields message) 'octets)
+    (push message (decoder-growing decoder)))
+  (append-unknown message octets start end))
+
 (defun keep-unknown (decoder message number start)
   "Do what DECODER says with the field NUMBER of MESSAGE, which it has just read
 and which starts at START."
   (let ((reader (decoder-reader decoder)))
     (ecase (decoder-unknown-fields decoder)
-      (:keep (append-unknown message (reader-octets reader) start (reader-position reader)))
+      (:keep
+       (save-unknown decoder message (reader-octets reader) start (reader-position reader)))
       (:discard nil)
       (:error (setf (reader-position reader) start)
        (fail reader 'unknown-field :number number)))))
@@ -66,8 +77,8 @@ that starts at START.  It is kept as a field of its own."
       (let ((writer (make-octet-writer)))
         (write-varint writer (unsigned-64 element))
         (write-tag writer number +varint+)
-        (append-unknown message (writer-octets writer) (writer-start writer)
-                        (length (writer-octets writer))))
+        (save-unknown decoder message (writer-octets writer) (writer-start writer)
+                      (length (writer-octets writer))))
       (keep-unknown decoder message number start)))
 
 ;;; Values
@@ -310,7 +321,8 @@ missing.  Only the first of each counts."
 the group with the number GROUP, if that isn't NIL."
   (let ((reader (decoder-reader decoder))
         (fields (layout-by-number (class-layout (class-of message))))
-        (set-p (message-set-class-p (class-of message))))
+        (set-p (message-set-class-p (class-of message)))
+        (first-p (null (%unknown-fields message))))
     (loop
       (when (reader-done-p reader)
         (if group
@@ -332,7 +344,8 @@ the group with the number GROUP, if that isn't NIL."
                    (pop (reader-path reader)))
                   (t (skip-value reader number wire-type)
                      (keep-unknown decoder message number start)))))))
-    (finish-unknown message)))
+    (when first-p
+      (finish-unknown message))))
 
 ;;; Required fields can come in any of several pieces that merge, so they are
 ;;; looked for once everything has been read.
@@ -377,6 +390,7 @@ field."
          (decoder (make-decoder reader unknown-fields strict-utf-8))
          (message (new-message decoder (find-message-class class))))
     (read-fields decoder message nil)
+    (mapc #'finish-unknown (decoder-growing decoder))
     (when (and check-required (decoder-required-p decoder))
       (check-required reader message))
     message))

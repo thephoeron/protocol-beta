@@ -108,6 +108,16 @@ the files so far would count for the rest of the run otherwise."
               (enum-facts (protocol-beta::find-enum name))
               (typep 12345 name)))))
 
+(deftest long-source-is-written
+    (:suite source :claim "An enum may have more values than a stack has room for")
+  (let ((text (with-output-to-string (text)
+                (format text "syntax = 'proto3'; package pb_test.long; enum Long {")
+                (loop for number below 10000
+                      do (format text " V~D = ~:*~D;" number))
+                (write-string " }" text))))
+    (expect (search "(:v9999 9999)" (protocol-beta:schema-source
+                                     "t.proto" :sources (list (list "t.proto" text)))))))
+
 (defun renamed (packages)
   "The :PACKAGES that give each of PACKAGES, names of a schema's packages, another
 Lisp package than LOAD-SCHEMA would."
