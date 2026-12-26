@@ -51,17 +51,17 @@ The first three are missing from all of them, and the fourth from the most compl
 
 ## The name
 
-The library is **protocol-beta**, the maintainer's choice. It follows his protocol-phi and protocol-omega, so the same pattern is proposed for the parts:
+The library is **protocol-beta**, the maintainer's choice. It follows his protocol-phi and protocol-omega, so the parts follow the same pattern, except for a package nickname:
 
 | Part | Name | Where the pattern comes from |
 | --- | --- | --- |
 | Repository, ASDF system and package | `protocol-beta` | both |
 | Test system | `protocol-beta/test`, with its files in `t/` | protocol-phi |
 | Test package | `protocol-beta-test` | protocol-phi |
-| Package nickname | `beta` | both (`phi`, `omega`) |
+| Package nickname | none for now | protocol-phi has `phi` and protocol-omega has `omega` |
 | Name in prose and in the system definition | PROTOCOL-BETA | both |
 
-The nickname is the one part worth a second look. It is global and an ordinary word, so another library could claim it. None was found that does. It stays open in the build plan, as D2.
+The maintainer decided on 2026-12-26 to leave the nickname out for now. `beta` was the obvious candidate, but nicknames are global and it is an ordinary word, so another library could claim it. One can be added later without breaking anything that uses the full name. This was D2 in the build plan.
 
 "Beta" also names a stage of release, so the README says in its first lines what the library is, and version numbers alone say how finished it is.
 
