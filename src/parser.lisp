@@ -311,10 +311,11 @@ DESCRIPTOR."
 
 (defun parse-type-name (parser)
   "Step over the name of a message type and return it."
-  (multiple-value-bind (scalar name) (parse-type parser)
-    (when scalar
-      (fail-parsing parser "\"~A\" is not a message type." name))
-    name))
+  (let ((token (current-token parser)))
+    (multiple-value-bind (scalar name) (parse-type parser)
+      (when scalar
+        (fail-at (parser-file parser) token "\"~A\" is not a message type." name))
+      name)))
 
 (defun parse-map-field (parser field parent)
   "Step over the types of a map, and make the message type of its entries."

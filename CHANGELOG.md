@@ -103,8 +103,15 @@ the whole binary format. What the versions below added is part of it.
 
 ### Fixed
 
+- Decoding a message that comes in very many pieces, each with fields that its class
+  doesn't have, took time that grew with the square of its size. A message of 64 MiB
+  made for the purpose would have kept a decoder busy for hours.
 - A list inside a list in a schema's option is refused. Deep enough ones could
   exhaust the stack.
+- `schema-source` no longer runs out of stack on ABCL for an enum with thousands of
+  values.
+- An import that names a directory is reported as a file that wasn't found, not with
+  an error of the Lisp's own.
 - A field may be called `protocol-beta:unknown-fields`.
 - A NaN in a field without presence no longer signals an arithmetic error on CCL.
 - An import whose name looks like a wild pathname no longer signals a file error on

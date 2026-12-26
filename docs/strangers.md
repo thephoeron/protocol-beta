@@ -12,6 +12,8 @@ page says what the library does about that, and what it can't do for you.
   otherwise, and refuses more before it reads any of it.
 - **Deep nesting.** Messages may nest 100 levels deep. A decoder without a limit
   runs out of stack.
+- **Many small pieces.** However a message is cut up, decoding it takes time in
+  proportion to its size. [Maps](#what-is-left-to-you) with chosen keys are the exception.
 - **Broken input.** Whatever the octets are, the result is a message or a
   [`decode-error`](conditions.md#decode-error) that says where the trouble is. The
   tests change valid messages at random to look for anything else.

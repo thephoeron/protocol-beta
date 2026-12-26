@@ -76,8 +76,9 @@
         (seen (make-hash-table :test 'eq)))
     (labels ((visit (part)
                (cond ((consp part)
-                      (visit (car part))
-                      (visit (cdr part)))
+                      ;; An enum can have more values than a stack has room for.
+                      (loop while (consp part)
+                            do (visit (pop part))))
                      ((and (symbolp part) (eq (symbol-package part) package) (not (gethash part seen)))
                       (setf (gethash part seen) t)
                       (push part symbols)))))

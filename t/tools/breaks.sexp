@@ -323,9 +323,18 @@
           do (multiple-value-call #'skip-value reader (read-tag reader)))" "reader"
   unknown-fields-can-be-set)
  ("an unknown field loses its tag" "decoder"
-  "(:keep (append-unknown message (reader-octets reader) start (reader-position reader)))"
-  "(:keep (append-unknown message (reader-octets reader) (1+ start) (reader-position reader)))"
+  "(save-unknown decoder message (reader-octets reader) start (reader-position reader))"
+  "(save-unknown decoder message (reader-octets reader) (1+ start) (reader-position reader))"
   unknown-fields-are-kept)
+ ("unknown fields are copied after every piece of a message" "decoder"
+  "(when first-p" "(when t"
+  time-grows-with-the-size)
+ ("unknown fields in several pieces are left in a vector that grows" "decoder"
+  "(mapc #'finish-unknown (decoder-growing decoder))" "nil"
+  unknown-fields-merge)
+ ("a directory is taken for a file" "linker"
+  "(and found (pathname-name found) found)" "found"
+  missing-files-are-named)
  ("earlier unknown fields are lost when messages merge" "decoder"
   "(or buffer #())" "#()"
   unknown-fields-merge)
