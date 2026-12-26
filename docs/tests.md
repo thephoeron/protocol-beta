@@ -27,6 +27,30 @@ from the repository's root:
 - `t/tools/deliberate-breaks.lisp` breaks the library in the ways that
   `t/tools/breaks.sexp` lists, one at a time, and checks that the tests notice.
 
+## Google's conformance suite
+
+Google tests its own Protocol Buffers libraries with a runner, a C++ program that
+sends requests to a program and judges the answers. A CI job builds the runner
+from protobuf 37.1 and points it at the library on SBCL, for editions up to 2024,
+with the recommended tests enforced as well as the required ones:
+
+| Tests | Passed | Skipped | Failed |
+|---|---|---|---|
+| Binary input and output | 2864 | 2 | 0 |
+| With JSON on either side | 0 | 2924 | 0 |
+| With the text format on either side | 0 | 909 | 0 |
+
+JSON and the text format come with version 0.2.0. The two skipped binary tests
+are of a message in Google's unstable edition, which isn't for use.
+`t/data/conformance/failures.txt` is the list of known failures, and it is empty.
+
+The answers that the runner accepted are saved with their requests in
+`t/data/conformance/requests.bin`. The test suite sends those requests again on
+every Lisp, where the answers have to be the same octets.
+
+To run the runner by hand, build it with `.github/ci/build-conformance-runner.sh`
+and give it to `.github/ci/run-conformance.sh`.
+
 ## Branches that aren't covered
 
 Every branch is taken on SBCL but these:

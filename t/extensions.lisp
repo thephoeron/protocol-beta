@@ -35,6 +35,11 @@
 (protocol-beta:ensure-extension 'as-sample 'item-set :number 1000 :field-type 'sample)
 (protocol-beta:ensure-extension 'as-set 'item-set :number 2147483646 :field-type 'item-set)
 
+(defclass item-set-below (item-set)
+  ()
+  (:metaclass protocol-beta:message-class)
+  (:documentation "A class below a MessageSet."))
+
 (deftest extensions-have-values
     (:suite extensions :claim "An extension is read, set, asked for and cleared by name, apart from a field with the same name")
   (let ((message (make-instance 'extended :plain 1)))
@@ -66,7 +71,27 @@
     (:suite extensions :claim "A class below an extended one has its extensions")
   (let ((message (make-instance 'extended-below)))
     (setf (protocol-beta:extension message 'small) 2 (extended-extra message) 3)
-    (expect-equal '(8 2 48 3) (encoded message))))
+    (expect-equal '(8 2 48 3) (encoded message)))
+  ;; One of its own with the same name counts, as with slots.
+  (defclass extended-again (extended)
+    ()
+    (:metaclass protocol-beta:message-class))
+  (protocol-beta:ensure-extension 'small 'extended-again :number 7 :field-type :int32)
+  (expect-equal '(56 1) (let ((message (make-instance 'extended-again)))
+                          (setf (protocol-beta:extension message 'small) 1)
+                          (encoded message)))
+  (expect-equal '(8 1) (let ((message (make-instance 'extended)))
+                         (setf (protocol-beta:extension message 'small) 1)
+                         (encoded message)))
+  (defclass no-set (protocol-beta:message)
+    ()
+    (:metaclass protocol-beta:message-class)
+    (:message-set nil))
+  (expect (not (protocol-beta::message-set-class-p (find-class 'no-set))))
+  ;; A class below a MessageSet is one.
+  (let ((message (make-instance 'item-set-below)))
+    (setf (protocol-beta:extension message 'as-sample) (make-instance 'sample))
+    (expect-equal '(11 16 232 7 26 0 12) (encoded message))))
 
 (deftest unknown-extensions-are-kept
     (:suite extensions :claim "An extension the program doesn't have is an unknown field until it is defined")
@@ -105,7 +130,13 @@
   (expect-signals type-error
       (protocol-beta:ensure-extension nil 'extended :number 200 :field-type :int32))
   (expect-signals type-error
-      (protocol-beta:ensure-extension 'refused 'standard-object :number 200 :field-type :int32)))
+      (protocol-beta:ensure-extension 'refused 'standard-object :number 200 :field-type :int32))
+  ;; A MessageSet has no fields.
+  (defclass bad-set (item-set)
+    ((field :number 5 :field-type sample))
+    (:metaclass protocol-beta:message-class))
+  (expect-signals protocol-beta:invalid-field-definition
+      (protocol-beta:encode-message (make-instance 'bad-set))))
 
 (deftest extensions-come-from-schemas
     (:suite extensions :claim "LOAD-SCHEMA defines extensions, named by the message they are written in, with their options")
@@ -189,6 +220,7 @@
                  (many "" "22 02 08 01" "22 02 08 01")
                  (maps "0a 05 08 02 12 01 61 0a 05 08 04 12 01 62" "0a 05 08 04 12 01 63"
                   "0a 05 08 02 12 01 61 0a 05 08 04 12 01 63")
+                 (many "22 00" "22 02 08 01" "22 00 22 02 08 01")
                  (either "08 01" "12 00" "12 00") (either "12 02 08 01" "12 02 20 02" "12 04 08 01 20 02")
                  (strict "08 01" "10 02" "08 01 10 02"))
           do (expect-equal (coerce (hex result) 'list)
@@ -202,7 +234,13 @@
     (expect-equal 5 (implicit-number implicit)))
   (expect-signals type-error
       (protocol-beta:merge-message (make-instance 'sample) (make-instance 'many)))
-  (expect-signals type-error (protocol-beta:merge-message (make-instance 'sample) nil)))
+  (expect-signals type-error (protocol-beta:merge-message (make-instance 'sample) nil))
+  (expect-signals type-error
+      (protocol-beta:merge-message (make-instance 'many) (make-instance 'many :samples '(5))))
+  ;; Values that the caller made
+  (expect-equal '(10 4 1 2 3 4)
+                (encoded (protocol-beta:merge-message (make-instance 'many :numbers '(1 2))
+                                                      (make-instance 'many :numbers #(3 4))))))
 
 (deftest merged-messages-share-nothing
     (:suite extensions :claim "Changing what was merged from changes nothing in the message it was merged into")

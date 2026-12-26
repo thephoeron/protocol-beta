@@ -256,6 +256,8 @@ its milestone starts. None changes the interface of 0.1.0.
 
 - Declare, read, set and clear extension fields.
 - Keep an extension the program doesn't know as an unknown field.
+- Read and write MessageSet, proto2's older encoding of extensions. The pitch left
+  it out, but some required binary tests of the conformance suite use it.
 
 ### F4.5 Merging
 

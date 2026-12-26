@@ -292,9 +292,9 @@
   "(assoc (getf options :number) numbers)" "nil"
   shared-numbers-are-refused)
  ("an inherited field may share a number" "metaclass"
-  "                (when other
-                  (error" "                (when nil
-                  (error"
+  "(when other
+                   (refuse" "(when nil
+                   (refuse"
   shared-numbers-are-refused)
  ("a field may have an initform" "metaclass"
   "((getf options :initfunction)" "(nil"
@@ -303,7 +303,7 @@
   "'(:float :double :bytes)" "'(:bytes)"
   wrong-options-are-refused)
  ("an unset repeated field is a new vector each time" "metaclass"
-  "(:repeated (setf (slot-value message slot-name) (make-values)))" "(:repeated (make-values))"
+  "(:repeated (setf (field-value message field) (make-values)))" "(:repeated (make-values))"
   repeated-fields-grow)
  ("a zero with implicit presence is written" "fields"
   "((field-implicit-p field) (not (default-value-p field value)))" "((field-implicit-p field) t)"
@@ -360,7 +360,7 @@
   both-forms-are-read)
  ("the first member of a oneof stays set" "decoder"
   "(when (field-oneof field)
-                   (clear-oneof-siblings message name))" "nil"
+                   (clear-oneof-siblings message (field-name field)))" "nil"
   oneof-on-the-wire)
  ("messages replace instead of merging" "decoder"
   "(if old
@@ -420,4 +420,100 @@
   options-follow-the-schema)
  ("what is imported for options is loaded" "classes"
   "(unless (eq (import-kind import) :option)" "(unless nil"
-  imports-are-loaded))
+  imports-are-loaded)
+ ;; Extensions, MessageSets and merging
+ ("a tag of six octets is accepted" "reader"
+  "(<= (- (reader-position reader) start) 5)" "(<= (- (reader-position reader) start) 6)"
+  bad-tags)
+ ("a tag of five octets is refused" "reader"
+  "(<= (- (reader-position reader) start) 5)" "(<= (- (reader-position reader) start) 4)"
+  bad-tags)
+ ("an extension of a subclass doesn't hide an inherited one" "metaclass"
+  "(unless (gethash (field-name extension) extensions)" "(progn"
+  subclasses-have-extensions)
+ ("a MessageSet may have fields" "metaclass"
+  "(when (and fields (some #'class-message-set ancestors))" "(when nil"
+  bad-extensions-are-refused)
+ ("a class below a MessageSet isn't one" "metaclass"
+  ":message-set-p (some #'class-message-set ancestors)" ":message-set-p (class-message-set class)"
+  subclasses-have-extensions)
+ ("the class option of a MessageSet is always true" "metaclass"
+  "(if (consp option) (first option) option)" "option"
+  subclasses-have-extensions)
+ ("an extension keeps its value when it is unset" "metaclass"
+  "(remhash (field-name field) (message-extensions message))" "nil"
+  extensions-have-values)
+ ("a redefined extension stays as it was" "fields"
+  "(append (remove name old :key #'field-name)
+                  (list" "(append old (list"
+  unknown-extensions-are-kept)
+ ("a class forgets nothing when it gets an extension" "fields"
+  "    (forget-layout class)
+    (handler-bind" "    (handler-bind"
+  unknown-extensions-are-kept)
+ ("a refused extension stays" "fields"
+  "(setf (class-extensions class) old)" "nil"
+  bad-extensions-are-refused)
+ ("a required extension is accepted" "fields"
+  "(when (eq (getf options :label) :required)" "(when nil"
+  bad-extensions-are-refused)
+ ("an extension of a MessageSet may hold anything" "fields"
+  "(when (and set-p (not (and (eq (getf options :label :optional) :optional)" "(when (and nil (not (and (eq (getf options :label :optional) :optional)"
+  bad-extensions-are-refused)
+ ("an extension of a MessageSet has one number too many" "fields"
+  "(- (ash 1 31) 2)" "(- (ash 1 31) 1)"
+  bad-extensions-are-refused)
+ ("a schema's extensions of a MessageSet may hold anything" "checks"
+  "(and (singular-p field) (eq (field-descriptor-type field) :message))" "t"
+  schemas-are-judged-as-protoc-does)
+ ("extensions inside messages are left out" "classes"
+  "(mapc function (message-descriptor-extensions message))" "nil"
+  extensions-come-from-schemas)
+ ("extensions outside messages are left out" "classes"
+  "(mapc function (file-descriptor-extensions file))" "nil"
+  extensions-come-from-schemas)
+ ("a clash of extensions has no place in the schema" "classes"
+  "(invalid-field-definition (condition)
+                          (fail-linking extension" "(invalid-field-definition (condition)
+                          (fail-linking nil"
+  clashing-extensions-are-refused)
+ ("an item of a MessageSet has its message as field 4" "encoder"
+  "(write-tag writer 3 +length-delimited+)" "(write-tag writer 4 +length-delimited+)"
+  extensions-come-from-schemas)
+ ("the last number of an item counts" "decoder"
+  "(= wire-type +varint+) (null type-id))" "(= wire-type +varint+))"
+  message-sets-are-read)
+ ("the last message of an item counts" "decoder"
+  "(= wire-type +length-delimited+) (null start))" "(= wire-type +length-delimited+))"
+  message-sets-are-read)
+ ("an item may end with any number" "decoder"
+  "(cond ((and (= number 1) (= wire-type +group-end+))" "(cond ((= wire-type +group-end+)"
+  broken-items-are-refused)
+ ("a second item replaces the first" "decoder"
+  "(or (and (field-bound-p message field) (field-value message field))
+                                (make-instance (field-referent field)))" "(make-instance (field-referent field))"
+  message-sets-are-read)
+ ("the message of an item may run on" "decoder"
+  "(call-within reader (- value-end value-start)" "(call-within reader (- (reader-end reader) value-start)"
+  broken-items-are-refused)
+ ("merging shares messages" "merge"
+  "(merge-message (make-instance (message-class-of value)) value)" "value"
+  merged-messages-share-nothing)
+ ("merging shares text" "merge"
+  "(copy-seq value)" "value"
+  merged-messages-share-nothing)
+ ("merging replaces messages" "merge"
+  "(cond (old (merge-message old value))" "(cond (nil (merge-message old value))"
+  merging-follows-the-rules)
+ ("merging leaves the other members of a oneof" "merge"
+  "(when (field-oneof field)" "(when nil"
+  merging-follows-the-rules)
+ ("merging copies fields that aren't set" "merge"
+  "(when (set-p source field)" "(when (field-bound-p source field)"
+  merging-follows-the-rules)
+ ("merging drops unknown fields" "merge"
+  "(when octets" "(when nil"
+  merging-follows-the-rules)
+ ("messages of different classes merge" "merge"
+  "(unless (eq (message-class-of source) class)" "(unless t"
+  merging-follows-the-rules))

@@ -89,9 +89,9 @@ options. Left out, they mean what Edition 2023 means by default.
 | `:delimited` | whether a message is written as a group; `nil` by default |
 | `:verify-utf-8` | whether a string has to be UTF-8; `t` by default |
 
-The class option `(:message-set t)` makes a class a MessageSet: it has no
-fields, only [extensions](#extensions) that hold a message each, written in the
-older form that proto2's `message_set_wire_format` asks for.
+The class option `(:message-set t)` makes a class, and those below it, a
+MessageSet: it has no fields, only [extensions](#extensions) that hold a message
+each, written in the older form that proto2's `message_set_wire_format` asks for.
 
 A field's slot can't have an `:initform` or be shared by its class. Wrong
 options signal [`invalid-field-definition`](conditions.md#invalid-field-definition)
@@ -161,7 +161,7 @@ set in `source` replaces the one in `target`, but the values of a repeated field
 are added at the end, the entries of a map are added or replaced, and a field
 that holds a message in both merges. This is what decoding the octets of both,
 one after the other, would give. What `target` gets is a copy, so changing
-`source` later doesn't change it.
+`source` later doesn't change it. `source` must not contain itself.
 
 ```lisp
 (let ((key (make-instance 'public-key :algorithm 1 :key #(1 2))))

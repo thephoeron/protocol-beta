@@ -30,8 +30,8 @@
                  :documentation "The LAYOUT of this class, once it has been computed.")
    (extensions :initform '() :accessor class-extensions
                :documentation "The FIELDs that ENSURE-EXTENSION gave this class.")
-   (message-set :initform nil :accessor message-set-class-p
-                :documentation "Whether messages have the old MessageSet encoding."))
+   (message-set :initform nil :accessor class-message-set
+                :documentation "What the class option :MESSAGE-SET says."))
   (:documentation "The metaclass of message classes."))
 
 (defmethod c2mop:validate-superclass ((class message-class) (superclass standard-class))
@@ -158,9 +158,10 @@ the class CLASS-NAME, describe valid fields."
 ;;; The layout of a class: what the codec needs to know, found once
 
 (defstruct (field (:copier nil) (:predicate nil))
-  "A field of a message class, or an extension of one.  Its KIND is :SCALAR, :MESSAGE or :ENUM, the last
-two with the class or the ENUM as the REFERENT, or NIL until its type is defined.
-A map has the field for its values, number 2 of each entry, as the VALUE-FIELD."
+  "A field of a message class, or an extension of one.  Its KIND is :SCALAR, :MESSAGE
+or :ENUM, the last two with the class or the ENUM as the REFERENT, or NIL until
+its type is defined.  A map has the field for its values, number 2 of each entry,
+as the VALUE-FIELD."
   (name nil :type symbol :read-only t)
   (number 0 :type integer :read-only t)
   (type nil :type symbol :read-only t)
@@ -181,11 +182,12 @@ A map has the field for its values, number 2 of each entry, as the VALUE-FIELD."
 (defstruct (layout (:copier nil) (:predicate nil))
   "The fields and extensions of a message class, in order of field number.  BY-NAME
 has only the fields, and EXTENSIONS the rest by name: a field and an extension
-may have the same one."
+may have the same one.  With MESSAGE-SET-P, messages have the old MessageSet encoding."
   (fields #() :type simple-vector :read-only t)
   (by-name (make-hash-table :test 'eq) :type hash-table :read-only t)
   (by-number (make-hash-table) :type hash-table :read-only t)
-  (extensions (make-hash-table :test 'eq) :type hash-table :read-only t))
+  (extensions (make-hash-table :test 'eq) :type hash-table :read-only t)
+  (message-set-p nil :read-only t))
 
 (defun options-field (name extension-p
                       &key number field-type (label :optional) (default nil default-p) oneof
@@ -242,25 +244,30 @@ Signals INVALID-FIELD-DEFINITION if the type isn't defined."
         (fields '())
         (ancestors (remove-if-not (lambda (ancestor) (typep ancestor 'message-class))
                                   (c2mop:class-precedence-list class))))
-    (flet ((add (name field names)
-             (let ((other (gethash (field-number field) by-number)))
-               (when other
-                 (error 'invalid-field-definition
-                        :class-name (class-name class) :slot-name name
-                        :reason (format nil "it has the number of ~S" (field-name other)))))
-             (setf (gethash name names) field
-                   (gethash (field-number field) by-number) field)
-             (push field fields)))
+    (labels ((refuse (name reason)
+               (error 'invalid-field-definition :class-name (class-name class) :slot-name name
+                                                :reason reason))
+             (add (name field names)
+               (let ((other (gethash (field-number field) by-number)))
+                 (when other
+                   (refuse name (format nil "it has the number of ~S" (field-name other)))))
+               (setf (gethash name names) field
+                     (gethash (field-number field) by-number) field)
+               (push field fields)))
       (dolist (ancestor ancestors)
         (dolist (slot (c2mop:class-direct-slots ancestor))
           (let ((name (c2mop:slot-definition-name slot)))
             (when (and (typep slot 'field-slot) (not (gethash name by-name)))
               (add name (slot-field slot) by-name)))))
+      (when (and fields (some #'class-message-set ancestors))
+        (refuse (field-name (first fields)) "a MessageSet has only extensions"))
       (dolist (ancestor ancestors)
         (dolist (extension (class-extensions ancestor))
-          (add (field-name extension) extension extensions))))
+          (unless (gethash (field-name extension) extensions)
+            (add (field-name extension) extension extensions)))))
     (make-layout :fields (sort (coerce fields 'simple-vector) #'< :key #'field-number)
-                 :by-name by-name :by-number by-number :extensions extensions)))
+                 :by-name by-name :by-number by-number :extensions extensions
+                 :message-set-p (some #'class-message-set ancestors))))
 
 (defun class-layout (class)
   "The LAYOUT of the message class CLASS, computed the first time it is asked for."
@@ -274,6 +281,10 @@ Signals INVALID-FIELD-DEFINITION if the type isn't defined."
 (defun find-field-numbered (class number)
   "The FIELD of the message class CLASS with the field NUMBER, or NIL."
   (values (gethash number (layout-by-number (class-layout class)))))
+
+(defun message-set-class-p (class)
+  "True if the messages of the message class CLASS have the old MessageSet encoding."
+  (layout-message-set-p (class-layout class)))
 
 (defun forget-layout (class)
   "Forget the computed LAYOUT of CLASS and of every class below it."
@@ -344,7 +355,7 @@ instances of CLASS after it has set the slot, if it has no method that does."
 (defun set-message-set (class option)
   "Note whether CLASS has the MessageSet encoding.  OPTION is what the class option
 :MESSAGE-SET was given: DEFCLASS makes a list of it."
-  (setf (message-set-class-p class) (if (consp option) (first option) option)))
+  (setf (class-message-set class) (if (consp option) (first option) option)))
 
 (defmethod initialize-instance :after ((class message-class) &key message-set)
   "Prepare the writers of a new message class."

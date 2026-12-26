@@ -6,6 +6,22 @@ All notable changes to PROTOCOL-BETA are listed here. The format follows
 API may still change with a minor version. The 0.0.x versions are the
 milestones on the way to 0.1.0.
 
+## [0.0.4] - 2026-12-26
+
+### Added
+
+- Extensions: `extension`, `extension-set-p`, `clear-extension` and
+  `ensure-extension`. `load-schema` defines those of a schema.
+- `merge-message`.
+- The MessageSet encoding of proto2, which Google's conformance suite requires.
+- Google's conformance suite in CI: all 2,864 binary tests that apply pass, the
+  recommended ones included. Its requests are saved, and the test suite replays
+  them on every Lisp.
+
+### Fixed
+
+- A tag of more than five octets is refused.
+
 ## [0.0.3] - 2026-12-26
 
 ### Added

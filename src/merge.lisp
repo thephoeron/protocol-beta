@@ -11,7 +11,7 @@
 (defun copied (field value)
   "A value of FIELD equal to VALUE that shares nothing with it."
   (cond ((eq (resolve-field field) :message)
-         (merge-message (make-instance (class-of value)) value))
+         (merge-message (make-instance (message-class-of value)) value))
         ((typep value 'vector) (copy-seq value))
         (t value)))
 
@@ -40,11 +40,13 @@
   "Merge SOURCE into TARGET, a message of the same class, and return TARGET.  A
 field that is set in SOURCE replaces the one in TARGET, but the values of a
 repeated field are added, the entries of a map are added or replaced, and a
-message is merged.  SOURCE stays as it is, and shares nothing with TARGET."
+message is merged.  SOURCE stays as it is, and shares nothing with TARGET.  It must
+not contain itself."
   (let ((class (message-class-of target)))
     (unless (eq (message-class-of source) class)
       (error 'type-error :datum source :expected-type (class-name class)))
-    ;; Merged with itself, a repeated field would grow while it is read.
+    ;; Merged with itself, a repeated field would change while MAP reads it, which
+    ;; the standard leaves undefined.
     (when (eq target source)
       (setf source (merge-message (make-instance class) source)))
     (loop for field across (layout-fields (class-layout class))
