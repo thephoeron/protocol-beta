@@ -334,11 +334,10 @@ OPTIONS signals, or NIL."
 rules."
   (let ((message (make-instance class)))
     (loop for field across (protocol-beta::layout-fields (protocol-beta::class-layout class))
-          for name = (protocol-beta::field-name field)
           for value-field = (or (protocol-beta::field-value-field field) field)
           do (when (and (zerop (prng-below prng 4))
                         (or (plusp depth) (not (eq (protocol-beta::resolve-field value-field) :message))))
-               (setf (slot-value message name)
+               (setf (protocol-beta::field-value message field)
                      (ecase (protocol-beta::field-label field)
                        ((:optional :required) (random-value prng field depth))
                        (:repeated (coerce (loop repeat (prng-below prng 4)
@@ -348,7 +347,7 @@ rules."
                                                   collect (random-scalar prng (protocol-beta::field-key-type field))
                                                   collect (random-value prng value-field depth))))))
                (when (protocol-beta::field-oneof field)
-                 (protocol-beta::clear-oneof-siblings message name))))
+                 (protocol-beta::clear-oneof-siblings message (protocol-beta::field-name field)))))
     message))
 
 (defun all-types ()

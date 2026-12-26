@@ -150,11 +150,11 @@ doesn't have and NIL."
 
 (defun add-value (message field value)
   "Add VALUE at the end of FIELD, which is repeated, in MESSAGE."
-  (let ((vector (slot-value message (field-name field))))
+  (let ((vector (field-value message field)))
     (unless (and (vectorp vector) (array-has-fill-pointer-p vector) (adjustable-array-p vector))
       (setf vector (make-array (length vector) :adjustable t :fill-pointer t
                                                :initial-contents vector)
-            (slot-value message (field-name field)) vector))
+            (field-value message field) vector))
     (vector-push-extend value vector (max 4 (length vector)))))
 
 (defun read-repeated (decoder message field start)
@@ -181,17 +181,16 @@ doesn't have and NIL."
 (defun read-singular (decoder message field start)
   "Read the value of FIELD, which holds one and whose tag starts at START, into
 MESSAGE.  A message is merged into the one that is there."
-  (let* ((name (field-name field))
-         (old (and (eq (resolve-field field) :message)
-                   (slot-boundp message name)
-                   (slot-value message name))))
+  (let ((old (and (eq (resolve-field field) :message)
+                  (field-bound-p message field)
+                  (field-value message field))))
     (if old
         (read-submessage decoder field old)
         (multiple-value-bind (value known-p) (read-value decoder field)
           (cond (known-p
-                 (setf (slot-value message name) value)
+                 (setf (field-value message field) value)
                  (when (field-oneof field)
-                   (clear-oneof-siblings message name)))
+                   (clear-oneof-siblings message (field-name field))))
                 (t (keep-unknown decoder message (field-number field) start)))))))
 
 (defun read-entry (decoder field)
@@ -231,8 +230,58 @@ ones that the map can hold.  What is missing has its type's default."
                        (declare (ignore reader))
                        (read-entry decoder field)))
       (if known-p
-          (setf (gethash key (slot-value message (field-name field))) value)
+          (setf (gethash key (field-value message field)) value)
           (keep-unknown decoder message (field-number field) start)))))
+
+;;; MessageSet, an old encoding for messages that have only extensions: each is a
+;;; group with field number 1 that holds the extension's number as field 2 and
+;;; its message as field 3.
+
+(defun read-set-item (reader)
+  "Read the rest of an item of a MessageSet, up to its end.  Returns the number of
+the extension, and where its message starts and ends, or NIL for what is
+missing.  Only the first of each counts."
+  (let ((type-id nil) (start nil) (end nil))
+    (descend reader)
+    (loop
+      (let ((tag-start (reader-position reader)))
+        (multiple-value-bind (number wire-type) (read-tag reader)
+          (cond ((and (= number 1) (= wire-type +group-end+))
+                 (ascend reader)
+                 (return (values type-id start end)))
+                ((= wire-type +group-end+)
+                 (setf (reader-position reader) tag-start)
+                 (fail reader 'invalid-tag))
+                ((and (= number 2) (= wire-type +varint+) (null type-id))
+                 (setf type-id (read-varint reader)))
+                ((and (= number 3) (= wire-type +length-delimited+) (null start))
+                 (let ((length (read-length reader)))
+                   (setf start (reader-position reader)
+                         end (+ start length)
+                         (reader-position reader) end)))
+                (t (skip-value reader number wire-type))))))))
+
+(defun read-set-extension (decoder message start)
+  "Read an item of a MessageSet, whose tag starts at START, into MESSAGE."
+  (let ((reader (decoder-reader decoder)))
+    (multiple-value-bind (type-id value-start value-end) (read-set-item reader)
+      (let ((field (and type-id value-start
+                        (find-field-numbered (class-of message) type-id)))
+            (end (reader-position reader)))
+        (cond (field
+               (resolve-field field)
+               (push (field-name field) (reader-path reader))
+               (setf (reader-position reader) value-start)
+               (let ((value (or (and (field-bound-p message field) (field-value message field))
+                                (make-instance (field-referent field)))))
+                 (call-within reader (- value-end value-start)
+                              (lambda (reader)
+                                (declare (ignore reader))
+                                (read-fields decoder value nil)))
+                 (setf (field-value message field) value
+                       (reader-position reader) end))
+               (pop (reader-path reader)))
+              (t (keep-unknown decoder message (or type-id 1) start)))))))
 
 (defun read-field (decoder message field start wire-type)
   "Read the value of FIELD, whose tag with WIRE-TYPE starts at START, into MESSAGE."
@@ -251,7 +300,8 @@ ones that the map can hold.  What is missing has its type's default."
   "Read fields into MESSAGE up to the end of the input it is in, or to the end of
 the group with the number GROUP, if that isn't NIL."
   (let ((reader (decoder-reader decoder))
-        (fields (layout-by-number (class-layout (class-of message)))))
+        (fields (layout-by-number (class-layout (class-of message))))
+        (set-p (message-set-class-p (class-of message))))
     (loop
       (when (reader-done-p reader)
         (if group
@@ -265,7 +315,9 @@ the group with the number GROUP, if that isn't NIL."
             (setf (reader-position reader) start)
             (fail reader 'invalid-tag))
           (let ((field (gethash number fields)))
-            (cond (field
+            (cond ((and set-p (= number 1) (= wire-type +group-start+))
+                   (read-set-extension decoder message start))
+                  (field
                    (push (field-name field) (reader-path reader))
                    (read-field decoder message field start wire-type)
                    (pop (reader-path reader)))
@@ -278,10 +330,9 @@ the group with the number GROUP, if that isn't NIL."
 
 (defun map-submessages (function message field)
   "Call FUNCTION with each message that FIELD holds in MESSAGE."
-  (let* ((value-field (or (field-value-field field) field))
-         (name (field-name field)))
-    (when (and (eq (resolve-field value-field) :message) (slot-boundp message name))
-      (let ((value (slot-value message name)))
+  (let ((value-field (or (field-value-field field) field)))
+    (when (and (eq (resolve-field value-field) :message) (field-bound-p message field))
+      (let ((value (field-value message field)))
         (ecase (field-label field)
           ((:optional :required) (when value (funcall function value)))
           (:repeated (map nil function value))
@@ -293,19 +344,11 @@ the group with the number GROUP, if that isn't NIL."
 lacks a required field."
   (loop for field across (layout-fields (class-layout (class-of message)))
         for name = (field-name field)
-        do (when (and (eq (field-label field) :required) (not (slot-boundp message name)))
+        do (when (and (eq (field-label field) :required) (not (field-bound-p message field)))
              (fail reader 'missing-field :name name))
            (push name (reader-path reader))
            (map-submessages (lambda (value) (check-required reader value)) message field)
            (pop (reader-path reader))))
-
-(defun find-message-class (class)
-  "The message class that CLASS, a class or its name, stands for.  Signals a
-TYPE-ERROR if it is none."
-  (let ((found (if (symbolp class) (find-class class nil) class)))
-    (if (typep found 'message-class)
-        found
-        (error 'type-error :datum class :expected-type 'message-class))))
 
 (defun decode-message (class octets &key (start 0) end
                                       (max-size +default-max-size+) (max-depth +default-max-depth+)

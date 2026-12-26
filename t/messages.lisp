@@ -160,11 +160,11 @@ values, and the same unknown fields."
        (equalp (protocol-beta:unknown-fields first) (protocol-beta:unknown-fields second))
        (loop for field across (protocol-beta::layout-fields
                                (protocol-beta::class-layout (class-of first)))
-             for name = (protocol-beta::field-name field)
-             for set-p = (protocol-beta:field-set-p first name)
-             always (and (eq (and set-p t) (and (protocol-beta:field-set-p second name) t))
+             for set-p = (protocol-beta::set-p first field)
+             always (and (eq (and set-p t) (and (protocol-beta::set-p second field) t))
                          (or (not set-p)
-                             (same-value-p (slot-value first name) (slot-value second name)))))))
+                             (same-value-p (protocol-beta::field-value first field)
+                                           (protocol-beta::field-value second field)))))))
 
 ;;; Known answers
 

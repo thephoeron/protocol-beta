@@ -146,6 +146,16 @@ strings by the numbers of their characters, and false before true."
                        (write-tag writer 1 (scalar-wire-type key-type))))
       (write-tag writer (field-number field) +length-delimited+))))
 
+(defun write-set-item (writer value field check-p)
+  "Write VALUE, a message, as an item of a MessageSet for the extension FIELD."
+  (write-tag writer 1 +group-end+)
+  (call-nested writer (lambda (writer)
+                        (write-value writer value field check-p)
+                        (write-tag writer 3 +length-delimited+)
+                        (write-varint writer (field-number field))
+                        (write-tag writer 2 +varint+)))
+  (write-tag writer 1 +group-start+))
+
 (defun write-field (writer value field check-p)
   "Write VALUE, all that a message has for FIELD."
   (ecase (field-label field)
@@ -156,7 +166,8 @@ strings by the numbers of their characters, and false before true."
 (defun write-message (writer message check-p)
   "Write the fields of MESSAGE.  With CHECK-P, signals an ENCODE-ERROR if a
 required one isn't set."
-  (let ((oneofs '()))
+  (let ((oneofs '())
+        (set-p (message-set-class-p (class-of message))))
     (when (%unknown-fields message)
       (write-octets writer (%unknown-fields message)))
     (loop with fields = (layout-fields (class-layout (class-of message)))
@@ -165,14 +176,15 @@ required one isn't set."
                     (name (field-name field))
                     (oneof (field-oneof field)))
                (push name (writer-path writer))
-               (cond ((and (slot-boundp message name)
-                           (present-p field (slot-value message name)))
+               (cond ((and (field-bound-p message field)
+                           (present-p field (field-value message field)))
                       (when (member oneof oneofs)
-                        (fail-writing writer (slot-value message name)
+                        (fail-writing writer (field-value message field)
                                       (format nil "another member of the oneof ~S is set too" oneof)))
                       (when oneof
                         (push oneof oneofs))
-                      (write-field writer (slot-value message name) field check-p))
+                      (funcall (if set-p #'write-set-item #'write-field)
+                               writer (field-value message field) field check-p))
                      ((and check-p (eq (field-label field) :required))
                       (fail-writing writer nil "a required field isn't set")))
                (pop (writer-path writer))))))

@@ -266,4 +266,7 @@
 (("message A { optional a.B a = 1; } message a { message B { } }"))
 (("syntax = 'proto3'; message A { option deprecated_legacy_json_field_conflicts = true; int32 a_b = 1; int32 aB = 2; }"))
 (("edition = '2023'; import 'google/protobuf/descriptor.proto'; message X { bool a = 1 [features.field_presence = EXPLICIT, targets = TARGET_TYPE_FILE, feature_support = { edition_introduced: EDITION_2023 }, edition_defaults = { edition: EDITION_LEGACY value: 'true' }]; } extend google.protobuf.FeatureSet { X enum_type = 9995; } option features.(enum_type).a = true;") 1 336 "in the file that defines it")
+(("message A { option message_set_wire_format = true; extensions 4 to max; } extend A { optional int32 a = 5; }") 1 101 "MessageSet")
+(("message A { option message_set_wire_format = true; extensions 4 to max; } extend A { repeated A a = 5; }") 1 97 "MessageSet")
+(("message A { option message_set_wire_format = true; extensions 4 to max; } extend A { optional A a = 2147483646; }"))
 )

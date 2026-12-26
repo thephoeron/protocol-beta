@@ -89,6 +89,10 @@ options. Left out, they mean what Edition 2023 means by default.
 | `:delimited` | whether a message is written as a group; `nil` by default |
 | `:verify-utf-8` | whether a string has to be UTF-8; `t` by default |
 
+The class option `(:message-set t)` makes a class a MessageSet: it has no
+fields, only [extensions](#extensions) that hold a message each, written in the
+older form that proto2's `message_set_wire_format` asks for.
+
 A field's slot can't have an `:initform` or be shared by its class. Wrong
 options signal [`invalid-field-definition`](conditions.md#invalid-field-definition)
 when the class is defined. A `:field-type` may name a class or enum that is
@@ -144,6 +148,26 @@ object.
   (decode-error (condition)
     (princ-to-string condition)))
 => "The input ends inside a value at octet 2 in field key."
+```
+
+### `merge-message`
+
+**Kind:** function.
+
+**Syntax:** `merge-message target source` → `target`
+
+Merges `source` into `target`, a message of the same class. Each field that is
+set in `source` replaces the one in `target`, but the values of a repeated field
+are added at the end, the entries of a map are added or replaced, and a field
+that holds a message in both merges. This is what decoding the octets of both,
+one after the other, would give. What `target` gets is a copy, so changing
+`source` later doesn't change it.
+
+```lisp
+(let ((key (make-instance 'public-key :algorithm 1 :key #(1 2))))
+  (merge-message key (make-instance 'public-key :algorithm 2))
+  (list (algorithm key) (key key)))
+=> (2 #(1 2))
 ```
 
 ## Fields
@@ -214,6 +238,67 @@ have.
 
 Setting it to `nil` removes them. Setting it to octets that aren't fields signals
 a `decode-error`.
+
+## Extensions
+
+An extension is a field that is defined apart from the message it belongs to. It
+has a name, a symbol, but no slot and no accessor. A field and an extension of
+one message may have the same name.
+
+### `ensure-extension`
+
+**Kind:** function.
+
+**Syntax:** `ensure-extension name class &key number field-type label default packed delimited verify-utf-8` → `name`
+
+Defines or redefines the extension `name` of `class`, a message class or its
+name. `load-schema` does this for each `extend` in a schema. The options are those
+of a [slot](#message-class). Signals
+[`invalid-field-definition`](conditions.md#invalid-field-definition) if they are
+wrong, or if a field or another extension of the class has the number.
+
+```lisp
+(ensure-extension 'comment 'public-key :number 100 :field-type :string)
+=> comment
+```
+
+Until an extension is defined, its value is kept among the
+[unknown fields](#unknown-fields), and defining it doesn't change messages that
+were decoded before.
+
+### `extension`
+
+**Kind:** function, with a `setf` function.
+
+**Syntax:** `extension message name` → `value`
+
+The value of the extension `name` of `message`, or its default if it isn't set.
+It reads as a field does: a repeated one or a map is stored when it is first
+read. Signals a `type-error` if the message's class has no such extension.
+
+```lisp
+(let ((key (make-instance 'public-key :algorithm 1)))
+  (setf (extension key 'comment) "old")
+  (extension (decode-message 'public-key (encode-message key)) 'comment))
+=> "old"
+```
+
+### `extension-set-p`
+
+**Kind:** function.
+
+**Syntax:** `extension-set-p message name` → `generalized-boolean`
+
+True if the extension `name` of `message` is set, as [`field-set-p`](#field-set-p)
+says of a field.
+
+### `clear-extension`
+
+**Kind:** function.
+
+**Syntax:** `clear-extension message name` → `message`
+
+Unsets the extension `name` of `message`.
 
 ## Text that isn't UTF-8
 

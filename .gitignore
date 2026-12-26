@@ -17,3 +17,4 @@
 *.wx32fsl
 coverage/
 test-report.txt
+/conformance/

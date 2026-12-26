@@ -27,7 +27,11 @@
 
 (defclass message-class (standard-class)
   ((class-layout :initform nil :accessor cached-layout
-                 :documentation "The LAYOUT of this class, once it has been computed."))
+                 :documentation "The LAYOUT of this class, once it has been computed.")
+   (extensions :initform '() :accessor class-extensions
+               :documentation "The FIELDs that ENSURE-EXTENSION gave this class.")
+   (message-set :initform nil :accessor message-set-class-p
+                :documentation "Whether messages have the old MessageSet encoding."))
   (:documentation "The metaclass of message classes."))
 
 (defmethod c2mop:validate-superclass ((class message-class) (superclass standard-class))
@@ -106,8 +110,9 @@ name a message class or an enum."
            (value-type-p (third type)))
       (value-type-p type)))
 
-(defun field-problem (options)
-  "What is wrong with OPTIONS, the property list of a field's slot, or NIL."
+(defun field-problem (options &optional (maximum +max-field-number+))
+  "What is wrong with OPTIONS, the property list of a field's slot, or NIL.  MAXIMUM
+is the largest number it can have."
   (destructuring-bind (&key (number nil number-p) (field-type nil field-type-p) (label :optional)
                          (default nil default-p) oneof (presence :explicit)
                        &allow-other-keys)
@@ -115,7 +120,7 @@ name a message class or an enum."
     (declare (ignore default))
     (let ((plural-p (or (eq label :repeated) (map-type-p field-type))))
       (cond ((not number-p) "a field needs a :NUMBER")
-            ((not (typep number `(integer 1 ,+max-field-number+)))
+            ((not (typep number `(integer 1 ,maximum)))
              (format nil "~S is not a field number" number))
             ((<= 19000 number 19999)
              "the numbers from 19000 to 19999 are for Protocol Buffers' own use")
@@ -153,7 +158,7 @@ the class CLASS-NAME, describe valid fields."
 ;;; The layout of a class: what the codec needs to know, found once
 
 (defstruct (field (:copier nil) (:predicate nil))
-  "A field of a message class.  Its KIND is :SCALAR, :MESSAGE or :ENUM, the last
+  "A field of a message class, or an extension of one.  Its KIND is :SCALAR, :MESSAGE or :ENUM, the last
 two with the class or the ENUM as the REFERENT, or NIL until its type is defined.
 A map has the field for its values, number 2 of each entry, as the VALUE-FIELD."
   (name nil :type symbol :read-only t)
@@ -168,36 +173,47 @@ A map has the field for its values, number 2 of each entry, as the VALUE-FIELD."
   (packed-p t :read-only t)
   (delimited-p nil :read-only t)
   (verify-p t :read-only t)
+  (extension-p nil :read-only t)
   (value-field nil :read-only t)
   (kind nil :type symbol)
   (referent nil))
 
 (defstruct (layout (:copier nil) (:predicate nil))
-  "The fields of a message class, in order of field number."
+  "The fields and extensions of a message class, in order of field number.  BY-NAME
+has only the fields, and EXTENSIONS the rest by name: a field and an extension
+may have the same one."
   (fields #() :type simple-vector :read-only t)
   (by-name (make-hash-table :test 'eq) :type hash-table :read-only t)
-  (by-number (make-hash-table) :type hash-table :read-only t))
+  (by-number (make-hash-table) :type hash-table :read-only t)
+  (extensions (make-hash-table :test 'eq) :type hash-table :read-only t))
+
+(defun options-field (name extension-p
+                      &key number field-type (label :optional) (default nil default-p) oneof
+                        (presence :explicit) (packed t) delimited (verify-utf-8 t))
+  "The FIELD called NAME that the options of a slot or an extension describe."
+  (let ((map-p (map-type-p field-type)))
+    (make-field :name name
+                :number number
+                :type (if map-p (third field-type) field-type)
+                :key-type (and map-p (second field-type))
+                :label (if map-p :map label)
+                :oneof oneof
+                :default default
+                :default-p default-p
+                :implicit-p (eq presence :implicit)
+                :packed-p packed
+                :delimited-p delimited
+                :value-field (and map-p (make-field :name name :number 2 :type (third field-type)
+                                                    :verify-p verify-utf-8))
+                :verify-p verify-utf-8
+                :extension-p extension-p)))
 
 (defun slot-field (slot)
   "The FIELD that SLOT, a FIELD-SLOT, describes."
-  (let* ((type (slot-fact slot 'field-type))
-         (map-p (map-type-p type))
-         (name (c2mop:slot-definition-name slot))
-         (verify-p (slot-fact slot 'field-verify t)))
-    (make-field :name name
-                :number (slot-fact slot 'field-number)
-                :type (if map-p (third type) type)
-                :key-type (and map-p (second type))
-                :label (if map-p :map (slot-fact slot 'field-label :optional))
-                :oneof (slot-fact slot 'field-oneof)
-                :default (slot-fact slot 'field-default)
-                :default-p (slot-boundp slot 'field-default)
-                :implicit-p (eq (slot-fact slot 'field-presence) :implicit)
-                :packed-p (slot-fact slot 'field-packed t)
-                :delimited-p (slot-fact slot 'field-delimited)
-                :value-field (and map-p (make-field :name name :number 2 :type (third type)
-                                                    :verify-p verify-p))
-                :verify-p verify-p)))
+  (apply #'options-field (c2mop:slot-definition-name slot) nil
+         (loop for (option . fact) in *field-options*
+               when (slot-boundp slot fact)
+                 append (list option (slot-value slot fact)))))
 
 (defun resolve-field (field)
   "Find out what FIELD's type is, if it isn't known yet, and return its kind.
@@ -218,27 +234,33 @@ Signals INVALID-FIELD-DEFINITION if the type isn't defined."
                                         type)))))))
 
 (defun compute-layout (class)
-  "The LAYOUT of the message class CLASS, inherited fields included."
+  "The LAYOUT of the message class CLASS, with inherited fields and extensions."
   (c2mop:ensure-finalized class)
   (let ((by-name (make-hash-table :test 'eq))
         (by-number (make-hash-table))
-        (fields '()))
-    (dolist (ancestor (c2mop:class-precedence-list class))
-      (when (typep ancestor 'message-class)
+        (extensions (make-hash-table :test 'eq))
+        (fields '())
+        (ancestors (remove-if-not (lambda (ancestor) (typep ancestor 'message-class))
+                                  (c2mop:class-precedence-list class))))
+    (flet ((add (name field names)
+             (let ((other (gethash (field-number field) by-number)))
+               (when other
+                 (error 'invalid-field-definition
+                        :class-name (class-name class) :slot-name name
+                        :reason (format nil "it has the number of ~S" (field-name other)))))
+             (setf (gethash name names) field
+                   (gethash (field-number field) by-number) field)
+             (push field fields)))
+      (dolist (ancestor ancestors)
         (dolist (slot (c2mop:class-direct-slots ancestor))
           (let ((name (c2mop:slot-definition-name slot)))
             (when (and (typep slot 'field-slot) (not (gethash name by-name)))
-              (let* ((field (slot-field slot))
-                     (other (gethash (field-number field) by-number)))
-                (when other
-                  (error 'invalid-field-definition
-                         :class-name (class-name class) :slot-name name
-                         :reason (format nil "it has the number of ~S" (field-name other))))
-                (setf (gethash name by-name) field
-                      (gethash (field-number field) by-number) field)
-                (push field fields)))))))
+              (add name (slot-field slot) by-name)))))
+      (dolist (ancestor ancestors)
+        (dolist (extension (class-extensions ancestor))
+          (add (field-name extension) extension extensions))))
     (make-layout :fields (sort (coerce fields 'simple-vector) #'< :key #'field-number)
-                 :by-name by-name :by-number by-number)))
+                 :by-name by-name :by-number by-number :extensions extensions)))
 
 (defun class-layout (class)
   "The LAYOUT of the message class CLASS, computed the first time it is asked for."
@@ -249,6 +271,10 @@ Signals INVALID-FIELD-DEFINITION if the type isn't defined."
   "The FIELD of the message class CLASS in slot NAME, or NIL."
   (values (gethash name (layout-by-name (class-layout class)))))
 
+(defun find-field-numbered (class number)
+  "The FIELD of the message class CLASS with the field NUMBER, or NIL."
+  (values (gethash number (layout-by-number (class-layout class)))))
+
 (defun forget-layout (class)
   "Forget the computed LAYOUT of CLASS and of every class below it."
   (setf (cached-layout class) nil)
@@ -258,7 +284,8 @@ Signals INVALID-FIELD-DEFINITION if the type isn't defined."
 ;;; (SETF SLOT-VALUE), goes round it.
 
 (defun clear-oneof-siblings (message name)
-  "Make unbound every slot of MESSAGE in the same oneof as slot NAME but NAME."
+  "Make unbound every slot of MESSAGE in the same oneof as slot NAME but NAME.
+Extensions are never in one."
   (let* ((class (class-of message))
          (field (find-field class name)))
     (when (and field (field-oneof field))
@@ -314,16 +341,23 @@ instances of CLASS after it has set the slot, if it has no method that does."
   "Refuse slots that don't describe valid fields before there is a class."
   (check-slots name direct-slots))
 
-(defmethod initialize-instance :after ((class message-class) &key)
+(defun set-message-set (class option)
+  "Note whether CLASS has the MessageSet encoding.  OPTION is what the class option
+:MESSAGE-SET was given: DEFCLASS makes a list of it."
+  (setf (message-set-class-p class) (if (consp option) (first option) option)))
+
+(defmethod initialize-instance :after ((class message-class) &key message-set)
   "Prepare the writers of a new message class."
+  (set-message-set class message-set)
   (install-oneof-writers class))
 
 (defmethod reinitialize-instance :before ((class message-class) &key direct-slots)
   "Refuse slots that don't describe valid fields, and leave the class as it was."
   (check-slots (class-name class) direct-slots))
 
-(defmethod reinitialize-instance :after ((class message-class) &key)
+(defmethod reinitialize-instance :after ((class message-class) &key message-set)
   "Forget what was computed for a redefined message class, and prepare it again."
+  (set-message-set class message-set)
   (forget-layout class)
   (install-oneof-writers class))
 
@@ -331,7 +365,9 @@ instances of CLASS after it has set the slot, if it has no method that does."
 
 (defclass message ()
   ((unknown-fields :initform nil :type (or null vector) :reader %unknown-fields
-                   :documentation "The octets of the fields that decoding didn't know, or NIL."))
+                   :documentation "The octets of the fields that decoding didn't know, or NIL.")
+   (extensions :initform nil :type (or null hash-table) :accessor message-extensions
+               :documentation "The values of the extensions that are set, by name, or NIL."))
   (:documentation "The superclass of every message."))
 
 (defun message-class-of (message)
@@ -372,13 +408,48 @@ instances of CLASS after it has set the slot, if it has no method that does."
   "An empty hash table for a map."
   (make-hash-table :test 'equal))
 
+;;; The value of a field: in a slot, or in the table of extensions
+
+(defun field-bound-p (message field)
+  "True if MESSAGE holds a value for FIELD."
+  (if (field-extension-p field)
+      (let ((table (message-extensions message)))
+        (and table (nth-value 1 (gethash (field-name field) table))))
+      (slot-boundp message (field-name field))))
+
+(defun (setf field-value) (value message field)
+  "Make VALUE what MESSAGE holds for FIELD.  Clears no other member of a oneof."
+  (if (field-extension-p field)
+      (let ((table (or (message-extensions message)
+                       (setf (message-extensions message) (make-hash-table :test 'eq)))))
+        (setf (gethash (field-name field) table) value))
+      (setf (slot-value message (field-name field)) value)))
+
+(defun unset-value (message field)
+  "What FIELD of MESSAGE, which holds nothing for it, reads as.  A repeated field or
+a map gets an empty vector or hash table, which counts as unset until it is
+filled."
+  (ecase (field-label field)
+    ((:optional :required) (field-default-value field))
+    (:repeated (setf (field-value message field) (make-values)))
+    (:map (setf (field-value message field) (make-map)))))
+
+(defun field-value (message field)
+  "The value of FIELD in MESSAGE, or what it reads as if it isn't set."
+  (cond ((not (field-extension-p field)) (slot-value message (field-name field)))
+        ((field-bound-p message field)
+         (values (gethash (field-name field) (message-extensions message))))
+        (t (unset-value message field))))
+
+(defun unset-field (message field)
+  "Make MESSAGE hold nothing for FIELD."
+  (cond ((not (field-extension-p field)) (slot-makunbound message (field-name field)))
+        ((message-extensions message)
+         (remhash (field-name field) (message-extensions message)))))
+
 (defmethod slot-unbound (class (message message) slot-name)
-  "Read an unset field as its default, and leave it unset.  A repeated field or a
-map gets an empty vector or hash table, which counts as unset until it is filled."
+  "Read an unset field as its default, and leave it unset."
   (let ((field (and (typep class 'message-class) (find-field class slot-name))))
     (if (null field)
         (call-next-method)
-        (values (ecase (field-label field)
-                  ((:optional :required) (field-default-value field))
-                  (:repeated (setf (slot-value message slot-name) (make-values)))
-                  (:map (setf (slot-value message slot-name) (make-map))))))))
+        (values (unset-value message field)))))

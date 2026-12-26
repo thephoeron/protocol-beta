@@ -110,8 +110,37 @@ value is left out."
     (check-distinct fields (mapcar (lambda (slot) (getf slot :name)) slots))
     (append (list (type-symbol naming message)
                   :direct-slots slots)
+            (when (message-set-p message)
+              '(:message-set t))
             (when documentation
               (list :documentation documentation)))))
+
+;;; Extensions
+
+(defun extension-definition (naming extension)
+  "The arguments with which ENSURE-EXTENSION makes EXTENSION."
+  (list* (schema-symbol naming (scoped-name extension) extension)
+         (type-symbol naming (field-descriptor-extendee extension))
+         (field-options naming extension)))
+
+(defun map-extensions (function file)
+  "Call FUNCTION with each extension that FILE declares."
+  (mapc function (file-descriptor-extensions file))
+  (map-messages (lambda (message)
+                  (mapc function (message-descriptor-extensions message)))
+                file))
+
+(defun define-extensions (naming files)
+  "Define the extensions that FILES declare, once their classes are."
+  (dolist (file files)
+    (map-extensions (lambda (extension)
+                      (handler-case
+                          (apply #'ensure-extension (extension-definition naming extension))
+                        (invalid-field-definition (condition)
+                          (fail-linking extension nil "The extension \"~A\" can't be used: ~A."
+                                        (descriptor-full-name extension)
+                                        (invalid-field-definition-reason condition)))))
+                    file)))
 
 ;;; Files
 
@@ -159,6 +188,7 @@ Those imported only for their options are left out."
           for (name . options) in (nreverse classes)
           do (apply #'c2mop:ensure-class name :metaclass (find-class 'message-class)
                                               :direct-superclasses superclasses options))
+    (define-extensions naming files)
     naming))
 
 (defun source-octets (source)

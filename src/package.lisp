@@ -39,6 +39,11 @@
            #:clear-field
            #:oneof-case
            #:unknown-fields
+           #:ensure-extension
+           #:extension
+           #:extension-set-p
+           #:clear-extension
+           #:merge-message
            ;; Enums
            #:ensure-enum
            #:enum-values

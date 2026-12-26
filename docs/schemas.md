@@ -58,6 +58,7 @@ already follow as other instances do.
 | the value `GIFT_BOX` | the keyword `:gift-box` |
 | the field `howMany` or `how_many` | the slot, accessor and initarg `how-many` |
 | a `oneof` | a symbol, for [`oneof-case`](messages.md#oneof-case) |
+| the extension `gift_note` | a symbol, `gift-note`, for [`extension`](messages.md#extension) |
 | a comment | the documentation of what it belongs to |
 
 All these symbols are exported. A schema with no package goes by the name of its

@@ -8,13 +8,25 @@
 ;;; What a program does with the fields of a message, besides reading and
 ;;; setting them through accessors.
 
+(defun find-message-class (class)
+  "The message class that CLASS, a class or its name, stands for.  Signals a
+TYPE-ERROR if it is none."
+  (let ((found (if (symbolp class) (find-class class nil) class)))
+    (if (typep found 'message-class)
+        found
+        (error 'type-error :datum class :expected-type 'message-class))))
+
 (defun require-field (message name)
   "The FIELD of MESSAGE called NAME.  Signals a TYPE-ERROR if there is none."
-  (let ((class (message-class-of message)))
-    (or (find-field class name)
-        (error 'type-error :datum name
-                           :expected-type `(member ,@(map 'list #'field-name
-                                                          (layout-fields (class-layout class))))))))
+  (require-named name (layout-by-name (class-layout (message-class-of message)))))
+
+(defun require-named (name table)
+  "The FIELD that TABLE, from the layout of a class, has for NAME.  Signals a
+TYPE-ERROR if there is none."
+  (or (gethash name table)
+      (error 'type-error :datum name
+                         :expected-type `(member ,@(loop for name being the hash-keys of table
+                                                         collect name)))))
 
 (defun default-value-p (field value)
   "True if VALUE is the one that FIELD, which has implicit presence and holds no
@@ -44,14 +56,16 @@ message, leaves out.  A negative zero is not: it isn't the same bits as zero."
 written.  A repeated field or a map is set if it isn't empty, a field that holds
 a message if that isn't NIL, and one with implicit presence if its value isn't
 the default."
-  (let ((field (require-field message name)))
-    (and (slot-boundp message name)
-         (present-p field (slot-value message name)))))
+  (set-p message (require-field message name)))
+
+(defun set-p (message field)
+  "True if FIELD of MESSAGE would be written."
+  (and (field-bound-p message field)
+       (present-p field (field-value message field))))
 
 (defun clear-field (message name)
   "Unset the field NAME of MESSAGE, and return MESSAGE."
-  (require-field message name)
-  (slot-makunbound message name)
+  (unset-field message (require-field message name))
   message)
 
 (defun oneof-case (message oneof)
@@ -63,8 +77,7 @@ Signals a TYPE-ERROR if there is no such oneof."
                          :expected-type `(member ,@(remove-duplicates
                                                     (remove nil (map 'list #'field-oneof fields))))))
     (let ((field (find-if (lambda (field)
-                            (and (eq (field-oneof field) oneof)
-                                 (field-set-p message (field-name field))))
+                            (and (eq (field-oneof field) oneof) (set-p message field)))
                           fields)))
       (and field (field-name field)))))
 
@@ -84,3 +97,60 @@ Signals a DECODE-ERROR if OCTETS aren't fields."
       (loop until (reader-done-p reader)
             do (multiple-value-call #'skip-value reader (read-tag reader))))
     (setf (slot-value message 'unknown-fields) (and (plusp (length octets)) octets))))
+
+;;; Extensions
+
+(defun ensure-extension (name class &rest options
+                         &key number field-type label default packed delimited verify-utf-8)
+  "Define or redefine the extension NAME, a symbol, of the message class CLASS, or
+of the class it names, and return NAME.  The options mean what they do for a
+slot.  Signals INVALID-FIELD-DEFINITION if they don't describe a valid field, or
+if CLASS has another field with that number."
+  (declare (ignore number field-type label default packed delimited verify-utf-8))
+  (check-type name (and symbol (not null)))
+  (let* ((class (find-message-class class))
+         (old (class-extensions class))
+         (set-p (message-set-class-p class))
+         (problem (field-problem options (if set-p (- (ash 1 31) 2) +max-field-number+))))
+    (flet ((refuse (reason)
+             (error 'invalid-field-definition :class-name (class-name class) :slot-name name
+                                              :reason reason)))
+      (when problem
+        (refuse problem))
+      (when (eq (getf options :label) :required)
+        (refuse "an extension can't be required"))
+      (when (and set-p (not (and (eq (getf options :label :optional) :optional)
+                                 (symbolp (getf options :field-type))
+                                 (not (scalar-type-p (getf options :field-type))))))
+        (refuse "an extension of a MessageSet holds one message")))
+    (setf (class-extensions class)
+          (append (remove name old :key #'field-name)
+                  (list (apply #'options-field name t options))))
+    (forget-layout class)
+    (handler-bind ((error (lambda (condition)
+                            (declare (ignore condition))
+                            (setf (class-extensions class) old))))
+      (class-layout class))
+    name))
+
+(defun require-extension (message name)
+  "The FIELD of the extension NAME of MESSAGE.  Signals a TYPE-ERROR if its class
+has none."
+  (require-named name (layout-extensions (class-layout (message-class-of message)))))
+
+(defun extension-set-p (message name)
+  "True if the extension NAME of MESSAGE is set, as FIELD-SET-P says of a field."
+  (set-p message (require-extension message name)))
+
+(defun clear-extension (message name)
+  "Unset the extension NAME of MESSAGE, and return MESSAGE."
+  (unset-field message (require-extension message name))
+  message)
+
+(defun extension (message name)
+  "The value of the extension NAME of MESSAGE, or what it reads as if it isn't set."
+  (values (field-value message (require-extension message name))))
+
+(defun (setf extension) (value message name)
+  "Set the extension NAME of MESSAGE to VALUE."
+  (setf (field-value message (require-extension message name)) value))

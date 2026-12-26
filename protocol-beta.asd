@@ -35,6 +35,7 @@
                (:file "fields")
                (:file "decoder")
                (:file "encoder")
+               (:file "merge")
                (:file "tokenizer")
                (:file "descriptors")
                (:file "parser")
@@ -66,6 +67,8 @@
                (:file "schemas")
                (:file "messages")
                (:file "classes")
+               (:file "extensions")
+               (:file "conformance")
                (:file "docs"))
   :perform (test-op (op c)
              (symbol-call '#:cl-falsify '#:test-system
