@@ -14,8 +14,11 @@ protocol-beta-error
 │   ├── unsupported-character
 │   ├── unknown-field
 │   ├── missing-field
+│   ├── invalid-text
 │   └── limit-exceeded
 ├── encode-error
+├── invalid-value
+├── unknown-type
 ├── invalid-field-definition
 └── schema-error
 ```
@@ -52,7 +55,8 @@ the position is `nil`.
 
 **Kind:** reader function of `decode-error`.
 
-The column of the text where the trouble was found, from 1, or `nil` for octets.
+The column of the text where the trouble was found, from 1, or `nil` when
+[`decode-error-line`](#decode-error-line) is.
 
 ### `decode-error-path`
 
