@@ -165,10 +165,15 @@
         do (expect-equal (map 'string #'code-char codes)
                          (slot-value (protocol-beta:decode-text 'text-sample (concatenate 'string "text: " text)) 'text)
                          :description text))
-  (expect-equal '(240 159 152 128 240 159 152 128)
-                (coerce (utf-8 (slot-value (protocol-beta:decode-text 'text-sample (utf-8 "text: '\\U0001F600' '\\360\\237\\230\\200'"))
-                                           'text))
-                        'list))
+  ;; U+1F600, as an escape sequence and as octets
+  (if (<= char-code-limit #x10000)
+      (dolist (text '("'\\U0001F600'" "'\\360\\237\\230\\200'"))
+        (expect-signals protocol-beta:unsupported-character
+            (protocol-beta:decode-text 'text-sample (concatenate 'string "text: " text))))
+      (expect-equal '(#x1F600 #x1F600)
+                    (map 'list #'char-code
+                         (slot-value (protocol-beta:decode-text 'text-sample "text: '\\U0001F600' '\\360\\237\\230\\200'")
+                                     'text))))
   (loop for (text problem) in
         `(("'a" "This string has no end on its line at line 1, column 7")
           ("'a\"" "This string has no end on its line at line 1, column 7")
@@ -339,7 +344,7 @@
              (expect-equal "The required field also is missing at line 1, column 44 in field anything." (text-of text))
              (expect-equal text (text-of text :check-required nil)))
            (let ((json "{\"@type\":\"a/pb_test.Strict\",\"needed\":1}"))
-             (expect-equal "The required field also is missing at line 1, column 40."
+             (expect-equal "The required field also is missing."
                            (json-of 'google.protobuf:any json))
              (expect-equal json (protocol-beta:encode-json
                                  (protocol-beta:decode-json 'google.protobuf:any json :check-required nil)

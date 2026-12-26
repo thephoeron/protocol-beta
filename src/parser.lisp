@@ -105,8 +105,12 @@
   "Step over one or more strings of UTF-8 and return them as a string."
   (let* ((token (current-token parser))
          (octets (parse-text parser what)))
-    (or (decode-utf-8 octets 0 (length octets))
-        (fail-at (parser-file parser) token "This string isn't valid UTF-8."))))
+    (multiple-value-bind (string problem) (decode-utf-8 octets 0 (length octets))
+      (or string
+          (fail-at (parser-file parser) token
+                   (if (eq problem 'invalid-utf-8)
+                       "This string isn't valid UTF-8."
+                       "This Lisp has no characters above U+FFFF."))))))
 
 (defun parse-integer-token (parser minimum maximum what)
   "Step over an integer from MINIMUM to MAXIMUM, with a minus sign only if

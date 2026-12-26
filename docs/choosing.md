@@ -24,7 +24,7 @@ says of cl-protobufs was read in its repository at commit `31a37a1`, of
 
 - **The build should be Lisp alone.** It reads `.proto` files itself, when a
   program is built or while it runs.
-- **You use CLISP, Clasp, CMUCL or LispWorks,** or want the same octets from
+- **You use CLISP, CMUCL or LispWorks,** or want the same octets from
   every Lisp. cl-protobufs is tested on SBCL, CCL, ABCL and ECL.
 - **Messages come from strangers.** Every read is checked against the bounds of
   the message, in compiled code too, and size and nesting are limited. In
@@ -39,7 +39,7 @@ says of cl-protobufs was read in its repository at commit `31a37a1`, of
 |---|---|---|
 | Schemas | read in Lisp | compiled by `protoc` with a C++ plug-in |
 | Syntaxes | proto2, proto3, Editions 2023, 2024 and 2026 | proto2, proto3 and Editions; its plug-in declares support up to 2026 |
-| Tested on | seven Lisps in CI, and LispWorks by hand | SBCL, CCL, ABCL and ECL in CI |
+| Tested on | six Lisps in CI, and LispWorks by hand | SBCL, CCL, ABCL and ECL in CI |
 | Google's conformance suite | [every test up to Edition 2026](tests.md#googles-conformance-suite) | no result in its repository |
 | JSON | yes | yes |
 | Text format | yes | yes |
@@ -50,6 +50,6 @@ says of cl-protobufs was read in its repository at commit `31a37a1`, of
 ## How fast it is
 
 On SBCL 2.6.11, on one x86-64 machine, an order with 10,000 lines of four fields,
-336,246 octets in all, took 14 ms to encode and 12 ms to decode, or about 25
-million octets a second. Other Lisps are slower, some of them many times. The two
+336,246 octets in all, took 14 ms to encode and 10 ms to decode, or about 24
+and 34 million octets a second. Other Lisps are slower, some of them many times. The two
 libraries haven't been measured side by side.

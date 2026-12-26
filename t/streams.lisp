@@ -8,7 +8,7 @@
 ;;; Messages from and to streams.
 
 (defsuite streams :parent all
-  :documentation "The binary format and the text format on streams.")
+  :documentation "The binary format, JSON and the text format on streams.")
 
 (defun call-with-octets (function octets)
   "Call FUNCTION with an input stream of OCTETS, from a file."
@@ -158,10 +158,11 @@ FUNCTION returned."
                                         (lambda (stream)
                                           (expect-signals protocol-beta:encode-error
                                               (apply write message stream options))))))))
-    (loop for (message . options) in `((,wrong) (,good :max-depth 0))
-          do (expect-equal "" (with-output-to-string (stream)
-                                (expect-signals protocol-beta:encode-error
-                                    (apply #'protocol-beta:write-text message stream options)))))))
+    (dolist (write (list #'protocol-beta:write-json #'protocol-beta:write-text))
+      (loop for (message . options) in `((,wrong) (,good :max-depth 0))
+            do (expect-equal "" (with-output-to-string (stream)
+                                  (expect-signals protocol-beta:encode-error
+                                      (apply write message stream options))))))))
 
 (defclass partial-on-stream (protocol-beta:message)
   ((needed :number 1 :field-type :int32 :label :required))
@@ -174,6 +175,7 @@ FUNCTION returned."
     (loop for (read write call-with) in `((,#'protocol-beta:read-message ,#'protocol-beta:write-message octets)
                                           (,#'protocol-beta:read-delimited-message
                                            ,#'protocol-beta:write-delimited-message octets)
+                                          (,#'protocol-beta:read-json ,#'protocol-beta:write-json text)
                                           (,#'protocol-beta:read-text ,#'protocol-beta:write-text text))
           do (flet ((write-to (stream &rest options)
                       (apply write partial stream options))
@@ -193,36 +195,45 @@ FUNCTION returned."
                      (expect (same-message-p partial (with-input-from-string (stream text)
                                                        (read-from stream :check-required nil))))))))))
 
-(deftest text-on-streams
-    (:suite streams :claim "The text format is read from streams of characters, with the limits and choices of DECODE-TEXT and ENCODE-TEXT")
+(deftest json-and-text-on-streams
+    (:suite streams :claim "JSON and the text format are read from streams of characters, with the limits and choices of their other functions")
   (let ((message (make-instance 'json-sample :small 1 :kinds '(:one) :text "ab")))
-    (dolist (options '(() (:single-line t)))
-      (let* ((expected (apply #'protocol-beta:encode-text message options))
-             (size (length expected)))
-        (expect-equal expected (with-output-to-string (stream)
-                                 (expect (eq message (apply #'protocol-beta:write-text
-                                                            message stream options)))))
-        (flet ((result (&rest options)
-                 (with-input-from-string (stream expected)
-                   (error-facts (lambda ()
-                                  (apply #'protocol-beta:read-text 'json-sample stream options))))))
-          (expect (typep (result) 'json-sample))
-          (expect (typep (result :max-size size) 'json-sample))
-          (expect (typep (result :max-size nil) 'json-sample))
-          (expect-equal '(protocol-beta:limit-exceeded 0) (result :max-size (1- size))))))
-    ;; More than is read at first
-    (let* ((long (make-instance 'json-sample :text (make-string 9000 :initial-element #\a)))
-           (text (protocol-beta:encode-text long)))
-      (expect (same-message-p long (with-input-from-string (stream text)
-                                     (protocol-beta:read-text 'json-sample stream)))))
+    (loop for (read write encode options)
+            in `((,#'protocol-beta:read-json ,#'protocol-beta:write-json ,#'protocol-beta:encode-json
+                  (() (:defaults t) (:numeric-enums t) (:schema-names t)))
+                 (,#'protocol-beta:read-text ,#'protocol-beta:write-text ,#'protocol-beta:encode-text
+                  (() (:single-line t))))
+          do (dolist (options options)
+               (let* ((expected (apply encode message options))
+                      (size (length expected)))
+                 (expect-equal expected (with-output-to-string (stream)
+                                          (expect (eq message (apply write message stream options)))))
+                 (flet ((result (&rest options)
+                          (with-input-from-string (stream expected)
+                            (error-facts (lambda () (apply read 'json-sample stream options))))))
+                   (expect (typep (result) 'json-sample))
+                   (expect (typep (result :max-size size) 'json-sample))
+                   (expect (typep (result :max-size nil) 'json-sample))
+                   (expect-equal '(protocol-beta:limit-exceeded 0) (result :max-size (1- size))))))
+             ;; More than is read at first
+             (let* ((long (make-instance 'json-sample :text (make-string 9000 :initial-element #\a)))
+                    (text (funcall encode long)))
+               (expect (same-message-p long (with-input-from-string (stream text)
+                                              (funcall read 'json-sample stream))))))
     ;; What the decoder has against a text is said at the same place.
-    (flet ((result (text &rest options)
+    (flet ((result (read text &rest options)
              (with-input-from-string (stream text)
-               (handler-case (progn (apply #'protocol-beta:read-text 'json-sample stream options) nil)
+               (handler-case (progn (apply read 'json-sample stream options) nil)
                  (protocol-beta:decode-error (condition) (princ-to-string condition))))))
+      (dolist (text '("{\"small\":}" "{\"other\":[[1]]}" "{\"byNumber\":{\"1\":{}}}" "{} x"))
+        (dolist (options '(() (:unknown-fields :discard) (:max-depth 1)))
+          (expect-equal (handler-case (progn (apply #'protocol-beta:decode-json 'json-sample text options) nil)
+                          (protocol-beta:decode-error (condition) (princ-to-string condition)))
+                        (apply #'result #'protocol-beta:read-json text options)
+                        :description text)))
       (dolist (text '("small: x" "other { a { } }" "by_number { value { } }"))
         (dolist (options '(() (:unknown-fields :discard) (:max-depth 1)))
           (expect-equal (handler-case (progn (apply #'protocol-beta:decode-text 'json-sample text options) nil)
                           (protocol-beta:decode-error (condition) (princ-to-string condition)))
-                        (apply #'result text options)
+                        (apply #'result #'protocol-beta:read-text text options)
                         :description text))))))

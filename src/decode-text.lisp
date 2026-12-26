@@ -57,15 +57,17 @@
     (if (stringp value) (string-octets value) value)))
 
 (defun read-text-characters (reader verify-p)
-  "Read the value of a field of type string.  Returns its octets if they aren't UTF-8, or
-with VERIFY-P signals INVALID-UTF-8."
+  "Read the value of a field of type string.  Returns its octets if this Lisp has no string
+for them, or with VERIFY-P signals the DECODE-ERROR that says why."
   (let* ((start (reader-position reader)) (value (read-text-string reader)))
-    (cond ((stringp value) value)
-          ((decode-utf-8 value 0 (length value)))
-          (verify-p
-           (setf (reader-position reader) start)
-           (fail reader 'invalid-utf-8))
-          (t value))))
+    (if (stringp value)
+        value
+        (multiple-value-bind (string problem) (decode-utf-8 value 0 (length value))
+          (cond (string)
+                (verify-p
+                 (setf (reader-position reader) start)
+                 (fail reader problem))
+                (t value))))))
 
 (defun read-text-scalar (reader type verify-p)
   "Read a value of the scalar TYPE.  VERIFY-P is as for READ-TEXT-CHARACTERS."

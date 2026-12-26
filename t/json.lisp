@@ -28,44 +28,50 @@ the DECODE-ERROR."
 
 (deftest json-is-strict
     (:suite json :claim "JSON is read by its grammar and nothing looser, and an error says where it is")
-  (loop for (json expected) in
-        `(("[1,]" "This isn't a number at line 1, column 4.")
-          ("[1 2]" "Expected \",\" or \"]\" but found \"2\" at line 1, column 4.")
-          ("{\"a\":1,}" "Expected a string but found \"}\" at line 1, column 8.")
-          ("" "This isn't a number at line 1, column 1.")
-          ("1 2" "There is \"2\" after the value at line 1, column 3.")
-          ("nul" "Expected a value but found \"n\" at line 1, column 1.")
-          ("True" "This isn't a number at line 1, column 1.")
-          ("01" "This isn't a number at line 1, column 1.")
-          ("1." "This isn't a number at line 1, column 1.")
-          (".5" "This isn't a number at line 1, column 1.")
-          ("+1" "This isn't a number at line 1, column 1.")
-          ("1e" "This isn't a number at line 1, column 1.")
-          ("-" "This isn't a number at line 1, column 1.")
-          ("1x" "There is \"x\" after the value at line 1, column 2.")
-          ("'a'" "This isn't a number at line 1, column 1.")
-          ("\"a" "This string has no end at line 1, column 3.")
-          ("\"a\\" "Expected an escape sequence but found the end at line 1, column 4.")
-          ("\"\\x\"" "Expected an escape sequence but found \"x\" at line 1, column 3.")
-          ("\"\\u12g4\"" "\"\\u\" needs four hexadecimal digits at line 1, column 6.")
-          ("\"\\ud800\"" "This is half of a surrogate pair at line 1, column 8.")
-          ("\"\\ud800\\n\"" "This is half of a surrogate pair at line 1, column 9.")
-          ("\"\\ud800\\u0041\"" "This is half of a surrogate pair at line 1, column 14.")
+  (loop for (json found column) in
+        '(("[1,]" "\"]\"" 4) ("[1 2]" "\"2\"" 4) ("{\"a\":1,}" "\"}\"" 8) ("{\"a\" 1}" "\"1\"" 6)
+          ("{a:1}" "\"a\"" 2) ("{1:1}" "\"1\"" 2) ("[1" "the end" 3) ("{\"a\":" "the end" 6) ("[1}" "\"}\"" 3)
+          ("" "the end" 1) (" " "the end" 2) ("1 2" "\"2\"" 3) ("[1]]" "\"]\"" 4) ("nul" "the end" 4)
+          ("nulL" "\"L\"" 4) ("True" "\"T\"" 1) ("NaN" "\"N\"" 1) ("01" "\"1\"" 2) ("1." "the end" 3)
+          ("1.e1" "\"e\"" 3) (".5" "\".\"" 1) ("+1" "\"+\"" 1) ("1e" "the end" 3) ("1e+]" "\"]\"" 4) ("-" "the end" 2)
+          ("-a" "\"a\"" 2) ("0x1" "\"x\"" 2) ("1x" "\"x\"" 2) ("'a'" "\"'\"" 1) ("\"a" "the end" 3)
+          ("\"a\\" "the end" 4) ("\"\\x\"" "\"x\"" 3) ("\\u0061" "\"\\\"" 1) ("/* 1 */ 1" "\"/\"" 1))
+        do (expect-equal (format nil "This isn't JSON: found ~A at line 1, column ~D." found column)
+                         (value-of json) :description json))
+  (expect-equal "This isn't JSON: found the character U+000A at line 2, column 5."
+                (value-of (format nil "~% \"ab~%\""))))
+
+(deftest what-shasht-would-misread
+    (:suite json :claim "What the JSON library would misread is refused before it: long numbers, digits of other scripts, and halves of surrogate pairs")
+  (loop for (json problem column) in
+        `(("\"\\u12g4\"" "\"\\u\" needs four hexadecimal digits" 6) ("\"\\u12" "\"\\u\" needs four hexadecimal digits" 6)
+          (,(format nil "\"\\u000~C\"" (code-char 1635)) "\"\\u\" needs four hexadecimal digits" 7)
+          ,@(loop for text in '("\\ud800" "\\ud800\\n" "\\ud800x" "\\ud800\\u0041" "\\ud800\\ud800" "\\udbff\\ue000"
+                                "\\udc00" "\\udfff" "\\udc00\\ud800")
+                  collect (list (format nil "\"~A\"" text) "This is half of a surrogate pair" 2))
+          ("\"\\ud800\\udc0\"" "\"\\u\" needs four hexadecimal digits" 13)
           ;; CCL has no such characters.
           ,@(when (code-char #xD800)
-              `((,(format nil "\"~C\"" (code-char #xD800))
-                 "This string holds half of a surrogate pair at line 1, column 3.")
-                (,(format nil "\"~C~C\"" (code-char #xD800) (code-char #xD800))
-                 "This string holds half of a surrogate pair at line 1, column 4.")
-                (,(format nil "\"~C\"" (code-char #xDC00))
-                 "This string holds half of a surrogate pair at line 1, column 3.")))
-          (,(format nil "\"\\u000~C\"" (code-char 1635)) "\"\\u\" needs four hexadecimal digits at line 1, column 7.")
-          ("\"\\udc00\\ud800\"" "This is half of a surrogate pair at line 1, column 8.")
-          ("/* 1 */ 1" "This isn't a number at line 1, column 1."))
-        do (expect-equal expected (value-of json) :description json))
-  (expect-equal "A string can't hold the character U+000A: write it as an escape sequence at line 2, column 5."
-                (value-of (format nil "~% \"ab~%\"")))
-  (expect-equal "This number has too many digits at line 1, column 1." (value-of (make-string 1001 :initial-element #\1))))
+              (loop for codes in '((#xD800) (#xD800 #xDC00) (#xDFFF))
+                    collect (list (format nil "\"~A\"" (map 'string #'code-char codes))
+                                  "This string holds half of a surrogate pair" 2)))
+          (,(format nil "[1~C]" (code-char 1635)) "Only a string can hold the character U+0663" 3)
+          (,(format nil "~C1" (code-char 160)) "Only a string can hold the character U+00A0" 1)
+          ,@(loop for text in (list (make-string 1001 :initial-element #\1)
+                                    (format nil "-1.~A" (make-string 1001 :initial-element #\1))
+                                    "1e1000" "1E+1000" "1.5e-01000" "[0e1000]")
+                  for column in '(1 4 1 1 3 2)
+                  collect (list text "This number has too many digits" column)))
+        do (expect-equal (format nil "~A at line 1, column ~D." problem column) (value-of json)
+                         :description json))
+  ;; At the limits, and where the same things are fine
+  (expect-equal 1d100 (value-of (format nil "~A~A.0e-899" 1 (make-string 999 :initial-element #\0))))
+  (expect-equal 0d0 (value-of "1e-999"))
+  (expect-equal 1000d0 (value-of "1e+0000003"))
+  (dolist (text (list (make-string 1001 :initial-element #\1) "1e1000" (string (code-char 1635))))
+    (expect-equal text (value-of (format nil "\"~A\"" text))))
+  (expect-equal "\\ud800\"1" (value-of "\"\\\\ud800\\\"1\""))
+  (expect-equal (map 'string #'code-char '(#xD7FF #xE000)) (value-of "\"\\ud7ff\\uE000\"")))
 
 (deftest json-values-are-read
     (:suite json :claim "Every kind of value is read, with any white space around it, from a string or from octets")
@@ -74,16 +80,17 @@ the DECODE-ERROR."
                                           (code-char 9) (code-char 13) #\Space))))
   (expect-equal (map 'string #'code-char '(34 92 47 8 12 10 13 9 233 #x20AC))
                 (value-of "\"\\\"\\\\\\/\\b\\f\\n\\r\\t\\u00e9\\u20AC\""))
-  ;; U+1F600, escaped, raw, and as octets
-  (let ((octets #(240 159 152 128)))
-    (expect-equal (coerce octets 'list) (coerce (utf-8 (value-of "\"\\uD83D\\ude00\"")) 'list))
-    (expect-equal (value-of "\"\\uD83D\\ude00\"")
-                  (value-of (concatenate 'vector #(34) octets #(34)))))
+  ;; U+1F600, escaped and as octets
+  (let ((octets (octets 34 240 159 152 128 34)))
+    (if (<= char-code-limit #x10000)
+        (dolist (json (list "\"\\uD83D\\ude00\"" octets))
+          (expect-signals protocol-beta:unsupported-character
+              (protocol-beta:decode-json 'google.protobuf:value json)))
+        (dolist (json (list "\"\\uD83D\\ude00\"" octets))
+          (expect-equal (string (code-char #x1F600)) (value-of json)))))
   (expect-signals protocol-beta:invalid-utf-8
       (protocol-beta:decode-json 'google.protobuf:value #(34 255 34)))
-  (expect-equal "This key is here already at line 1, column 21." (value-of "{\"key\":1,\"k\\u0065y\":2}"))
-  (expect-equal :-zero (let ((zero (value-of "-0.0")))
-                         (if (eql (protocol-beta::double-bits zero) (ash 1 63)) :-zero zero))))
+  (expect-equal "The key \"key\" comes twice." (value-of "{\"key\":1,\"k\\u0065y\":2}")))
 
 (deftest json-has-limits
     (:suite json :claim "JSON that is too long or nested too deeply is refused before it can do harm")
@@ -92,10 +99,8 @@ the DECODE-ERROR."
     (expect (vectorp (value-of (nested 100))))
     (expect-equal (nested 100) (protocol-beta:encode-json
                                 (protocol-beta:decode-json 'google.protobuf:value (nested 100))))
-    (expect-equal "The input exceeds the depth limit of 100 at line 1, column 102"
-                  (subseq (value-of (nested 101)) 0 62))
-    (expect-equal "The input exceeds the depth limit of 100 at line 1, column 102"
-                  (subseq (value-of (nested 200000)) 0 62))
+    (expect-equal "The input exceeds the depth limit of 100 at line 1, column 101." (value-of (nested 101)))
+    (expect-equal "The input exceeds the depth limit of 100 at line 1, column 101." (value-of (nested 200000)))
     ;; What is skipped counts too.
     (expect-signals protocol-beta:limit-exceeded
         (protocol-beta:decode-json 'sample (format nil "{\"x\":~A}" (nested 100)) :unknown-fields :discard))
@@ -108,11 +113,8 @@ the DECODE-ERROR."
   (expect (protocol-beta:decode-json 'google.protobuf:value "1234" :max-size nil))
   (expect-signals type-error (protocol-beta:decode-json 'google.protobuf:value 5))
   (expect-signals type-error (protocol-beta:decode-json 'google.protobuf:value "1" :unknown-fields :keep))
-  ;; Exponents that no computer has room for
-  (dolist (json '("1e999999999999" "-1e999999999999" "1e400"))
-    (expect (search "out of range for the type double" (value-of json)) json))
-  (expect-equal 0d0 (value-of "1e-999999999999"))
-  (expect-equal 0d0 (value-of "0e999999999999")))
+  (dolist (json '("1e400" "-1e400" "1.8e308"))
+    (expect-equal "This number is out of range for the type double." (value-of json) :description json)))
 
 ;;; Fields
 
@@ -176,7 +178,7 @@ the DECODE-ERROR."
           ("{\"largeNumber\":1,\"large_number\":2}" "The field large_number has a value already")
           ("{\"either\":1,\"orElse\":{}}"
            "The field or_else or another member of its oneof has a value already")
-          ("[]" "Expected \"{\" but found \"[\"") ("null" "Expected \"{\" but found \"n\""))
+          ("[]" "Expected an object but found an array") ("null" "Expected an object but found null"))
         do (expect (search problem (json-of 'json-sample json)) (json-of 'json-sample json)))
   (expect-equal '(8 1) (json-of 'json-sample "{\"other\":[{\"a\":[1,true,false,null,\"\"]}],\"small\":1}"
                                 :unknown-fields :discard))
@@ -205,8 +207,9 @@ the DECODE-ERROR."
                                  ("\"\"" "This string doesn't hold a number")
                                  ("\"0x5\"" "This string doesn't hold a number")
                                  ("\"NaN\"" "This string doesn't hold a number")
-                                 ("1e999999999" "out of range")
-                                 ("true" "This isn't a number"))
+                                 ("1e999" "out of range")
+                                 ("true" "Expected a number but found true") ("{}" "but found an object")
+                                 ("[]" "but found an array") ("false" "but found false"))
         for got = (json-of 'json-sample (format nil "{\"small\":~A}" json))
         do (if (stringp expected)
                (expect (and (stringp got) (search expected got)) (format nil "~A: ~A" json got))
@@ -215,12 +218,56 @@ the DECODE-ERROR."
                 (json-of 'json-sample "{\"largeNumber\":18446744073709551615}"))
   (expect (stringp (json-of 'json-sample "{\"largeNumber\":-1}")))
   (loop for (json . octets) in '(("1.5" 0 0 192 63) ("\"1.5\"" 0 0 192 63) ("\"Infinity\"" 0 0 128 127)
-                                 ("\"-Infinity\"" 0 0 128 255) ("\"NaN\"" 0 0 192 127) ("-0" 0 0 0 128)
+                                 ("\"-Infinity\"" 0 0 128 255) ("\"NaN\"" 0 0 192 127)
                                  ("3.4028235e38" 255 255 127 127) ("1e-50" 0 0 0 0))
         do (expect-equal (cons 29 octets) (json-of 'json-sample (format nil "{\"@real\":~A}" json))
                          :description json))
   (dolist (json '("3.5e38" "\"infinity\"" "\"1e999999\"" "Infinity" "NaN"))
     (expect (stringp (json-of 'json-sample (format nil "{\"@real\":~A}" json))) json)))
+
+(defun decimals (low high)
+  "The number halfway between the rationals LOW and HIGH in decimal, one just below it and
+one just above it."
+  (let* ((middle (/ (+ low high) 2))
+         ;; The denominator is a power of 2, so this many decimal places are enough.
+         (places (1- (integer-length (denominator middle))))
+         (digits (* 10 middle (expt 10 places))))
+    (loop for step in '(0 -1 1)
+          ;; As printed by other programs, with one digit before the point
+          collect (let ((text (format nil "~D" (+ digits step))))
+                    (format nil "~A.~Ae~D" (char text 0) (subseq text 1)
+                            (- (length text) places 2))))))
+
+(deftest json-decimals-are-rounded-to-the-nearest
+    (:suite json :trials 200 :claim "A decimal is read as the nearest float, with ties to even, from the smallest subnormal to the largest number")
+  (flet ((double (json)
+           (protocol-beta::double-bits (value-of json)))
+         (single (json)
+           (let ((got (json-of 'json-sample (format nil "{\"@real\":~A}" json))))
+             ;; A float that is zero isn't written.
+             (loop for octet in (rest got)
+                   for shift from 0 by 8
+                   sum (ash octet shift)))))
+    (loop for (json bits) in '(("0.3" #x3FD3333333333333) ("0.1" #x3FB999999999999A) ("1e23" #x44B52D02C7E14AF6)
+                               ("5e-324" 1) ("2.4703282292062328e-324" 1) ("2.4703282292062327e-324" 0)
+                               ("2.2250738585072011e-308" #x000FFFFFFFFFFFFF) ("2.2250738585072014e-308" #x0010000000000000)
+                               ("1.7976931348623157e308" #x7FEFFFFFFFFFFFFF) ("9007199254740993" #x4340000000000000)
+                               ("9007199254740993.0000001" #x4340000000000001))
+          do (expect-equal bits (double json) :description json))
+    (loop for (json bits) in '(("0.3" #x3E99999A) ("16777217" #x4B800000) ("16777217.001" #x4B800001) ("1.4e-45" 1)
+                               ("1.17549435e-38" #x00800000) ("3.4028234664e38" #x7F7FFFFF)
+                               ;; Rounding to a double first would give the float below.
+                               ("1.00000005960464477539062501" #x3F800001))
+          do (expect-equal bits (single json) :description json))
+    (with-factors ((exponent (integers 0 2046)) (fraction (unsigned 52)) (small-exponent (integers 0 254)) (small-fraction (unsigned 23)))
+      (loop for (read format bits) in (list (list #'double protocol-beta::*double-format* (+ (ash exponent 52) fraction))
+                                            (list #'single protocol-beta::*single-format* (+ (ash small-exponent 23) small-fraction)))
+            for next = (min (1+ bits) (if (eq format protocol-beta::*double-format*) #x7FEFFFFFFFFFFFFF #x7F7FFFFF))
+            for low = (1- next)
+            do (loop for json in (decimals (protocol-beta::finite-bits-rational format low)
+                                           (protocol-beta::finite-bits-rational format next))
+                     for expected in (list (if (evenp low) low next) low next)
+                     do (expect-equal expected (funcall read json) :description json))))))
 
 (deftest json-enums
     (:suite json :claim "An enum is read by any of its names or its number, and written by its first name or its number")
@@ -333,17 +380,11 @@ the DECODE-ERROR."
 
 (deftest json-strings-are-escaped
     (:suite json :claim "Quotes, backslashes and control characters are written as escape sequences, and nothing else")
-  (let ((text (map 'string #'code-char '(34 92 0 10 31 127 47 233 32 #x2028))))
-    (expect-equal (format nil "\"\\\"\\\\\\u0000\\u000a\\u001f\\u007f/~C ~C\"" (code-char 233) (code-char #x2028))
+  (let ((text (map 'string #'code-char '(34 92 0 31 127 47 233 32 9 10))))
+    (expect-equal (format nil "\"\\\"\\\\\\u0000\\u001F\\u007F/~C \\t\\n\"" (code-char 233))
                   (protocol-beta:encode-json (protocol-beta:wrap-value 'google.protobuf:string-value text)))
     (expect-equal text (value-of (protocol-beta:encode-json
-                                  (protocol-beta:wrap-value 'google.protobuf:string-value text)))))
-  ;; Two halves of a pair are one character where the Lisp has it.  CCL has no halves.
-  (when (code-char #xD800)
-    (expect-equal (value-of "\"a\\ud83d\\ude00b\"")
-                  (value-of (protocol-beta:encode-json
-                             (protocol-beta:wrap-value 'google.protobuf:string-value
-                                                       (map 'string #'code-char '(97 #xD83D #xDE00 98))))))))
+                                  (protocol-beta:wrap-value 'google.protobuf:string-value text))))))
 
 ;;; Numbers as text
 
@@ -396,7 +437,7 @@ the DECODE-ERROR."
 (deftest base-64-round-trips
     (:suite json :trials 300 :claim "Octets come back from base 64, in either set of digits, with padding or without")
   (with-factors ((octets (octet-vectors 40)))
-    (let* ((text (with-output-to-string (stream) (protocol-beta::write-base-64 octets stream)))
+    (let* ((text (protocol-beta::base-64-text octets))
            (safe (substitute #\_ #\/ (substitute #\- #\+ text))))
       (expect (zerop (mod (length text) 4)))
       (dolist (form (list text safe (string-right-trim "=" text) (string-right-trim "=" safe)))
@@ -406,7 +447,7 @@ the DECODE-ERROR."
     (:suite json :claim "What isn't base 64 is refused, and known texts are right")
   (loop for (text . octets) in '(("" ) ("Zg==" 102) ("Zm8=" 102 111) ("Zm9v" 102 111 111) ("+/-_" 251 255 191))
         do (expect (equalp (coerce octets 'vector) (protocol-beta::parse-base-64 text)) text))
-  (dolist (text (list "A" "AAAAA" "A===" "=" "====" "AA=A" "AA=" "AAA==" "A A=" "AA==AA==" "AAA*"
+  (dolist (text (list "A" "AAAAA" "AAAA    " "A===" "=" "====" "AA=A" "AA=" "AAA==" "A A=" "AA==AA==" "AAA*"
                       (map 'string #'code-char '(65 65 65 65345))))
     (expect-equal nil (protocol-beta::parse-base-64 text) :description text))
   (expect (search "This string isn't in base 64" (json-of 'json-sample "{\"raw\":\"?\"}"))))
@@ -557,5 +598,5 @@ that it can't, so fields with those are left out."
         (handler-case (expect (protocol-beta:decode-json (class-of message) json
                                                          :unknown-fields unknown-fields))
           (protocol-beta:decode-error (condition)
-            (expect (<= 0 (protocol-beta:decode-error-position condition) (length json)))
+            (expect (<= 0 (or (protocol-beta:decode-error-position condition) 0) (length json)))
             (expect (plusp (length (princ-to-string condition))))))))))

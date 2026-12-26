@@ -19,7 +19,7 @@ comes next.
 | [Well-known types](well-known.md) | Times, durations, JSON values and the rest of Google's own types |
 | [JSON](json.md) | Messages as JSON |
 | [The text format](text-format.md) | Messages as text for people to read and write |
-| [Streams](streams.md) | Messages, as octets or text, from and to files and connections |
+| [Streams](streams.md) | Messages, as octets, JSON or text, from and to files and connections |
 | [Schemas](schemas.md) | Classes from `.proto` files, as a program runs or when it is built, and which files are accepted |
 | [Input from strangers](strangers.md) | What decoding guards against, and what is left to you |
 | [Choosing a library](choosing.md) | When cl-protobufs is the better choice |

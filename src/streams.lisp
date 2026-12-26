@@ -119,7 +119,7 @@ ENCODE-MESSAGE.  After an error, nothing has been written."
     (write-sequence octets stream)
     message))
 
-;;; The text format
+;;; JSON and the text format
 
 (defun read-stream-text (stream max-size)
   "Everything up to the end of STREAM, a character input stream, as a string of at most
@@ -127,6 +127,17 @@ MAX-SIZE characters, unless that is NIL."
   (multiple-value-bind (characters end)
       (read-elements stream 'character nil (check-size-limit max-size))
     (subseq characters 0 end)))
+
+(defun read-json (class stream &key (max-size +default-max-size+) (max-depth +default-max-depth+)
+                                    (unknown-fields :error) (check-required t))
+  "The message of CLASS, a message class or its name, that the characters up to the end of
+STREAM, a character input stream, stand for in Google's ProtoJSON format.  MAX-SIZE is the
+most characters to read, or NIL for no limit.  The other arguments, and the errors, are
+those of DECODE-JSON."
+  (let ((class (find-message-class class)))
+    (decode-json class (read-stream-text stream max-size)
+                 :max-size nil :max-depth max-depth :unknown-fields unknown-fields
+                 :check-required check-required)))
 
 (defun read-text (class stream &key (max-size +default-max-size+) (max-depth +default-max-depth+)
                                     (unknown-fields :error) (check-required t))
@@ -138,6 +149,17 @@ DECODE-TEXT."
     (decode-text class (read-stream-text stream max-size)
                  :max-size nil :max-depth max-depth :unknown-fields unknown-fields
                  :check-required check-required)))
+
+(defun write-json (message stream &key (max-depth +default-max-depth+) (check-required t)
+                                       defaults numeric-enums schema-names)
+  "Write MESSAGE to STREAM, a character output stream, as JSON, and return it.  The other
+arguments, and the errors, are those of ENCODE-JSON.  After an error, nothing has been
+written."
+  (write-string (encode-json message :max-depth max-depth :check-required check-required
+                                     :defaults defaults :numeric-enums numeric-enums
+                                     :schema-names schema-names)
+                stream)
+  message)
 
 (defun write-text (message stream &key (max-depth +default-max-depth+) (check-required t)
                                        single-line unknown-fields)

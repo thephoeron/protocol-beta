@@ -40,7 +40,19 @@ whichever way the value is held.
 
 ## Text
 
-A `string` field holds a string, and is read and written as strict UTF-8: no
-overlong forms and no encoded surrogates. On a Lisp whose characters stop at 16
-bits (ABCL and CMUCL), a character above U+FFFF is held as a surrogate pair, as
-is usual there, and is written as the one character it stands for.
+A `string` field holds a string, and is read and written as strict UTF-8 by
+[babel][]: no overlong forms and no encoded surrogates. A string that holds half
+of a surrogate pair, or a whole one, isn't written: that signals an
+[`encode-error`](conditions.md#encode-error).
+
+ABCL and CMUCL have no characters above U+FFFF, which leaves out emoji among
+others. There, text with one signals
+[`unsupported-character`](conditions.md#unsupported-character), or is read as
+octets where the field [doesn't verify its text](messages.md#text-that-isnt-utf-8).
+It is never read as another character.
+
+On ABCL, babel's code for UTF-8 runs uncompiled, and slowly: 1 MB of text took 35
+seconds to decode, where SBCL took 0.02. If strangers send you messages there,
+choose a small [`max-size`](strangers.md#what-is-left-to-you).
+
+[babel]: https://github.com/cl-babel/babel

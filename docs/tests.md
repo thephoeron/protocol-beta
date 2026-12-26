@@ -10,7 +10,7 @@ to put the rate of failure below 1 in 100 with 95% confidence.
 (asdf:test-system "protocol-beta")
 ```
 
-It runs on seven Lisps in GitHub Actions. These scripts do the rest, each run
+It runs on six Lisps in GitHub Actions. These scripts do the rest, each run
 from the repository's root:
 
 - `t/tools/run-tests.lisp` runs the suite in any Lisp, as a script. On
@@ -46,7 +46,9 @@ use.
 
 The answers that the runner accepted are saved with their requests in
 `t/data/conformance/requests.bin`. The test suite sends those requests again on
-every Lisp, where the answers have to be the same octets.
+every Lisp, where the answers have to be the same octets. ABCL and CMUCL refuse 36
+of the 6,727 instead, because those have a character above U+FFFF, which
+[these Lisps lack](values.md#text).
 
 To run the runner by hand, build it with `.github/ci/build-conformance-runner.sh`
 and give it to `.github/ci/run-conformance.sh`.
@@ -59,12 +61,15 @@ Every branch is taken on SBCL but these:
   CLISP takes it.
 - `value-bits` with an infinity or NaN and no access to a float's bits. Only
   ECL takes it.
+- A schema with a character above U+FFFF, in a Lisp that has none. Only ABCL and
+  CMUCL refuse one, in `scan-unicode-escape` and `parse-characters`.
 - `read-file-octets` finding fewer octets than the file's size, which takes a
   file that shrinks while it is read.
 - `find-in-directory` with a name that its Lisp takes for a wild pathname, such as
-  `*.proto`. SBCL and CMUCL take none for one; the other five take this branch.
-- `write-code` with a character that the Lisp has no code for. Only ABCL and CMUCL,
-  whose characters stop at 16 bits, take it.
+  `*.proto`. SBCL and CMUCL take none for one; the other four take this branch.
+- `write-code`, which writes the character of an escape sequence, and
+  `check-json-escape` with a character above U+FFFF, in a Lisp that has none. Only
+  ABCL and CMUCL refuse one.
 
 sb-cover also lists some lines that are not branches: the types of structure
 slots, and the lambda lists of functions whose keyword arguments have constants

@@ -8,13 +8,17 @@
 ;;; What reading JSON and the text format have in common: a position in a string,
 ;;; the characters there, and errors that say which line and column it is.
 
-(defstruct (text-reader (:include message-reader) (:conc-name reader-) (:copier nil) (:predicate nil)
+(defstruct (value-reader (:include message-reader) (:conc-name reader-) (:copier nil) (:predicate nil)
+                         (:constructor nil))
+  "The options for reading JSON and the text format."
+  (unknown-fields :error :type (member :error :discard) :read-only t)
+  (check-required-p t :read-only t))
+
+(defstruct (text-reader (:include value-reader) (:conc-name reader-) (:copier nil) (:predicate nil)
                         (:constructor %make-text-reader
                             (text end depth-left max-depth unknown-fields check-required-p)))
   "A reader of text."
-  (text "" :type simple-string :read-only t)
-  (unknown-fields :error :type (member :error :discard) :read-only t)
-  (check-required-p t :read-only t))
+  (text "" :type simple-string :read-only t))
 
 (defmethod place ((reader text-reader))
   "Count the lines up to where READER is."
@@ -28,6 +32,11 @@
 (defun fail-text (reader control &rest arguments)
   "Signal INVALID-TEXT where READER is.  CONTROL and ARGUMENTS say why."
   (fail reader 'invalid-text :reason (apply #'format nil control arguments)))
+
+(defun fail-text-at (reader position control &rest arguments)
+  "Signal INVALID-TEXT at POSITION, where something that READER has read starts."
+  (setf (reader-position reader) position)
+  (apply #'fail-text reader control arguments))
 
 (defun make-text-reader (text &key (max-size +default-max-size+) (max-depth +default-max-depth+)
                                    (unknown-fields :error) (check-required t))
@@ -43,8 +52,9 @@ CHECK-REQUIRED are as for DECODE-JSON."
   (let ((string (if (stringp text)
                     (coerce text 'simple-string)
                     (let ((octets (coerce-octets text)))
-                      (multiple-value-bind (string wrong) (decode-utf-8 octets 0 (length octets))
-                        (or string (error 'invalid-utf-8 :position wrong)))))))
+                      (multiple-value-bind (string problem position)
+                          (decode-utf-8 octets 0 (length octets))
+                        (or string (error problem :position position)))))))
     (%make-text-reader string (length string) max-depth max-depth unknown-fields check-required)))
 
 (defun next-char (reader)
@@ -88,25 +98,18 @@ other scripts in DIGIT-CHAR-P."
        (< (char-code char) 128)
        (digit-char-p char 16)))
 
-(defun whole-surrogates-p (string)
-  "True if every surrogate in STRING is half of a pair."
-  (loop with end = (length string)
-        for index = (position-if (lambda (char) (<= #xD800 (char-code char) #xDFFF)) string)
-          then (position-if (lambda (char) (<= #xD800 (char-code char) #xDFFF)) string
-                            :start (+ index 2))
-        while index
-        always (and (< (char-code (char string index)) #xDC00)
-                    (< (1+ index) end)
-                    (<= #xDC00 (char-code (char string (1+ index))) #xDFFF))))
+(defun check-characters (reader string)
+  "STRING, which READER has read.  Signals INVALID-TEXT if it holds a surrogate."
+  (when (find-if #'surrogate-p string)
+    (fail-text reader "This string holds half of a surrogate pair"))
+  string)
 
-(defun write-code (code stream)
-  "Write the character with the code point CODE, as a surrogate pair if this Lisp has
-no such character."
-  (if (< code char-code-limit)
-      (write-char (code-char code) stream)
-      (multiple-value-bind (high low) (floor (- code #x10000) #x400)
-        (write-char (code-char (+ #xD800 high)) stream)
-        (write-char (code-char (+ #xDC00 low)) stream))))
+(defun write-code (reader code stream)
+  "Write the character with the code point CODE, which READER has read, to STREAM.  Signals
+UNSUPPORTED-CHARACTER if this Lisp has no such character."
+  (unless (< code char-code-limit)
+    (fail reader 'unsupported-character))
+  (write-char (code-char code) stream))
 
 ;;; Numbers
 

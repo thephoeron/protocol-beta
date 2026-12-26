@@ -318,4 +318,5 @@ Unsets the extension `name` of `message`.
 
 A `string` field that verifies its text, as in proto3, refuses octets that aren't
 UTF-8, both ways. proto2 doesn't verify, so there such text is read as a vector
-of octets, which is written back unchanged. `strict-utf-8` makes it an error.
+of octets, which is written back unchanged. `strict-utf-8` makes it an error. The
+same goes for UTF-8 with [characters that ABCL and CMUCL lack](values.md#text).

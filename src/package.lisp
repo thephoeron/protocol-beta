@@ -21,6 +21,7 @@
            #:invalid-varint
            #:invalid-tag
            #:invalid-utf-8
+           #:unsupported-character
            #:limit-exceeded
            #:limit-exceeded-limit
            #:limit-exceeded-kind
@@ -72,7 +73,9 @@
            #:write-message
            #:read-delimited-message
            #:write-delimited-message
+           #:read-json
            #:read-text
+           #:write-json
            #:write-text
            ;; Enums
            #:ensure-enum

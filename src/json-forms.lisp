@@ -11,61 +11,22 @@
 
 ;;; Base 64
 
-(defparameter *base-64-digits* "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-  "The digits of base 64, in order.")
-
-(defparameter *base-64-weights*
-  (let ((weights (make-array 128 :initial-element nil)))
-    (loop for char across *base-64-digits*
-          for weight from 0
-          do (setf (aref weights (char-code char)) weight))
-    ;; The digits that are safe in a URL
-    (setf (aref weights (char-code #\-)) 62
-          (aref weights (char-code #\_)) 63)
-    weights)
-  "The value of each ASCII character as a digit of base 64, or NIL.")
-
-(defun write-base-64 (octets stream)
-  "Write OCTETS, a vector, in base 64 with padding."
-  (loop with length = (length octets)
-        for start from 0 below length by 3
-        for count = (min 3 (- length start))
-        for bits = (loop for index from 0 below 3
-                         sum (if (< index count)
-                                 (ash (aref octets (+ start index)) (- 16 (* 8 index)))
-                                 0))
-        do (loop for index from 0 below 4
-                 do (write-char (if (<= index count)
-                                    (char *base-64-digits* (ldb (byte 6 (- 18 (* 6 index))) bits))
-                                    #\=)
-                                stream))))
+(defun base-64-text (octets)
+  "OCTETS, a vector, in base 64 with padding."
+  (cl-base64:usb8-array-to-base64-string (coerce-octets octets)))
 
 (defun parse-base-64 (string)
   "The octets that STRING encodes in base 64, with either set of digits, and with or
 without padding."
-  (let* ((length (length string))
-         (end (if (zerop (mod length 4))
-                  (- length (loop for index from (1- length) downto (max 0 (- length 2))
-                                  while (char= (char string index) #\=)
-                                  count t))
-                  length))
-         (bits 0)
-         (bit-count 0)
-         (octets (make-array (floor (* 3 end) 4) :element-type 'octet))
-         (position 0))
-    (unless (= (mod end 4) 1)
-      (loop for index from 0 below end
-            do (let* ((code (char-code (char string index)))
-                      (weight (and (< code 128) (aref *base-64-weights* code))))
-                 (unless weight
-                   (return-from parse-base-64 nil))
-                 (setf bits (logior (ash (ldb (byte 6 0) bits) 6) weight))
-                 (incf bit-count 6)
-                 (when (>= bit-count 8)
-                   (decf bit-count 8)
-                   (setf (aref octets position) (ldb (byte 8 bit-count) bits))
-                   (incf position))))
-      octets)))
+  (let ((missing (mod (- (length string)) 4)))
+    ;; Padding is all there or not at all.
+    (unless (and (plusp missing) (find #\= string))
+      (handler-case (cl-base64:base64-string-to-usb8-array
+                     (concatenate 'simple-string
+                                  (substitute #\+ #\- (substitute #\/ #\_ string))
+                                  (make-string missing :initial-element #\=))
+                     :whitespace :error)
+        (cl-base64:base64-error () nil)))))
 
 ;;; Parts of times
 

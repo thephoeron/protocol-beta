@@ -241,7 +241,15 @@ extend Line { optional bytes note = 5 [default = 'a\\0']; }
       (expect (search "(defclass pb-test.wa:a " text))
       (expect (search "'#:pb-test.wb" text))
       (expect (not (search "(defclass pb-test.wb:b " text)))
-      (expect (not (search "pb-test.wc" text))))))
+      (expect (not (search "pb-test.wc" text)))))
+  (expect-equal '("a.proto" "b.proto" "d.proto" "c.proto")
+                (third (multiple-value-list
+                        (protocol-beta:schema-source
+                         "a.proto" :sources '(("a.proto" "package pb_test.xa; import 'b.proto'; import 'c.proto';")
+                                              ("b.proto" "package pb_test.xb; import 'd.proto';")
+                                              ("c.proto" "package pb_test.xc; import 'd.proto';")
+                                              ("d.proto" "package pb_test.xd;")))))
+                :description "a file that two others import"))
 
 ;;; Systems
 

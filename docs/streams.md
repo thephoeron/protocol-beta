@@ -1,7 +1,8 @@
 # Streams
 
 A file or a connection gives messages as a stream. These functions read a message from
-one and write one to it, in the binary format and in [the text format](text-format.md).
+one and write one to it, in the binary format, in [JSON](json.md) and in
+[the text format](text-format.md).
 
 ```lisp
 (defclass reading (message)
@@ -10,8 +11,8 @@ one and write one to it, in the binary format and in [the text format](text-form
   (:metaclass message-class))
 
 (with-output-to-string (stream)
-  (write-text (make-instance 'reading :sensor "roof" :value 21.5d0) stream :single-line t))
-=> "sensor: \"roof\" value: 21.5"
+  (write-json (make-instance 'reading :sensor "roof" :value 21.5d0) stream))
+=> "{\"sensor\":\"roof\",\"value\":21.5}"
 
 (with-input-from-string (stream "sensor: 'cellar' value: 12")
   (sensor (read-text 'reading stream)))
@@ -25,7 +26,7 @@ that can't be encoded leaves nothing in the stream.
 
 The binary functions take a stream of octets, opened with
 `:element-type '(unsigned-byte 8)`, and the others a stream of characters. Give that the
-external format UTF-8, which is what the text format is written in elsewhere.
+external format UTF-8, which is what JSON and the text format are written in elsewhere.
 None of them closes the stream. An error's position counts from the start of the message.
 
 ## One message
@@ -101,10 +102,29 @@ message, so you can go on. After `truncated-input`, or a length that is over
 Writes the length of `message` and then its octets to `stream`. The options and errors
 are those of [`encode-message`](messages.md#encode-message).
 
-## The text format
+## JSON and the text format
 
-A message in the text format has no end of its own, so it is read up to the end of the
-stream.
+Both are read up to the end of the stream. For a stream with a JSON value on each line,
+read a line and give it to [`decode-json`](json.md#decode-json).
+
+### `read-json`
+
+**Kind:** function.
+
+**Syntax:** `read-json class stream &key max-size max-depth unknown-fields check-required` → `message`
+
+Returns the message of `class` that the characters of `stream` stand for in JSON.
+`max-size` is the most characters to read, 64 Mi by default. The options and errors are
+those of [`decode-json`](json.md#decode-json).
+
+### `write-json`
+
+**Kind:** function.
+
+**Syntax:** `write-json message stream &key max-depth check-required defaults numeric-enums schema-names` → `message`
+
+Writes `message` to `stream` as JSON. The options and errors are those of
+[`encode-json`](json.md#encode-json).
 
 ### `read-text`
 
@@ -113,8 +133,8 @@ stream.
 **Syntax:** `read-text class stream &key max-size max-depth unknown-fields check-required` → `message`
 
 Returns the message of `class` that the characters of `stream` stand for in the text
-format. `max-size` is the most characters to read, 64 Mi by default. The options and
-errors are those of [`decode-text`](text-format.md#decode-text).
+format. The options and errors are those of [`decode-text`](text-format.md#decode-text),
+and `max-size` is as for `read-json`.
 
 ### `write-text`
 

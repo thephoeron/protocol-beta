@@ -64,4 +64,9 @@ taken, and the unexecuted lines inside functions."
                (setf start end)
                (format t "~&~A~%" (plain-text (uiop:frob-substrings row '("</td><td>") " | ")))
                (print-gaps (merge-pathnames (concatenate 'string page ".html") directory) name))))
+  ;; The compiled files count what runs, which makes them slow.  They are deleted, so that
+  ;; the next program to load PROTOCOL-BETA doesn't get them.
+  (dolist (file (asdf:required-components "protocol-beta" :other-systems nil
+                                                          :component-type 'asdf:cl-source-file))
+    (mapc #'uiop:delete-file-if-exists (asdf:output-files 'asdf:compile-op file)))
   (uiop:quit (if (cl-falsify:report-passed-p report) 0 1)))

@@ -75,27 +75,30 @@
  ("zigzag is off by one for negative integers" "writer"
   "(1- (* -2 value))" "(* -2 value)"
   zigzag-known-answers signed-integers-round-trip)
- ("two octets of UTF-8 get the wrong lead" "writer"
-  "(2 (logior #xC0 (ash code -6)))" "(2 (logior #xC0 (ash code -7)))"
-  known-text text-round-trips)
  ("half a surrogate pair is written" "writer"
-  "(unless code" "(unless (or code (setf code 63 start (1- end)))"
-  surrogate-pairs)
- ("overlong forms are read" "text"
-  "((< lead #xC2) nil)" "((< lead #xC0) nil)"
-  invalid-text)
- ("surrogates are read" "text"
-  "(if (= lead #xED) #x9F #xBF)" "#xBF"
-  invalid-text)
- ("code points above U+10FFFF are read" "text"
-  "(if (= lead #xF4) #x8F #xBF)" "#xBF"
-  invalid-text)
- ("a sequence may run past the end" "text"
-  "(< index end)" "(< index (length octets))"
+  "(when surrogate" "(when nil"
+  surrogates)
+ ("only the first half of a pair is a surrogate" "text"
+  "(<= #xD800 (char-code char) #xDFFF)" "(<= #xD800 (char-code char) #xDBFF)"
+  surrogates)
+ ("the last surrogate isn't one" "text"
+  "(<= #xD800 (char-code char) #xDFFF)" "(<= #xD800 (char-code char) #xDFFE)"
+  surrogates)
+ ("all of the vector is text" "text"
+  "octets :start start :end end" "octets :start start"
   text-inside-a-vector)
- ("surrogate pairs are split a bit off" "text"
-  "(ash (- code #x10000) -10)" "(ash code -10)"
-  surrogate-pairs)
+ ("a character that a Lisp doesn't have is read" "text"
+  "(and narrow (wide-character-position octets start end))" "nil"
+  characters-a-lisp-does-not-have)
+ ("U+FFFF is above U+FFFF" "text"
+  "#xF0)" "#xEF)"
+  characters-a-lisp-does-not-have)
+ ("what comes before the text counts" "text"
+  "(wide-character-position octets start end))))" "(wide-character-position octets 0 end))))"
+  characters-a-lisp-does-not-have)
+ ("text starts with a byte order mark" "text"
+  ":use-bom nil" ":use-bom t"
+  known-text text-round-trips)
  ("ties round up" "floats"
   "(digits (round " "(digits (ceiling "
   rounding)
@@ -663,44 +666,6 @@
   "(apply #'decode-message (any-class any) (numbered-value any 2) options)"
   "(progn options (decode-message (any-class any) (numbered-value any 2)))"
   any-holds-a-message)
- ("a trailing comma is allowed" "json-reader"
-  "(funcall function)
-      (skip-blanks reader)
-      (when (take-char-p reader close)"
-  "(unless (next-char-p reader close) (funcall function))
-      (skip-blanks reader)
-      (when (take-char-p reader close)"
-  json-is-strict)
- ("a value may have more after it" "json-reader"
-  "(when (skip-blanks reader)
-    (fail-text" "(when nil
-    (fail-text"
-  json-is-strict)
- ("a control character is allowed in a string" "json-reader"
-  "(< (char-code char) 32)" "nil"
-  json-is-strict)
- ("a number may start with a zero" "json-reader"
-  "(and (char= (char text whole) #\\0) (> whole-end (1+ whole)))" "nil"
-  json-is-strict)
- ("a number may end in its point" "json-reader"
-  "(and (/= fraction whole-end) (= fraction fraction-end))" "nil"
-  json-is-strict)
- ("a number may be of any length" "json-reader"
-  "(> (- (or exponent-end fraction-end) whole) +max-number-length+)" "nil"
-  json-is-strict)
- ("an exponent counts only for its sign" "text-reader"
-  "(max -1000000 (min 1000000 (digits exponent exponent-end)))"
-  "(signum (digits exponent exponent-end))"
-  json-has-limits)
- ("arrays nest without a limit" "json-reader"
-  "(descend reader)" "nil"
-  json-has-limits)
- ("half of a surrogate pair is taken" "json-reader"
-  "(<= #xDC00 low #xDFFF)" "t"
-  json-is-strict)
- ("a surrogate pair stays two characters" "json-reader"
-  "(+ #x10000 (ash (- code #xD800) 10) (- low #xDC00))" "code"
-  json-values-are-read)
  ("the text's size isn't limited" "text-reader"
   "(and max-size (> (length text) max-size))" "nil"
   json-has-limits)
@@ -724,17 +689,6 @@
                     (fail-text reader \"The type ~(~A~) needs an integer\" type))"
   "(setf value (round value))"
   json-numbers)
- ("a number too large for a float is infinite" "decode-json"
-  "(if (and (eq value :infinity) (not special-p)) (expt 10 400) value)" "value"
-  json-has-limits)
- ("null is an element" "decode-json"
-  "(defun read-json-value (reader field)
-  \"Read one value of FIELD.\"
-  (skip-blanks reader)"
-  "(defun read-json-value (reader field)
-  \"Read one value of FIELD.\"
-  (when (read-json-null-p reader) (return-from read-json-value :unknown))"
-  json-null)
  ("null counts as a value" "decode-json"
   "(eq (well-known-kind (field-referent field)) :value)" "t"
   json-null)
@@ -747,32 +701,12 @@
  ("a field is found by the name of an extension" "decode-json"
   "(layout-extension-names layout)" "(layout-schema-names layout)"
   json-fields)
- ("an unknown field is skipped quietly" "decode-json"
-  "((eq (reader-unknown-fields reader) :discard)
-           (skip-json-value reader))" "(t (skip-json-value reader))"
-  json-fields)
  ("an unknown name of an enum is skipped quietly" "decode-json"
   "((eq (reader-unknown-fields reader) :discard) :unknown)" "(t :unknown)"
-  json-enums)
- ("an unknown name of an enum stays in a list" "decode-json"
-  "(unless (eq value :unknown)
-                           (vector-push-extend value values))" "(vector-push-extend value values)"
-  json-enums)
- ("an enum's value in quotes has to be a name" "decode-json"
-  "(eql (length name) (nth-value 1 (parse-json-number name 0 (length name))))" "nil"
   json-enums)
  ("the time isn't checked" "decode-json"
   "(funcall check string seconds nanoseconds)" "nil"
   json-times-are-checked)
- ("an Any's type has to come first" "decode-json"
-  "(t (skip-json-value reader))))))" "(t (ascend reader) (return-from search))))))"
-  json-any)
- ("an Any may have two values" "decode-json"
-  "(and (string= name \"value\") (null message))" "(string= name \"value\")"
-  json-any)
- ("an Any may have two types" "decode-json"
-  "(when type-p" "(when nil"
-  json-any)
  ("a missing required field is fine in JSON" "decode-json"
   "(when check-required" "(when nil"
   json-refuses-wrong-values)
@@ -800,12 +734,6 @@
  ("a short negative duration loses its sign" "json-forms"
   "(or (minusp seconds) (minusp nanoseconds))" "(minusp seconds)"
   json-durations)
- ("a digit too many is taken in base 64" "json-forms"
-  "(unless (= (mod end 4) 1)" "(unless nil"
-  base-64-is-checked)
- ("base 64 has only its first set of digits" "json-forms"
-  "(aref weights (char-code #\\-)) 62" "(aref weights (char-code #\\*)) 62"
-  base-64-round-trips)
  ("a path that wouldn't come back is written" "json-forms"
   "(and (equal path (snake-path camel)) camel)" "camel"
   json-field-masks)
@@ -827,12 +755,6 @@
  ("a small number is written with its zeros" "digits"
   "(< -6 power 1)" "(< -7 power 1)"
   floats-have-the-fewest-digits)
- ("a control character is written as it is" "text-writer"
-  "(or (< code 32) (= code 127))" "(= code 127)"
-  json-strings-are-escaped)
- ("a surrogate alone is written" "text-writer"
-  "(unless (whole-surrogates-p string)" "(unless t"
-  json-refuses-wrong-values)
  ("an integer of 64 bits has no quotes" "encode-json"
   "(member type '(:int64 :uint64 :sint64 :fixed64 :sfixed64))" "(member type '(:uint64 :sint64 :fixed64 :sfixed64 :int32))"
   json-fields)
@@ -850,9 +772,6 @@
                           (declare (ignore writer))"
   "(funcall (lambda ()"
   json-refuses-wrong-values)
- ("an Any inside an Any loses its form" "encode-json"
-  "(cond ((json-kind (class-of packed))" "(cond (nil"
-  json-any)
  ;; The text format
  ("a comment goes on past its line" "text-forms"
   "(position #\\Newline (reader-text reader)
@@ -953,16 +872,6 @@
   "(t (flush-characters reader parts)
            (vector-push-extend" "(t (unless (string-parts-octets parts) (flush-characters reader parts))
            (vector-push-extend"
-  text-strings)
- ("a string that isn't UTF-8 is never kept" "decode-text"
-  "(verify-p
-           (setf" "(t
-           (setf"
-  text-strings)
- ("a string that isn't UTF-8 is always kept" "decode-text"
-  "(verify-p
-           (setf" "(nil
-           (setf"
   text-strings)
  ("one kind of bracket closes the other" "decode-text"
   "(#\\< #\\>)" "(#\\< #\\})"
@@ -1251,3 +1160,125 @@
  ("text keeps the unused end of the vector" "streams"
   "(subseq characters 0 end)" "characters"
   text-on-streams))
+ ("invalid UTF-8 is replaced" "text"
+  ":encoding :utf-8 :errorp t))" ":encoding :utf-8 :errorp nil))"
+  invalid-text random-octets-as-text)
+ ("an exponent counts only for its sign" "text-reader"
+  "(max -1000000 (min 1000000 (digits exponent exponent-end)))"
+  "(signum (digits exponent exponent-end))"
+  text-reals)
+ ("a string that a Lisp has none for is never kept" "decode-text"
+  "(verify-p
+                 (setf" "(t
+                 (setf"
+  text-strings)
+ ("a string that a Lisp has none for is always kept" "decode-text"
+  "(verify-p
+                 (setf" "(nil
+                 (setf"
+  text-strings)
+ ("a \\u escape may have fewer digits" "json-reader"
+  "(+ start 4)
+                 for" "(+ start 3)
+                 for"
+  what-shasht-would-misread)
+ ("half of a surrogate pair goes to shasht" "json-reader"
+  "((not (and (< (code (+ position 2)) #xDC00)" "((not (or t (< (code (+ position 2)) #xDC00)"
+  what-shasht-would-misread)
+ ("any escape sequence is the second half of a pair" "json-reader"
+  "(<= #xDC00 (code (+ position 8)) #xDFFF)" "(code (+ position 8))"
+  what-shasht-would-misread)
+ ("an escaped backslash starts an escape sequence" "json-reader"
+  "((not (escape-p position)) (+ position 2))" "((not (escape-p position)) (+ position 1))"
+  what-shasht-would-misread)
+ ("a number may be of any length" "json-reader"
+  "(> (- end position) +max-number-length+)" "nil"
+  what-shasht-would-misread)
+ ("an exponent may be of any length" "json-reader"
+  "+max-exponent-digits+)))" "1000)))"
+  what-shasht-would-misread)
+ ("the zeros of an exponent count" "json-reader"
+  "(find char \"+-0\")" "(find char \"+-\")"
+  what-shasht-would-misread)
+ ("long numbers are refused in strings" "json-reader"
+  "(quoted-p (incf position))" "((and quoted-p (not (ascii-digit-p char))) (incf position))"
+  what-shasht-would-misread)
+ ("other scripts are refused in strings" "json-reader"
+  "(setf quoted-p (not quoted-p))" "(setf quoted-p nil)"
+  what-shasht-would-misread)
+ ("digits of other scripts go to shasht" "json-reader"
+  "((< (char-code char) 128) (incf position))" "(t (incf position))"
+  what-shasht-would-misread)
+ ("a surrogate goes to shasht" "json-reader"
+  "(when surrogate" "(when nil"
+  what-shasht-would-misread)
+ ("a value may have more after it" "json-reader"
+  ":single-value t" ":single-value nil"
+  json-is-strict)
+ ("arrays nest without a limit" "json-reader"
+  ":level (reader-max-depth reader)" ":level nil"
+  json-has-limits)
+ ("floats are read inexactly" "json-reader"
+  "'rational
+                           :length" "'single-float
+                           :length"
+  json-numbers)
+ ("the character at fault is the next one" "json-reader"
+  "(if (or char (plusp left)) 1 0)" "0"
+  json-is-strict)
+ ("the end is taken for its last character" "json-reader"
+  "(if (or char (plusp left)) 1 0)" "1"
+  json-is-strict)
+ ("a number in quotes may have white space" "json-reader"
+  "(or (ascii-digit-p (char string 0)) (char= (char string 0) #\\-))
+               (ascii-digit-p (char string (1- end)))" "t"
+  json-numbers)
+ ("null is an element" "decode-json"
+  "(unless (eq value :unknown)
+                 (vector-push-extend value values))" "(unless (eq element :null)
+                 (vector-push-extend value values))"
+  json-enums)
+ ("an unknown field is skipped quietly" "decode-json"
+  "((not (eq (reader-unknown-fields reader) :discard))" "(nil"
+  json-fields)
+ ("an enum's value in quotes has to be a name" "decode-json"
+  "((stringp value) (number-in value))" "((stringp value) nil)"
+  json-enums)
+ ("an Any may have two types" "decode-json"
+  "((rest types)" "(nil"
+  json-any)
+ ("an Any may have two values" "decode-json"
+  "(or (rest members) (string/=" "(or (string/="
+  json-any)
+ ("some of the padding may be missing" "json-forms"
+  "(and (plusp missing) (find #\\= string))" "nil"
+  base-64-is-checked)
+ ("base 64 has only its first set of digits" "json-forms"
+  "(substitute #\\+ #\\- " "(substitute #\\+ #\\* "
+  base-64-round-trips)
+ ("base 64 may have white space" "json-forms"
+  ":whitespace :error" ":whitespace :ignore"
+  base-64-is-checked)
+ ("a surrogate alone is written in JSON" "encode-json"
+  "(when (find-if #'surrogate-p value)" "(when nil"
+  json-refuses-wrong-values)
+ ("a surrogate alone is written in the text format" "encode-text"
+  "(when (find-if #'surrogate-p string)" "(when nil"
+  text-refuses-wrong-values)
+ ("a control character is written as it is" "encode-text"
+  "(or (< code 32) (= code 127))" "(= code 127)"
+  text-strings-are-escaped)
+ ("an Any inside an Any loses its form" "encode-json"
+  "(if (json-kind (class-of packed))" "(if nil"
+  json-any)
+ ("a place that isn't known is said to be one" "conditions"
+  "((decode-error-position condition)
+" "(t
+"
+  json-values-are-read)
+ ("a digit too many is taken in base 64" "json-forms"
+  "(cl-base64:base64-error () nil)" "(cl-base64:base64-error () (vector))"
+  base-64-is-checked)
+ ("a decimal is rounded down" "floats"
+  "(digits (round (* magnitude" "(digits (floor (* magnitude"
+  json-decimals-are-rounded-to-the-nearest))

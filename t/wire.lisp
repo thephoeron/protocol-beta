@@ -257,7 +257,8 @@
                                (protocol-beta:truncated-input "The input ends inside a value at octet 7 in field a.b.")
                                (protocol-beta:invalid-varint "A variable-length integer has more than 64 bits at octet 7 in field a.b.")
                                (protocol-beta:invalid-tag "Invalid field tag at octet 7 in field a.b.")
-                               (protocol-beta:invalid-utf-8 "A string is not valid UTF-8 at octet 7 in field a.b."))
+                               (protocol-beta:invalid-utf-8 "A string is not valid UTF-8 at octet 7 in field a.b.")
+                               (protocol-beta:unsupported-character "This Lisp has no characters above U+FFFF, and there is one at octet 7 in field a.b."))
           do (expect-equal text (report (make-condition type :position 7 :path '(a b)))))
     (expect-equal "The input exceeds the depth limit of 100 at octet 0."
                   (report (make-condition 'protocol-beta:limit-exceeded

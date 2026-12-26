@@ -22,11 +22,6 @@ end."
                  (t (return))))
   (next-char reader))
 
-(defun fail-text-at (reader position control &rest arguments)
-  "Signal INVALID-TEXT at POSITION, where something that READER has read starts."
-  (setf (reader-position reader) position)
-  (apply #'fail-text reader control arguments))
-
 (defun read-word (reader)
   "Step over a word: a letter or an underscore, and the letters, digits and underscores
 after it.  Returns it, or NIL if READER isn't at one."
@@ -130,10 +125,7 @@ far, and after them CHARACTERS, a stream."
 
 (defun finish-characters (reader parts)
   "The characters that PARTS has, which it has no more after that."
-  (let ((string (get-output-stream-string (string-parts-characters parts))))
-    (unless (whole-surrogates-p string)
-      (fail-text reader "This string holds half of a surrogate pair"))
-    string))
+  (check-characters reader (get-output-stream-string (string-parts-characters parts))))
 
 (defun flush-characters (reader parts)
   "Make octets of the characters that PARTS has."
@@ -178,7 +170,7 @@ far, and after them CHARACTERS, a stream."
                   (code (read-digits reader 16 digits digits)))
              (when (or (<= #xD800 code #xDFFF) (> code #x10FFFF))
                (fail-text-at reader start "U+~4,'0X isn't a character" code))
-             (write-code code (string-parts-characters parts))))
+             (write-code reader code (string-parts-characters parts))))
           ((and char (digit-char-p char 8) (< (char-code char) 128))
            (add-octet reader parts (logand (read-digits reader 8 1 3) #xFF)))
           (t (fail-text reader "Expected an escape sequence but found ~A" (char-text char))))))

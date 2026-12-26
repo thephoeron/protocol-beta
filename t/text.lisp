@@ -4,21 +4,22 @@
 ;;;; Released under the MIT License. See protocol-beta/LICENSE for more information.
 (in-package #:protocol-beta-test)
 
-;;; Strings are described by lists of code points, so that the tests say the
-;;; same on a Lisp whose characters stop at 16 bits.
+;;; Strings are described by lists of code points.  Some have characters that not
+;;; every Lisp has: ABCL and CMUCL stop at U+FFFF.
 
 (defun code-points-string (codes)
-  "The string this Lisp uses for the list of code points CODES."
-  (with-output-to-string (out nil :element-type 'character)
-    (dolist (code codes)
-      (if (< code char-code-limit)
-          (write-char (code-char code) out)
-          (progn (write-char (code-char (+ #xD800 (ash (- code #x10000) -10))) out)
-                 (write-char (code-char (+ #xDC00 (logand code #x3FF))) out))))))
+  "The string of the characters whose code points are CODES, or NIL if this Lisp doesn't
+have them all."
+  (when (every (lambda (code) (< code char-code-limit)) codes)
+    (map 'string #'code-char codes)))
 
 (defun decode (octets &rest more)
-  "OCTETS as a string, or NIL and the index where they go wrong."
+  "OCTETS as a string, or NIL, why they aren't one, and where that was found."
   (apply #'protocol-beta::decode-utf-8 octets 0 (length octets) more))
+
+(defun refusal (octets &rest more)
+  "NIL and why OCTETS aren't a string."
+  (subseq (multiple-value-list (apply #'decode octets more)) 0 2))
 
 (defparameter *known-text*
   '((() ())
@@ -29,23 +30,29 @@
     ((#x0) (#x0))
     ((#x7F #x80 #x7FF #x800) (#x7F #xC2 #x80 #xDF #xBF #xE0 #xA0 #x80))
     ((#xD7FF #xE000 #xFFFF) (#xED #x9F #xBF #xEE #x80 #x80 #xEF #xBF #xBF))
+    ((#x41 #x1F601 #x42) (#x41 #xF0 #x9F #x98 #x81 #x42))
     ((#x10000 #x10FFFF) (#xF0 #x90 #x80 #x80 #xF4 #x8F #xBF #xBF)))
   "Lists of code points and their UTF-8, the edges of each length among them.")
 
 (deftest known-text
-    (:suite text :claim "Known characters have their published UTF-8, both ways")
+    (:suite text :claim "Known characters have their published UTF-8, both ways, or are refused where the Lisp doesn't have them")
   (loop for (codes octets) in *known-text*
         for string = (code-points-string codes)
-        do (expect-equal string (decode (apply #'octets octets)))
-           (expect-equal octets (coerce (written #'protocol-beta::write-utf-8 string) 'list))))
+        for vector = (apply #'octets octets)
+        do (cond (string
+                  (expect-equal string (decode vector))
+                  (expect-equal octets (coerce (written #'protocol-beta::write-utf-8 string) 'list)))
+                 (t
+                  (expect-equal '(nil protocol-beta:unsupported-character) (refusal vector))))))
 
 (defun code-points (maximum-length)
-  "A generator of lists of code points that UTF-8 can hold, all four sizes alike."
+  "A generator of lists of code points that UTF-8 and this Lisp can hold, all sizes alike."
   (make-generator
    (lambda (prng)
      (loop repeat (prng-below prng (1+ maximum-length))
-           collect (let ((code (prng-below prng (aref #(#x80 #x800 #x10000 #x110000)
-                                                      (prng-below prng 4)))))
+           collect (let ((code (prng-below prng (min char-code-limit
+                                                     (aref #(#x80 #x800 #x10000 #x110000)
+                                                           (prng-below prng 4))))))
                      (if (<= #xD800 code #xDFFF) (- code #x800) code))))
    "lists of code points"))
 
@@ -66,25 +73,37 @@
   "Octets that aren't UTF-8: stray, overlong, cut short, surrogates, too large.")
 
 (deftest invalid-text
-    (:suite text :claim "Invalid UTF-8 is refused, at the first octet of the bad sequence")
+    (:suite text :claim "Invalid UTF-8 is refused, whether it comes first or later")
   (dolist (octets *invalid-text*)
-    (expect-values '(nil 0) (decode (apply #'octets octets)))
-    (expect-values '(nil 2) (decode (apply #'octets #x41 #x42 octets)))
-    (expect-equal nil (read-back #'protocol-beta::read-string (apply #'octets octets) (length octets)))))
+    (dolist (before '(() (#x41 #x42) (#xC3 #xA9)))
+      (let ((vector (apply #'octets (append before octets))))
+        (expect-equal '(nil protocol-beta:invalid-utf-8) (refusal vector))
+        (expect-equal '(nil protocol-beta:invalid-utf-8) (refusal vector t))
+        (expect (<= (length before) (nth-value 2 (decode vector)) (1- (length vector))))
+        (expect-equal nil (read-back #'protocol-beta::read-string vector (length vector)))))))
 
 (deftest text-inside-a-vector
-    (:suite text :claim "A sequence that goes on after the end of the text is cut short, whatever follows")
-  (loop for (nil octets) in *known-text*
-        when octets
-          do (let ((vector (apply #'octets octets)))
-               (loop for end from 1 below (length octets)
-                     do (multiple-value-bind (string wrong)
-                            (protocol-beta::decode-utf-8 vector 0 end)
-                          (expect (or string (< wrong end)))
-                          (when string
-                            (expect-equal (coerce (subseq vector 0 end) 'list)
-                                          (coerce (written #'protocol-beta::write-utf-8 string)
-                                                  'list))))))))
+    (:suite text :claim "A sequence that goes on after the end of the text is refused, whatever follows")
+  (loop for (nil octets) in '((nil (#xC2 #xA3)) (nil (#xE2 #x82 #xAC)) (nil (#xF0 #x90 #x8D #x88)))
+        for vector = (apply #'octets #x41 octets)
+        do (loop for end from 2 to (length octets)
+                 do (expect-values '(nil protocol-beta:invalid-utf-8 1)
+                                   (protocol-beta::decode-utf-8 vector 0 end)))
+           (expect-equal "A" (protocol-beta::decode-utf-8 vector 0 1))
+           (expect-equal "" (protocol-beta::decode-utf-8 vector 1 1))))
+
+(deftest characters-a-lisp-does-not-have
+    (:suite text :claim "Where characters stop at U+FFFF, octets with one above that are refused, and all others are read")
+  (loop for (codes octets) in *known-text*
+        for vector = (apply #'octets octets)
+        do (if (some (lambda (code) (> code #xFFFF)) codes)
+               (expect-values (list nil 'protocol-beta:unsupported-character
+                                    (position-if (lambda (octet) (>= octet #xF0)) vector))
+                              (decode vector t))
+               (expect-equal (code-points-string codes) (decode vector t))))
+  (let ((octets (octets #xF0 #x90 #x80 #x80 #xEF #xBF #xBF)))
+    (expect-equal (string (code-char #xFFFF)) (protocol-beta::decode-utf-8 octets 4 7 t)))
+  (expect-equal (<= char-code-limit #x10000) protocol-beta::+narrow-characters-p+))
 
 (deftest random-octets-as-text
     (:suite text :trials 300 :evidence (:max-failure-rate 1/100)
@@ -94,16 +113,16 @@
       (expect (or (null string)
                   (equalp input (written #'protocol-beta::write-utf-8 string)))))))
 
-(deftest surrogate-pairs
-    (:suite text :claim "Held as surrogate pairs, characters above U+FFFF read and write the same octets")
-  (let ((octets (octets #x41 #xF0 #x9F #x98 #x81 #x42)))
-    (if (code-char #xD83D)
-        (let ((string (decode octets t)))
-          (expect-equal '(#x41 #xD83D #xDE01 #x42) (map 'list #'char-code string))
-          (expect (equalp octets (written #'protocol-beta::write-utf-8 string)))
-          (dolist (half '((#xD83D) (#xDE01) (#x41 #xDE01) (#xD83D #x41) (#xDE01 #xD83D)))
-            (expect-signals protocol-beta:encode-error
-                (written #'protocol-beta::write-utf-8
-                         (map 'string #'code-char half)))))
-        ;; This Lisp has no characters for surrogates, so none can be written.
-        (expect (> char-code-limit #x10000)))))
+(deftest surrogates
+    (:suite text :claim "A string that holds a surrogate can't be written, even one half beside the other")
+  (dolist (codes '((#xD800) (#xDFFF) (#xD83D #xDE01) (#x41 #xDE01) (#xD83D #x41) (#xDE01 #xD83D)))
+    ;; Some Lisps have no characters for surrogates.
+    (when (every #'code-char codes)
+      (let ((string (map 'string #'code-char codes)))
+        (expect-signals protocol-beta:encode-error
+            (written #'protocol-beta::write-utf-8 string))
+        (expect-signals protocol-beta:encode-error (protocol-beta::string-octets string)))))
+  (expect-equal '(#xED #x9F #xBF #xEE #x80 #x80)
+                (coerce (written #'protocol-beta::write-utf-8
+                                 (code-points-string '(#xD7FF #xE000)))
+                        'list)))

@@ -92,16 +92,17 @@ that starts at START.  It is kept as a field of its own."
                   (:message (if (field-delimited-p field) +group-start+ +length-delimited+)))))))
 
 (defun read-string-field (decoder verify-p)
-  "Read a string.  Returns its octets if they aren't UTF-8 and neither DECODER nor
-VERIFY-P asks for that to be an error."
+  "Read a string.  Returns its octets if this Lisp has no string for them and neither
+DECODER nor VERIFY-P asks for that to be an error."
   (let* ((reader (decoder-reader decoder))
          (start (reader-position reader))
          (length (read-length reader)))
-    (cond ((read-string reader length))
-          ((or verify-p (decoder-strict-utf-8-p decoder))
-           (setf (reader-position reader) start)
-           (fail reader 'invalid-utf-8))
-          (t (read-octets reader length)))))
+    (multiple-value-bind (string problem) (read-string reader length)
+      (cond (string)
+            ((or verify-p (decoder-strict-utf-8-p decoder))
+             (setf (reader-position reader) start)
+             (fail reader problem))
+            (t (read-octets reader length))))))
 
 (defun read-scalar (decoder type verify-p)
   "Read a value of the scalar TYPE."
