@@ -7,8 +7,8 @@ no C++ and no CFFI in the library.
 
 "Beta" is part of the name, not a stage of release.
 
-**Status: pitch only. No code yet.** The pitch is the starting point for
-building the library later with Claude Code.
+**Status: being built.** No release yet. The build plan is worked through
+milestone by milestone, up to version 0.3.0.
 
 - [PITCH.md](PITCH.md): the approved pitch, with the design, scope,
   portability approach, comparison with the existing libraries, assumptions
