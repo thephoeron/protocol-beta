@@ -234,8 +234,8 @@
   (let ((implicit (make-instance 'implicit :number 5)))
     (protocol-beta:merge-message implicit (make-instance 'implicit :number 0))
     (expect-equal 5 (implicit-number implicit)))
-  (expect-signals type-error
-      (protocol-beta:merge-message (make-instance 'sample) (make-instance 'many)))
+  (expect-equal 'sample (handler-case (protocol-beta:merge-message (make-instance 'sample) (make-instance 'many))
+                          (type-error (condition) (type-error-expected-type condition))))
   (expect-signals type-error (protocol-beta:merge-message (make-instance 'sample) nil))
   (expect-signals type-error
       (protocol-beta:merge-message (make-instance 'many) (make-instance 'many :samples '(5))))

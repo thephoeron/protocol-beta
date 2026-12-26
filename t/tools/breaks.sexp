@@ -61,13 +61,13 @@
   "(if (logbitp 63 value)" "(if (logbitp 62 value)"
   signed-integers-at-the-edges)
  ("varints carry eight bits an octet" "writer"
-  "(byte 7 (* 7 index))" "(byte 7 (* 8 index))"
+  "(ash value -7)" "(ash value -8)"
   varint-known-answers varints-round-trip)
  ("growing the buffer loses what was written" "writer"
   "(replace new old :start1 start :start2 (writer-start writer))" "nil"
   writer-grows)
  ("the writer has no size limit" "writer"
-  "(> size (writer-max-size writer))" "(> size (* 2 (writer-max-size writer)))"
+  "(> (+ (writer-size writer) count) max-size)" "(> (+ (writer-size writer) count) (* 2 max-size))"
   writer-limits)
  ("a nested value's length counts what came before" "writer"
   "(- (writer-size writer) before)" "(writer-size writer)"
@@ -115,7 +115,7 @@
   "(not (gethash name by-name))" "name"
   unset-fields-read-as-defaults)
  ("setting a member leaves its siblings" "metaclass"
-  "(slot-makunbound message (field-name other))" "nil"
+  "(unset-field message other)" "nil"
   oneof-members-exclude-each-other classes-made-at-run-time)
  ("setting a member clears every other field" "metaclass"
   "(eq (field-oneof other) (field-oneof field))" "t"
@@ -496,7 +496,7 @@
   broken-items-are-refused)
  ("a second item replaces the first" "decoder"
   "(or (and (field-bound-p message field) (field-value message field))
-                                (make-instance (field-referent field)))" "(make-instance (field-referent field))"
+                                (new-message decoder (field-referent field)))" "(new-message decoder (field-referent field))"
   message-sets-are-read)
  ("the message of an item may run on" "decoder"
   "(call-within reader (- value-end value-start)" "(call-within reader (- (reader-end reader) value-start)"
@@ -1097,7 +1097,7 @@
   "(or (gethash keyword (enum-json-names enum))" "(or nil"
   json-has-its-own-enum-names)
  ("JSON doesn't read its own names" "decode-json"
-  "(gethash name (enum-json-named enum))" "nil"
+  "(gethash value (enum-json-named enum))" "nil"
   json-has-its-own-enum-names)
  ("one name in JSON is read as the last value with it" "enums"
   "(unless (gethash string named)
@@ -1159,7 +1159,7 @@
   streams-of-messages)
  ("text keeps the unused end of the vector" "streams"
   "(subseq characters 0 end)" "characters"
-  text-on-streams))
+  json-and-text-on-streams)
  ("invalid UTF-8 is replaced" "text"
   ":encoding :utf-8 :errorp t))" ":encoding :utf-8 :errorp nil))"
   invalid-text random-octets-as-text)
