@@ -46,8 +46,8 @@ use.
 
 The answers that the runner accepted are saved with their requests in
 `t/data/conformance/requests.bin`. The test suite sends those requests again on
-every Lisp, where the answers have to be the same octets. ABCL and CMUCL refuse 8
-of the 2,864 instead, because those have a character above U+FFFF, which
+every Lisp, where the answers have to be the same octets. ABCL and CMUCL refuse 36
+of the 6,695 instead, because those have a character above U+FFFF, which
 [these Lisps lack](values.md#text).
 
 To run the runner by hand, build it with `.github/ci/build-conformance-runner.sh`

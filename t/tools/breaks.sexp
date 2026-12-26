@@ -1137,5 +1137,5 @@
   "(cl-base64:base64-error () nil)" "(cl-base64:base64-error () (vector))"
   base-64-is-checked)
  ("a decimal is rounded down" "floats"
-  "(round " "(floor "
+  "(digits (round (* magnitude" "(digits (floor (* magnitude"
   json-decimals-are-rounded-to-the-nearest))

@@ -82,7 +82,7 @@ the DECODE-ERROR."
                 (value-of "\"\\\"\\\\\\/\\b\\f\\n\\r\\t\\u00e9\\u20AC\""))
   ;; U+1F600, escaped and as octets
   (let ((octets (octets 34 240 159 152 128 34)))
-    (if (< char-code-limit #x10FFFF)
+    (if (<= char-code-limit #x10000)
         (dolist (json (list "\"\\uD83D\\ude00\"" octets))
           (expect-signals protocol-beta:unsupported-character
               (protocol-beta:decode-json 'google.protobuf:value json)))

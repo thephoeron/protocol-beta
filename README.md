@@ -84,7 +84,7 @@ Quicklisp: [babel][] for UTF-8, [shasht][] for JSON, [cl-base64][] for base 64, 
 - **Portability:** SBCL, CCL, ECL, ABCL, CLISP, CMUCL and LispWorks. See
   [Implementations](#implementations) for what ABCL and CMUCL lack.
 - **Measured correctness:** all 6,695 tests of Google's conformance suite that
-  apply pass on SBCL, and the other Lisps give the same answers, but for XX that
+  apply pass on SBCL, and the other Lisps give the same answers, but for 36 that
   ABCL and CMUCL can't. See
   [docs/tests.md](docs/tests.md#googles-conformance-suite).
 - **Safe decoding by default:** checked bounds, and limits on size and depth. Any

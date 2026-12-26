@@ -34,7 +34,7 @@ shasht may misread; it checks the other ones itself."
                      (escape-p (+ position 6))
                      (<= #xDC00 (code (+ position 8)) #xDFFF)))
            (fail-text-at reader position "This is half of a surrogate pair"))
-          ((< char-code-limit #x10FFFF)
+          (+narrow-characters-p+
            (setf (reader-position reader) position)
            (fail reader 'unsupported-character))
           (t (+ position 12)))))

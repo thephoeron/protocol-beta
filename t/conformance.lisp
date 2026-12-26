@@ -132,9 +132,13 @@ NIL at its end."
   (finish-output stream))
 
 (defun unsupported-p (answer)
-  "True if ANSWER, a ConformanceResponse as octets, says that this Lisp doesn't have a
-character of the request."
-  (search (map 'vector #'char-code "This Lisp has no characters above U+FFFF") answer))
+  "True if ANSWER, a ConformanceResponse as octets, refuses a request because this Lisp
+doesn't have a character of it."
+  (flet ((says-p (name)
+           (search (map 'vector #'char-code name) answer)))
+    (or (says-p "UNSUPPORTED-CHARACTER")
+        ;; A string that proto2 doesn't verify is octets then, which JSON can't show.
+        (and (<= char-code-limit #x10000) (says-p "ENCODE-ERROR")))))
 
 (deftest conformance-requests-replay
     (:suite conformance :claim "Every saved request of Google's conformance suite gets the answer that its runner accepted, but for those with characters that this Lisp doesn't have")
@@ -152,5 +156,5 @@ character of the request."
                         (expect (equalp expected answer)
                                 (format nil "request ~D: ~S" count request))))))
       (expect-equal 0 different)
-      (expect-equal (if (> char-code-limit #x10000) 0 8) unsupported)
+      (expect-equal (if (> char-code-limit #x10000) 0 36) unsupported)
       (expect (> count 2800) (format nil "~D requests" count)))))
