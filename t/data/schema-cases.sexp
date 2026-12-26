@@ -275,6 +275,6 @@
 ;; Custom options named like Google's own
 (("import 'google/protobuf/descriptor.proto'; package my; extend google.protobuf.FieldOptions { optional bool packed = 50000; } message A { optional string a = 1 [(my.packed) = true]; }"))
 (("import 'google/protobuf/descriptor.proto'; package my; extend google.protobuf.MessageOptions { optional int32 features = 50000; optional bool map_entry = 50001; } message A { option (my.features) = 5; option (my.map_entry) = true; }"))
-(("import 'google/protobuf/descriptor.proto'; package my; extend google.protobuf.EnumOptions { optional bool allow_alias = 50000; } enum E { option (my.allow_alias) = true; A = 0; B = 0; }") 1 180 "allow_alias")
+(("import 'google/protobuf/descriptor.proto'; package my; extend google.protobuf.EnumOptions { optional bool allow_alias = 50000; } enum E { option (my.allow_alias) = true; A = 0; B = 0; }") 1 178 "allow_alias")
 (("import 'google/protobuf/descriptor.proto'; package my; extend google.protobuf.EnumOptions { optional bool allow_alias = 50000; } enum E { option (my.allow_alias) = true; A = 0; B = 1; }"))
 )
