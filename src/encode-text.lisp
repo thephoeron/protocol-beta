@@ -17,6 +17,7 @@
                                unknown-fields-p)))
   "A stream of characters and the options of ENCODE-TEXT.  EMPTY-P is true until the message
 being written has a field."
+  (stream nil :type stream :read-only t)
   (single-line-p nil :read-only t)
   (unknown-fields-p nil :read-only t)
   (empty-p t))
@@ -52,6 +53,23 @@ for each message around it."
   (setf (writer-empty-p writer) nil))
 
 ;;; Values
+
+(defun write-quoted (writer string write-control)
+  "Write STRING in quotes.  WRITE-CONTROL, a function of a code and a stream, writes the
+escape sequences of control characters.  Signals an ENCODE-ERROR if STRING holds half of a
+surrogate pair."
+  (when (find-if #'surrogate-p string)
+    (fail-writing writer string "a string holds half of a surrogate pair"))
+  (let ((stream (writer-stream writer)))
+    (write-char #\" stream)
+    (loop for char across string
+          for code = (char-code char)
+          do (cond ((or (char= char #\") (char= char #\\))
+                    (write-char #\\ stream)
+                    (write-char char stream))
+                   ((or (< code 32) (= code 127)) (funcall write-control code stream))
+                   (t (write-char char stream))))
+    (write-char #\" stream)))
 
 (defun write-text-control (code stream)
   "Write the escape sequence for CODE, an octet."

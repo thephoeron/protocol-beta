@@ -163,14 +163,15 @@ more than five octets is refused even where the rest are zeros."
       (incf (reader-position reader) length))))
 
 (defun read-string (reader length)
-  "Read LENGTH octets of UTF-8 as a string.  Returns NIL, and doesn't move, if
-they are not valid UTF-8."
+  "Read LENGTH octets of UTF-8 as a string.  If they hold none, returns NIL and the name of
+the DECODE-ERROR that says why, and doesn't move."
   (require-octets reader length)
-  (let* ((start (reader-position reader))
-         (string (decode-utf-8 (reader-octets reader) start (+ start length))))
-    (when string
-      (incf (reader-position reader) length)
-      string)))
+  (let ((start (reader-position reader)))
+    (multiple-value-bind (string problem)
+        (decode-utf-8 (reader-octets reader) start (+ start length))
+      (when string
+        (incf (reader-position reader) length))
+      (values string problem))))
 
 (defun descend (reader)
   "Count one level of nesting, or signal LIMIT-EXCEEDED if there is none left."

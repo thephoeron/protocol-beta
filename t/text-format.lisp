@@ -339,7 +339,7 @@
              (expect-equal "The required field also is missing at line 1, column 44 in field anything." (text-of text))
              (expect-equal text (text-of text :check-required nil)))
            (let ((json "{\"@type\":\"a/pb_test.Strict\",\"needed\":1}"))
-             (expect-equal "The required field also is missing at line 1, column 40."
+             (expect-equal "The required field also is missing."
                            (json-of 'google.protobuf:any json))
              (expect-equal json (protocol-beta:encode-json
                                  (protocol-beta:decode-json 'google.protobuf:any json :check-required nil)

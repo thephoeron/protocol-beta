@@ -284,9 +284,9 @@ Returns the UTF-8 octets of the character."
         (setf code (+ #x10000 (ash (- code #xD800) 10) (- low #xDC00)))))
     (when (or (<= #xD800 code #xDFFF) (> code #x10FFFF))
       (fail-scanning scanner "This escape sequence is not a character."))
-    (let ((writer (make-octet-writer)))
-      (write-code-point writer code)
-      (coerce (writer-result writer) 'list))))
+    (when (>= code char-code-limit)
+      (fail-scanning scanner "This Lisp has no characters above U+FFFF."))
+    (coerce (encode-utf-8 (string (code-char code))) 'list)))
 
 (defun scan-escape (scanner)
   "Step over the rest of an escape sequence.  Returns the octets it stands for."

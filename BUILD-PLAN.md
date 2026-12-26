@@ -55,24 +55,34 @@ The rest were settled when Colin asked for the plan to be built, as the pitch
 and this plan proposed them:
 
 - **D1, what "native" and "portable" mean:** native is pure Common Lisp with
-  no `protoc`, C++ or CFFI, and portable is SBCL, CCL, ECL, ABCL, Clasp,
-  CLISP, CMUCL and LispWorks.
+  no `protoc`, C++ or CFFI, and portable is SBCL, CCL, ECL, ABCL, CLISP,
+  CMUCL and LispWorks. Clasp was on this list until babel became a
+  dependency, since babel can't decode text beyond ASCII there.
 - **D3, no definer macro:** schemas come from `.proto` files or a plain
   `defclass`.
 - **D4, Google's C++ conformance runner in one CI job:** the library itself
   never touches it.
 - **D5, JSON and the text format in 0.2.0:** the first release is binary only.
 
+And one was settled while the plan was being built:
+
+- **C2, libraries for common formats** (settled 2026-12-26): UTF-8 is read and
+  written by babel, base 64 by cl-base64 and JSON by shasht, with small checks
+  around the calls. The author had put a JSON parser of its own into this plan
+  after the approval, and had written UTF-8 and base 64 code as well, without
+  asking. Colin decided that existing libraries should do all three. The parser
+  of the text format and the printing of floats stay in this library.
+
 ## Choices made in this plan
 
 The pitch only named what 0.2.0 and 0.3.0 hold, so the author made these
 choices when turning them into milestones. Colin can change any of them until
-its milestone starts. None changes the interface of 0.1.0.
+its milestone starts. None changes the interface of 0.1.0. C2 is settled; see
+above.
 
 | Choice | Why | Alternative |
 |---|---|---|
 | **C1.** The well-known types stay ordinary message classes, with functions that convert them to and from Lisp values (M6). | A decoded `Timestamp` behaves like every other message, and nothing is lost: Lisp's universal time has no nanoseconds. | Decode them straight to Lisp values, which is shorter to use but hides what was on the wire. |
-| **C2.** The library reads and writes JSON with a small parser of its own (M7). | It has to keep 64-bit integers and floats exact, refuse repeated names, and apply the size and depth limits as it reads, on every Lisp. It also keeps closer-mop as the only dependency. | An existing JSON library, less code here but with its own number handling, limits and portability. |
 | **C3.** The JSON and text functions return strings and take strings, with stream versions in 0.3.0 (M7, M8, M10). | The conformance suite works on whole payloads, and streams are 0.3.0's subject. | Streams from the start. |
 | **C4.** Decoding from a stream reads a length-prefixed message, or a whole stream up to the size limit, into memory first (M10). | One decoder, with one set of checks for strangers' input. Memory stays bounded by the limit. | A second decoder that works on the stream directly, which saves the copy and doubles what has to be trusted. |
 | **C5.** Speed work changes no safety setting: no `(safety 0)` anywhere (M11). | Safe decoding is what this library is for. | An opt-in fast mode for trusted input. |
@@ -93,8 +103,8 @@ its milestone starts. None changes the interface of 0.1.0.
 
 - Set up the test system on cl-falsify, a test runner that exits non-zero on
   failure, and the sb-cover branch-coverage script.
-- Add a GitHub Actions workflow on Linux for the seven Lisps Colin's other
-  libraries use (SBCL, CCL, ECL, ABCL, Clasp, CLISP, CMUCL), with only SBCL
+- Add a GitHub Actions workflow on Linux for the Lisps Colin's other libraries
+  use (SBCL, CCL, ECL, ABCL, CLISP, CMUCL, and Clasp until M4), with only SBCL
   required to pass and every result visible.
 - List each implementation, version and result in the README.
 
@@ -103,7 +113,7 @@ its milestone starts. None changes the interface of 0.1.0.
 - A trial metaclass that takes field facts as slot options in a plain
   `defclass`, reads defaults through `slot-unbound`, and also works for
   classes made at run time.
-- Run it on the seven Lisps in CI.
+- Run it on the Lisps in CI.
 - Write a script that runs the same check on LispWorks, for Colin to run,
   since CI has no LispWorks.
 - Record the result for each Lisp. If one can't be made to work, stop and
@@ -127,10 +137,10 @@ its milestone starts. None changes the interface of 0.1.0.
 
 ### F1.6 Text
 
-- Strict UTF-8 encoding and decoding, refusing overlong forms and encoded
-  surrogates.
-- Surrogate pairs on Lisps whose characters stop at 16 bits, tested with
-  characters above U+FFFF.
+- Strict UTF-8 by way of babel, refusing overlong forms and surrogates, both
+  ways.
+- An error for characters above U+FFFF on Lisps whose characters stop at 16
+  bits, where babel would return a wrong one.
 
 ### F1.7 Bounds and limits
 
@@ -232,7 +242,7 @@ its milestone starts. None changes the interface of 0.1.0.
 ### F3.8 Biscuit's samples
 
 - All 41 of Biscuit's sample tokens decode and re-encode octet for octet on
-  the seven CI Lisps, with the deliberate garbage block in sample 004 refused.
+  the CI Lisps, with the deliberate garbage block in sample 004 refused.
 - Check cl-caveat's list of needs against the library as built, and settle
   any gap here first.
 
@@ -280,7 +290,7 @@ its milestone starts. None changes the interface of 0.1.0.
 ### F4.8 Replay on every Lisp
 
 - Save the runner's requests and expected answers as files.
-- Replay them on all seven Lisps in CI, and in the LispWorks script, with no
+- Replay them on every Lisp in CI, and in the LispWorks script, with no
   C++.
 
 ## M5. Documentation and release 0.1.0
@@ -340,10 +350,12 @@ its milestone starts. None changes the interface of 0.1.0.
 
 ### F7.1 JSON reader and writer
 
-- Read JSON under limits on size and depth, keeping integers and floats
-  exact, and refusing repeated names, trailing commas, comments and invalid
-  text.
-- Write JSON, with the shortest digits that read back as the same float.
+- Read JSON with shasht under limits on size and depth, keeping integers and
+  floats exact, and refusing repeated names, trailing commas, comments and
+  invalid text.
+- Write JSON with shasht, with the shortest digits that read back as the same
+  float.
+- Read and write base 64 with cl-base64.
 
 ### F7.2 Messages as JSON
 

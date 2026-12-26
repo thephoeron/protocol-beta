@@ -15,7 +15,7 @@
 (("message A { optional string a = 1 [default = '\\x']; }") 1 49 "too short")
 (("message A { optional string a = 1 [default = '\\u12']; }") 1 51 "too short")
 (("message A { optional string a = 1 [default = '\\U00200000']; }") 1 57 "not a character")
-(("message A { optional string a = 1 [default = \"\\a\\b\\t\\n\\v\\f\\r\\\\\\'\\\"\\?\\x41\\101\\u00e9\\U0001F601\"]; }"))
+(("message A { optional string a = 1 [default = \"\\a\\b\\t\\n\\v\\f\\r\\\\\\'\\\"\\?\\x41\\101\\u00e9\\U0000FFFD\"]; }"))
 (("message A { optional int32 a = 0x; }") 1 34 "hexadecimal")
 (("message A { optional int32 a = 0x1F; }"))
 (("message A { optional int32 a = 08; }") 1 34 "octal")

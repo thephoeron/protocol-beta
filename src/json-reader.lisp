@@ -5,197 +5,144 @@
 
 (in-package #:protocol-beta)
 
-;;; JSON as RFC 8259 has it, and nothing else: no comments, no trailing commas, no
-;;; other quotes.  Values are read straight into what a field needs, so there is
-;;; no tree of them in between.
+;;; JSON is read by shasht.  An object becomes a list of pairs, so that a name that
+;;; comes twice can be seen, an array a vector, a number a rational, and true, false
+;;; and null keywords.
 
-(defun skip-blanks (reader)
-  "Step over white space, and return the character after it, or NIL at the end."
-  (loop for char = (next-char reader)
-        while (and char (member (char-code char) '(32 9 10 13)))
-        do (incf (reader-position reader)))
-  (next-char reader))
+;;; Checks before shasht reads a text.  It takes time that grows with the square of a
+;;; number's length, it makes an integer of 10 to any exponent, and depending on the
+;;; Lisp it takes digits of other scripts, or makes a character of half a surrogate pair.
 
-(defun expect-json-end (reader)
-  "Signal INVALID-TEXT unless READER has only white space left."
-  (when (skip-blanks reader)
-    (fail-text reader "There is ~A after the value" (char-text (next-char reader)))))
+(defconstant +max-exponent-digits+ 3
+  "How many digits the exponent of a number may have in JSON.")
 
-(defun expect-word (reader word)
-  "Step over WORD, or signal INVALID-TEXT if READER isn't at it."
-  (let ((end (+ (reader-position reader) (length word))))
-    (unless (and (<= end (reader-end reader))
-                 (string= word (reader-text reader) :start2 (reader-position reader) :end2 end))
-      (fail-text reader "Expected a value but found ~A" (char-text (next-char reader))))
-    (setf (reader-position reader) end)))
+(defun check-json-escape (reader position)
+  "Where the escape sequence at POSITION ends.  Signals a DECODE-ERROR for a \\u that
+shasht may misread; it checks the other ones itself."
+  (flet ((code (start)
+           (loop for index from start below (+ start 4)
+                 for weight = (and (< index (reader-end reader))
+                                   (hexadecimal-weight (char (reader-text reader) index)))
+                 unless weight
+                   do (fail-text-at reader index "\"\\u\" needs four hexadecimal digits")
+                 sum (ash weight (* 4 (- start index -3)))))
+         (escape-p (start)
+           (eql (mismatch "\\u" (reader-text reader) :start2 start :end2 (reader-end reader)) 2)))
+    (cond ((not (escape-p position)) (+ position 2))
+          ((not (<= #xD800 (code (+ position 2)) #xDFFF)) (+ position 6))
+          ((not (and (< (code (+ position 2)) #xDC00)
+                     (escape-p (+ position 6))
+                     (<= #xDC00 (code (+ position 8)) #xDFFF)))
+           (fail-text-at reader position "This is half of a surrogate pair"))
+          ((< char-code-limit #x10FFFF)
+           (setf (reader-position reader) position)
+           (fail reader 'unsupported-character))
+          (t (+ position 12)))))
 
-;;; Strings
+(defun check-json-number (reader position)
+  "Where the digits at POSITION end.  Signals INVALID-TEXT if there are too many, in the
+number or in an exponent after them, not counting the zeros that an exponent starts with."
+  (let* ((text (reader-text reader))
+         (end (digits-end text position (reader-end reader)))
+         (exponent (and (< end (reader-end reader))
+                        (char-equal (char text end) #\e)
+                        (position-if-not (lambda (char) (find char "+-0")) text :start (1+ end)))))
+    (when (or (> (- end position) +max-number-length+)
+              (and exponent
+                   (> (- (digits-end text exponent (reader-end reader)) exponent)
+                      +max-exponent-digits+)))
+      (fail-text-at reader position "This number has too many digits"))
+    end))
 
-(defun read-hexadecimal (reader)
-  "Step over the four digits of a \\u escape, and return their value."
-  (loop with value = 0
-        repeat 4
-        do (let ((weight (hexadecimal-weight (next-char reader))))
-             (unless weight
-               (fail-text reader "\"\\u\" needs four hexadecimal digits"))
-             (setf value (+ (* 16 value) weight))
-             (take-char reader))
-        finally (return value)))
+(defun check-json (reader)
+  "Signal a DECODE-ERROR if READER's text has something that shasht would misread."
+  (let ((surrogate (position-if #'surrogate-p (reader-text reader))))
+    (when surrogate
+      (fail-text-at reader surrogate "This string holds half of a surrogate pair")))
+  (loop with text = (reader-text reader)
+        with end = (reader-end reader)
+        with position = 0
+        with quoted-p = nil
+        while (< position end)
+        do (let ((char (char text position)))
+             (cond ((char= char #\\) (setf position (check-json-escape reader position)))
+                   ((char= char #\") (setf quoted-p (not quoted-p)) (incf position))
+                   (quoted-p (incf position))
+                   ((ascii-digit-p char) (setf position (check-json-number reader position)))
+                   ((< (char-code char) 128) (incf position))
+                   (t (fail-text-at reader position "Only a string can hold ~A" (char-text char)))))))
 
-(defun read-json-escape (reader stream)
-  "Step over what follows a backslash, and write what it stands for to STREAM."
-  (let* ((char (take-char reader))
-         (plain (assoc char '((#\" . 34) (#\\ . 92) (#\/ . 47) (#\b . 8) (#\f . 12)
-                              (#\n . 10) (#\r . 13) (#\t . 9)))))
-    (cond (plain (write-char (code-char (rest plain)) stream))
-          ((eql char #\u)
-           (let ((code (read-hexadecimal reader)))
-             (cond ((not (<= #xD800 code #xDFFF)) (write-code code stream))
-                   ((and (< code #xDC00) (take-char-p reader #\\) (take-char-p reader #\u))
-                    (let ((low (read-hexadecimal reader)))
-                      (unless (<= #xDC00 low #xDFFF)
-                        (fail-text reader "This is half of a surrogate pair"))
-                      (write-code (+ #x10000 (ash (- code #xD800) 10) (- low #xDC00)) stream)))
-                   (t (fail-text reader "This is half of a surrogate pair")))))
-          (t (when char
-               (decf (reader-position reader)))
-             (fail-text reader "Expected an escape sequence but found ~A" (char-text char))))))
+;;; Reading
 
-(defun plain-end (text start end)
-  "The index of the first character of TEXT from START to END that isn't just itself in a
-string, or END."
-  (declare (type simple-string text) (type index start end))
-  (loop for index of-type index from start below end
-        for char = (char text index)
-        when (or (char= char #\") (char= char #\\) (< (char-code char) 32))
-          return index
-        finally (return end)))
+(defun step-to-error (reader stream condition)
+  "Move READER to where STREAM, which shasht was reading its text from, was when it
+signalled CONDITION: at the character that CONDITION is about, or at the end."
+  (let ((left (loop while (read-char stream nil)
+                    count t))
+        ;; At the end, shasht leaves the character out.
+        (char (and (typep condition 'shasht:shasht-invalid-char)
+                   (ignore-errors (shasht:shasht-invalid-char-char condition)))))
+    (setf (reader-position reader)
+          (- (reader-end reader) left (if (or char (plusp left)) 1 0)))))
 
-(defun read-json-string (reader)
-  "Step over a string, and return what it stands for."
-  (skip-blanks reader)
-  (unless (take-char-p reader #\")
-    (fail-text reader "Expected a string but found ~A" (char-text (next-char reader))))
-  (let ((start (reader-position reader)) (stream nil))
-    (flet ((flush ()
-             (write-string (reader-text reader) stream :start start :end (reader-position reader))))
-      (loop
-        (setf (reader-position reader)
-              (plain-end (reader-text reader) (reader-position reader) (reader-end reader)))
-        (let ((char (next-char reader)))
-          (cond ((null char)
-                 (fail-text reader "This string has no end"))
-                ((char= char #\")
-                 (let ((string (cond (stream (flush)
-                                             (get-output-stream-string stream))
-                                     (t (subseq (reader-text reader) start (reader-position reader))))))
-                   (unless (whole-surrogates-p string)
-                     (fail-text reader "This string holds half of a surrogate pair"))
-                   (take-char reader)
-                   (return string)))
-                ((char= char #\\)
-                 (unless stream
-                   (setf stream (make-string-output-stream)))
-                 (flush)
-                 (take-char reader)
-                 (read-json-escape reader stream)
-                 (setf start (reader-position reader)))
-                (t
-                 (fail-text reader "A string can't hold ~A: write it as an escape sequence"
-                            (char-text char)))))))))
+(defun read-json (reader)
+  "The value that READER's text is."
+  (check-json reader)
+  (let ((stream (make-string-input-stream (reader-text reader))))
+    (handler-case
+        (shasht:read-json* :stream stream :single-value t :eof-error t
+                           :true-value :true :false-value :false :null-value :null
+                           :array-format :vector :object-format :alist :float-format 'rational
+                           :length nil :level (reader-max-depth reader))
+      (shasht:shasht-read-level-exceeded (condition)
+        (step-to-error reader stream condition)
+        (fail reader 'limit-exceeded :kind :depth :limit (reader-max-depth reader)))
+      ;; On some Lisps a text that ends too soon is an error of another type.
+      (error (condition)
+        (step-to-error reader stream condition)
+        (fail-text reader "This isn't JSON: found ~A" (char-text (next-char reader)))))))
 
-;;; Numbers
+;;; Values that have been read
 
-(defun parse-json-number (text start end)
-  "The number that starts at START in TEXT, by JSON's grammar.  Returns its value, a
-rational, :-ZERO, or :INFINITY for one far too large, and where it ends.  Returns NIL
-if there is none, or :TOO-LONG if it has more digits than any number needs."
-  (flet ((char-at-p (position chars)
-           (and (< position end) (find (char text position) chars))))
-    (let* ((negative-p (char-at-p start "-"))
-           (whole (if negative-p (1+ start) start))
-           (whole-end (digits-end text whole end))
-           (fraction (if (char-at-p whole-end ".") (1+ whole-end) whole-end))
-           (fraction-end (if (= fraction whole-end) whole-end (digits-end text fraction end)))
-           (exponent (and (char-at-p fraction-end "eE") (1+ fraction-end)))
-           (exponent-digits (and exponent
-                                 (if (char-at-p exponent "+-") (1+ exponent) exponent)))
-           (exponent-end (and exponent (digits-end text exponent-digits end))))
-      (cond ((or (= whole whole-end)
-                 (and (char= (char text whole) #\0) (> whole-end (1+ whole)))
-                 (and (/= fraction whole-end) (= fraction fraction-end))
-                 (and exponent (= exponent-digits exponent-end)))
-             nil)
-            ((> (- (or exponent-end fraction-end) whole) +max-number-length+)
-             :too-long)
-            (t (let ((value (decimal-value text whole whole-end fraction fraction-end
-                                           exponent exponent-end)))
-                 (values (cond ((not negative-p) value)
-                               ((eq value :infinity) :infinity)
-                               (t (negated value)))
-                         (or exponent-end fraction-end))))))))
+(defstruct (json-reader (:include value-reader) (:conc-name reader-) (:copier nil) (:predicate nil)
+                        (:constructor make-json-reader (max-depth unknown-fields check-required-p)))
+  "The options for making a message of JSON that has been read.")
 
-(defun read-json-number (reader)
-  "Step over a number, and return its value as PARSE-JSON-NUMBER does."
-  (multiple-value-bind (value end)
-      (parse-json-number (reader-text reader) (reader-position reader) (reader-end reader))
-    (unless end
-      (fail-text reader (if value "This number has too many digits" "This isn't a number")))
-    (setf (reader-position reader) end)
-    value))
+(defmethod place ((reader json-reader))
+  "Say that the place isn't known: shasht doesn't say where a value stood."
+  (list :position nil))
 
-(defun quoted-number (reader string)
-  "The number that STRING, which READER has just read, holds from its start to its
-end.  Signals INVALID-TEXT if it holds anything else."
-  (multiple-value-bind (value end) (parse-json-number string 0 (length string))
-    (unless (eql end (length string))
-      (fail-text reader "This string doesn't hold a number"))
-    value))
+(defun json-kind-name (value)
+  "What VALUE, any value of JSON, is, for an error message."
+  (typecase value
+    (string "a string")
+    (vector "an array")
+    (rational "a number")
+    (list "an object")
+    (t (string-downcase value))))
 
-;;; Arrays and objects
+(defun expect-json (reader value type what)
+  "VALUE, if it is of TYPE.  Otherwise signals INVALID-TEXT, which says that WHAT was
+expected."
+  (unless (typep value type)
+    (fail-text reader "Expected ~A but found ~A" what (json-kind-name value)))
+  value)
 
-(defun read-json-items (reader open close function)
-  "Step over an array or an object, from the character OPEN to CLOSE, calling FUNCTION
-where each item starts."
-  (skip-blanks reader)
-  (expect-char reader open)
-  (descend reader)
-  (skip-blanks reader)
-  (unless (take-char-p reader close)
-    (loop
-      (funcall function)
-      (skip-blanks reader)
-      (when (take-char-p reader close)
-        (return))
-      (unless (take-char-p reader #\,)
-        (fail-text reader "Expected \",\" or \"~A\" but found ~A" close
-                   (char-text (next-char reader))))))
-  (ascend reader))
+(defun json-string (reader value)
+  "VALUE, a string, as a simple one."
+  (coerce (expect-json reader value 'string "a string") 'simple-string))
 
-(defun read-json-array (reader function)
-  "Step over an array, calling FUNCTION where each element starts."
-  (read-json-items reader #\[ #\] function))
+(defun number-in (string)
+  "The number that STRING holds from its start to its end as JSON, or NIL."
+  (let ((end (length string)))
+    (when (and (plusp end)
+               (or (ascii-digit-p (char string 0)) (char= (char string 0) #\-))
+               (ascii-digit-p (char string (1- end))))
+      (handler-case (read-json (make-text-reader string :max-size nil :max-depth 0))
+        (decode-error () nil)))))
 
-(defun read-json-object (reader function)
-  "Step over an object, calling FUNCTION with each name, where its value starts."
-  (read-json-items reader #\{ #\}
-                   (lambda ()
-                     (let ((name (read-json-string reader)))
-                       (skip-blanks reader)
-                       (expect-char reader #\:)
-                       (skip-blanks reader)
-                       (funcall function name)))))
-
-(defun skip-json-value (reader)
-  "Step over a value of any kind."
-  (case (skip-blanks reader)
-    (#\" (read-json-string reader))
-    (#\{ (read-json-object reader (lambda (name)
-                                    (declare (ignore name))
-                                    (skip-json-value reader))))
-    (#\[ (read-json-array reader (lambda () (skip-json-value reader))))
-    (#\t (expect-word reader "true"))
-    (#\f (expect-word reader "false"))
-    (#\n (expect-word reader "null"))
-    (t (read-json-number reader)))
-  nil)
+(defun json-number (reader value)
+  "The number that VALUE is, or holds if it is a string."
+  (if (stringp value)
+      (or (number-in value) (fail-text reader "This string doesn't hold a number"))
+      (expect-json reader value 'rational "a number")))

@@ -16,7 +16,8 @@ page says what the library does about that, and what it can't do for you.
   [`decode-error`](conditions.md#decode-error) that says where the trouble is. The
   tests change valid messages at random to look for anything else.
 - **Numbers made to be slow.** In JSON and in the text format, a number of more than
-  1,000 digits is an error, and nobody multiplies `1e999999999` out.
+  1,000 digits is an error, and nobody multiplies `1e999999999` out. In JSON, an
+  exponent of more than 3 digits [is an error](json.md#decode-json).
 
 [`decode-json`](json.md#decode-json) and [`decode-text`](text-format.md#decode-text) have
 the same guards as `decode-message`.
@@ -43,7 +44,10 @@ the same guards as `decode-message`.
 - **Choose a smaller `max-size`.** A message takes more memory than its octets, since
   a message inside another takes as few as two and becomes an object with room for
   every field of its class. On SBCL, input made for the purpose took 22 times its
-  size with a class of one field, and 258 times with one of 153.
+  size with a class of one field, and 258 times with one of 153. JSON is read as a
+  whole before the message is made, and an array of empty arrays took 190 times its size
+  in all. On ABCL, text also [takes long to decode](values.md#text), 35 seconds for
+  1 MB on one machine, and so does JSON: 300 KB of empty arrays took 14 seconds.
 - **Catch `protocol-beta-error`.** It covers every error that the library defines.
   Don't show its text to the stranger; it names your fields.
 - **Maps can be made slow.** A map becomes a hash table of your Lisp, and someone who

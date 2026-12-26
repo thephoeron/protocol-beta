@@ -11,6 +11,7 @@ protocol-beta-error
 │   ├── invalid-varint
 │   ├── invalid-tag
 │   ├── invalid-utf-8
+│   ├── unsupported-character
 │   ├── unknown-field
 │   ├── missing-field
 │   └── limit-exceeded
@@ -37,13 +38,15 @@ one handler for `decode-error` is enough.
 
 **Kind:** reader function of `decode-error`.
 
-The index of the octet where the trouble was found, or of the character in a text.
+The index of the octet where the trouble was found, or of the character in a text. `nil`
+for a value in JSON that doesn't fit its field: then only the field is known.
 
 ### `decode-error-line`
 
 **Kind:** reader function of `decode-error`.
 
-The line of the text where the trouble was found, from 1, or `nil` for octets.
+The line of the text where the trouble was found, from 1, or `nil` for octets and where
+the position is `nil`.
 
 ### `decode-error-column`
 
@@ -107,6 +110,14 @@ of range, and so on.
 **Kind:** reader function of `invalid-text`.
 
 What is wrong, as a sentence without its full stop.
+
+## `unsupported-character`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+A string field, or a string in a text, has a character above U+FFFF, and this Lisp has
+none. Only ABCL and
+CMUCL signal it. See [Text](values.md#text).
 
 ## `unknown-field`
 

@@ -559,7 +559,7 @@ values, and the same unknown fields."
                   (keys 'maps #'loosely
                         (make-instance 'maps
                                        :loosely (table (string (code-char #xFF5E)) "4" "b" "3" "ab" "2" "a" "1"
-                                                       (protocol-beta::decode-utf-8 (octets #xF0 #x90 #x80 #x80) 0 4)
+                                                       (string (code-char (1- char-code-limit)))
                                                        "5")))))
   (dolist (table (list (table t :dark nil :light) (table nil :light t :dark)))
     (expect-equal (coerce (hex "1a 04 08 00 10 01 1a 04 08 01 10 02") 'list)
@@ -659,6 +659,7 @@ values, and the same unknown fields."
     (expect-equal '(numbers) (encoding-problem message)))
   (expect-equal '(texts) (encoding-problem (make-instance 'many :texts "abc")))
   (expect-equal '(raw) (encoding-problem (make-instance 'implicit :raw 5)))
+  (expect-equal '(twice) (encoding-problem (make-instance 'implicit :twice "1")))
   (expect-equal '(by-number) (encoding-problem (make-instance 'maps :by-number '((1 "a")))))
   (dolist (table (list (table 1 2) (table "a" "b") (table 2147483648 "a")))
     (expect-equal '(by-number) (encoding-problem (make-instance 'maps :by-number table)))))

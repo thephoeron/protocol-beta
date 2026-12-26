@@ -22,11 +22,12 @@
 
 (define-condition decode-error (protocol-beta-error)
   ((position :initarg :position :reader decode-error-position
-             :documentation "The index of the octet, or the character, where the trouble was found.")
+             :documentation "The index of the octet, or the character, where the trouble was
+found, or NIL if that isn't known.")
    (line :initarg :line :initform nil :reader decode-error-line
-         :documentation "The line of the text where the trouble was found, or NIL for octets.")
+         :documentation "The line of the text where the trouble was found, or NIL.")
    (column :initarg :column :initform nil :reader decode-error-column
-           :documentation "The column of the text, from 1, or NIL for octets.")
+           :documentation "The column of the text, from 1, or NIL.")
    (path :initarg :path :initform '() :reader decode-error-path
          :documentation "The names of the fields being read, outermost first."))
   (:documentation "Octets, or a text, that are not a valid encoding of the message asked for.")
@@ -43,10 +44,11 @@
 (defun report-decode-error (condition stream)
   "Write to STREAM what is wrong, where, and in which field."
   (describe-decode-error condition stream)
-  (if (decode-error-line condition)
-      (format stream " at line ~D, column ~D" (decode-error-line condition)
-              (decode-error-column condition))
-      (format stream " at octet ~D" (decode-error-position condition)))
+  (cond ((decode-error-line condition)
+         (format stream " at line ~D, column ~D" (decode-error-line condition)
+                 (decode-error-column condition)))
+        ((decode-error-position condition)
+         (format stream " at octet ~D" (decode-error-position condition))))
   (write-path (decode-error-path condition) stream)
   (write-char #\. stream))
 
@@ -82,6 +84,14 @@ or a group end that matches no group start."))
 (defmethod describe-decode-error ((condition invalid-utf-8) stream)
   "Say that a string isn't UTF-8."
   (write-string "A string is not valid UTF-8" stream))
+
+(define-condition unsupported-character (decode-error)
+  ()
+  (:documentation "A string with a character above U+FFFF, on a Lisp that has none."))
+
+(defmethod describe-decode-error ((condition unsupported-character) stream)
+  "Say that this Lisp can't hold a string."
+  (write-string "This Lisp has no characters above U+FFFF, and there is one" stream))
 
 (define-condition limit-exceeded (decode-error)
   ((kind :initarg :kind :reader limit-exceeded-kind

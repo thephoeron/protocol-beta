@@ -5,110 +5,83 @@
 
 (in-package #:protocol-beta)
 
-;;; From JSON to messages, by Google's ProtoJSON format.  A value that the reader is
-;;; asked to ignore, a name that an enum doesn't have, comes back as :UNKNOWN from
-;;; the functions here, which no field holds.
+;;; From JSON, as READ-JSON returns it, to messages, by Google's ProtoJSON format.  A
+;;; value that the reader is asked to ignore, a name that an enum doesn't have, comes
+;;; back as :UNKNOWN from the functions here, which no field holds.
 
-(defun read-json-integer (reader type)
-  "Read an integer of the scalar TYPE, which may be in quotes."
-  (number-as reader type
-             (if (next-char-p reader #\")
-                 (quoted-number reader (read-json-string reader))
-                 (read-json-number reader))))
+(defun json-real (reader value type)
+  "VALUE as a :FLOAT or a :DOUBLE, which may be in quotes."
+  (let ((special (and (stringp value)
+                      (assoc value '(("NaN" . :nan) ("Infinity" . :infinity)
+                                     ("-Infinity" . :-infinity))
+                             :test #'string=))))
+    (number-as reader type (if special (rest special) (json-number reader value)))))
 
-(defun read-json-real (reader type)
-  "Read a :FLOAT or a :DOUBLE, which may be in quotes."
-  (if (next-char-p reader #\")
-      (let* ((string (read-json-string reader))
-             (special (assoc string '(("NaN" . :nan) ("Infinity" . :infinity)
-                                      ("-Infinity" . :-infinity))
-                             :test #'string=)))
-        (finite-or-special reader type (if special (rest special) (quoted-number reader string)) special))
-      (finite-or-special reader type (read-json-number reader) nil)))
-
-(defun finite-or-special (reader type value special-p)
-  "VALUE as a :FLOAT or :DOUBLE.  An infinity that wasn't written as one, SPECIAL-P,
-is a number out of range."
-  (number-as reader type (if (and (eq value :infinity) (not special-p)) (expt 10 400) value)))
-
-(defun read-json-scalar (reader type)
-  "Read a value of the scalar TYPE."
+(defun json-scalar (reader value type)
+  "VALUE as the scalar TYPE."
   (case type
-    ((:float :double) (read-json-real reader type))
-    (:bool (cond ((next-char-p reader #\t) (expect-word reader "true") t)
-                 (t (expect-word reader "false") nil)))
-    (:string (read-json-string reader))
-    (:bytes (or (parse-base-64 (read-json-string reader))
+    ((:float :double) (json-real reader value type))
+    (:bool (eq (expect-json reader value '(member :true :false) "true or false") :true))
+    (:string (json-string reader value))
+    (:bytes (or (parse-base-64 (json-string reader value))
                 (fail-text reader "This string isn't in base 64")))
-    (t (read-json-integer reader type))))
+    (t (number-as reader type (json-number reader value)))))
 
 (defun null-enum-p (field)
   "True if the values of FIELD are of the enum NullValue, which JSON writes as null."
   (and (eq (resolve-field field) :enum)
        (equal (enum-schema-name (field-referent field)) "google.protobuf.NullValue")))
 
-(defun read-json-enum (reader enum)
-  "Read a value of ENUM: a name or a number.  Returns :UNKNOWN for one it doesn't have if
-READER is to discard those."
-  (let ((value
-          (if (next-char-p reader #\")
-              (let ((name (read-json-string reader)))
-                (or (gethash name (enum-named enum))
-                    (let ((number (and (eql (length name) (nth-value 1 (parse-json-number name 0 (length name))))
-                                       (number-as reader :int32 (quoted-number reader name)))))
-                      (and number (number-value enum number)))))
-              (number-value enum (read-json-integer reader :int32)))))
-    (cond (value)
+(defun json-enum (reader value enum)
+  "VALUE, a name or a number, as a value of ENUM.  Returns :UNKNOWN for one it doesn't have
+if READER is to discard those."
+  (let* ((name (and (stringp value) (gethash (json-string reader value) (enum-named enum))))
+         (number (cond (name nil)
+                       ((stringp value) (number-in value))
+                       (t (expect-json reader value 'rational "a name or a number")))))
+    (cond (name)
+          ((and number (number-value enum (number-as reader :int32 number))))
           ((eq (reader-unknown-fields reader) :discard) :unknown)
           (t (fail-text reader "The enum ~S has no such value" (enum-name enum))))))
 
-(defun read-json-null-p (reader)
-  "Step over null and return true, if READER is at it."
-  (when (next-char-p reader #\n)
-    (expect-word reader "null")
-    t))
-
-(defun read-json-value (reader field)
-  "Read one value of FIELD."
-  (skip-blanks reader)
+(defun json-field-value (reader value field)
+  "VALUE as one value of FIELD."
   (ecase (resolve-field field)
-    (:scalar (read-json-scalar reader (field-type field)))
-    (:message (read-json-message reader (field-referent field)))
-    (:enum (if (and (null-enum-p field) (read-json-null-p reader))
+    (:scalar (json-scalar reader value (field-type field)))
+    (:message (json-message reader value (field-referent field)))
+    (:enum (if (and (null-enum-p field) (eq value :null))
                (enum-default (field-referent field))
-               (read-json-enum reader (field-referent field))))))
+               (json-enum reader value (field-referent field))))))
 
-(defun read-json-key (reader type name)
+(defun json-key (reader type name)
   "NAME, the name of a value in an object, as a key of the scalar TYPE."
   (case type
-    (:string name)
+    (:string (json-string reader name))
     (:bool (cond ((string= name "true") t)
                  ((string= name "false") nil)
                  (t (fail-text reader "This key is neither \"true\" nor \"false\""))))
-    (t (number-as reader type (quoted-number reader name)))))
+    (t (number-as reader type (json-number reader name)))))
 
-(defun read-json-map (reader field)
-  "Read the object that holds the map FIELD."
+(defun json-map (reader object field)
+  "OBJECT as the map FIELD."
   (let ((table (make-map))
         (value-field (field-value-field field)))
-    (read-json-object reader
-                      (lambda (name)
-                        (let ((key (read-json-key reader (field-key-type field) name)))
-                          (when (nth-value 1 (gethash key table))
-                            (fail-text reader "This key is here already"))
-                          (let ((value (read-json-value reader value-field)))
-                            (unless (eq value :unknown)
-                              (setf (gethash key table) value))))))
+    (loop for (name . value) in (expect-json reader object 'list "an object")
+          do (let ((key (json-key reader (field-key-type field) name))
+                   (value (json-field-value reader value value-field)))
+               (when (nth-value 1 (gethash key table))
+                 (fail-text reader "The key ~S comes twice" name))
+               (unless (eq value :unknown)
+                 (setf (gethash key table) value))))
     table))
 
-(defun read-json-list (reader field)
-  "Read the array that holds the repeated FIELD."
+(defun json-list (reader array field)
+  "ARRAY as the repeated FIELD."
   (let ((values (make-values)))
-    (read-json-array reader
-                     (lambda ()
-                       (let ((value (read-json-value reader field)))
-                         (unless (eq value :unknown)
-                           (vector-push-extend value values)))))
+    (loop for element across (expect-json reader array '(and vector (not string)) "an array")
+          do (let ((value (json-field-value reader element field)))
+               (unless (eq value :unknown)
+                 (vector-push-extend value values))))
     values))
 
 (defun json-field (class name)
@@ -120,41 +93,40 @@ the schema, or that of an extension in brackets."
         (values (gethash (subseq name 1 end) (layout-extension-names layout)))
         (values (gethash name (layout-json-names layout))))))
 
-(defun read-json-field (reader message field seen)
-  "Read the value of FIELD of MESSAGE.  Null leaves it unset, unless it can hold that."
-  (cond ((and (next-char-p reader #\n)
-              (not (and (member (field-label field) '(:optional :required))
-                        (or (null-enum-p field)
-                            (and (eq (resolve-field field) :message)
-                                 (eq (well-known-kind (field-referent field)) :value))))))
-         (expect-word reader "null"))
-        (t
-         (mark-seen reader seen field)
-         (let ((value (ecase (field-label field)
-                        ((:optional :required) (read-json-value reader field))
-                        (:repeated (read-json-list reader field))
-                        (:map (read-json-map reader field)))))
-           (unless (eq value :unknown)
-             (setf (field-value message field) value))))))
+(defun holds-null-p (field)
+  "True if null is a value of FIELD, and doesn't leave it unset."
+  (and (member (field-label field) '(:optional :required))
+       (or (null-enum-p field)
+           (and (eq (resolve-field field) :message)
+                (eq (well-known-kind (field-referent field)) :value)))))
 
-(defun read-json-member (reader message name seen)
-  "Read the value that MESSAGE has for NAME in JSON.  SEEN has the fields that it has a
-value for already."
-  (let ((field (json-field (class-of message) name)))
+(defun set-json-field (reader message field value seen)
+  "Set FIELD of MESSAGE to what VALUE stands for."
+  (unless (and (eq value :null) (not (holds-null-p field)))
+    (mark-seen reader seen field)
+    (let ((value (ecase (field-label field)
+                   ((:optional :required) (json-field-value reader value field))
+                   (:repeated (json-list reader value field))
+                   (:map (json-map reader value field)))))
+      (unless (eq value :unknown)
+        (setf (field-value message field) value)))))
+
+(defun set-json-member (reader message name value seen)
+  "Set the field of MESSAGE that NAME stands for in JSON to what VALUE does.  SEEN has the
+fields that have been set already."
+  (let ((field (json-field (class-of message) (json-string reader name))))
     (cond (field
            (push (field-name field) (reader-path reader))
-           (read-json-field reader message field seen)
+           (set-json-field reader message field value seen)
            (pop (reader-path reader)))
-          ((eq (reader-unknown-fields reader) :discard)
-           (skip-json-value reader))
-          (t (fail-text reader "There is no field ~S" name)))))
+          ((not (eq (reader-unknown-fields reader) :discard))
+           (fail-text reader "There is no field ~S" name)))))
 
 ;;; Well-known types
 
-(defun read-json-parts (reader class parse check)
-  "Read a Timestamp or a Duration of CLASS from a string that PARSE takes apart and CHECK
-looks at."
-  (let ((string (read-json-string reader)))
+(defun json-parts (reader value class parse check)
+  "VALUE as a Timestamp or a Duration of CLASS, which PARSE takes apart and CHECK looks at."
+  (let ((string (json-string reader value)))
     (multiple-value-bind (seconds nanoseconds) (funcall parse string)
       (unless seconds
         (fail-text reader "This isn't how a ~A is written"
@@ -168,79 +140,52 @@ looks at."
   "The parts of STRING between its commas, or none if it is empty."
   (if (string= string "") '() (split-at #\, string)))
 
-(defun read-json-mask (reader class)
-  "Read a FieldMask of CLASS."
+(defun json-mask (reader value class)
+  "VALUE as a FieldMask of CLASS."
   (set-numbered-value (make-instance class) 1
                       (map 'vector
                            (lambda (path)
                              (or (snake-path path)
                                  (fail-text reader "~S can't be a path of a FieldMask" path)))
-                           (split-paths (read-json-string reader)))))
+                           (split-paths (json-string reader value)))))
 
-(defun read-json-any-value (reader class)
-  "Read a Value of CLASS, which can be any value of JSON."
-  (let ((number (case (next-char reader)
-                  (#\n 1)
-                  (#\" 3)
-                  ((#\t #\f) 4)
-                  (#\{ 5)
-                  (#\[ 6)
-                  (t 2))))
+(defun json-any-value (reader value class)
+  "VALUE, which can be of any kind, as a Value of CLASS."
+  (let ((number (typecase value
+                  ((eql :null) 1)
+                  (rational 2)
+                  (string 3)
+                  ((member :true :false) 4)
+                  (list 5)
+                  (t 6))))
     (set-numbered-value (make-instance class) number
-                        (if (= number 2)
-                            (finite-or-special reader :double (read-json-number reader) nil)
-                            (read-json-value reader (find-field-numbered class number))))))
+                        (json-field-value reader value (find-field-numbered class number)))))
 
-(defun json-type-url (reader)
-  "The value of @type in the object that READER is at, or NIL.  Second, true if the object
-has anything in it.  Leaves READER where it was."
-  (let ((start (reader-position reader)) (url nil) (members-p nil))
-    ;; It nearly always comes first, and then nothing is read twice.
-    (block search
-      (read-json-object reader
-                        (lambda (name)
-                          (setf members-p t)
-                          (cond ((string= name "@type")
-                                 (setf url (read-json-string reader))
-                                 (ascend reader)
-                                 (return-from search))
-                                (t (skip-json-value reader))))))
-    (setf (reader-position reader) start)
-    (values url members-p)))
+(defun json-packed (reader members class)
+  "The message of CLASS that MEMBERS, those of an Any but for its type, stand for."
+  (cond ((null (json-kind class)) (json-message reader members class))
+        ((null members) (fail-text reader "This Any has no \"value\""))
+        ((or (rest members) (string/= (car (first members)) "value"))
+         (fail-text reader "This Any has only \"@type\" and one \"value\""))
+        (t (json-message reader (cdr (first members)) class))))
 
-(defun read-json-packed (reader class)
-  "Read the message in an Any from the object that READER is at.  CLASS is that of the
-message."
-  (let ((kind (json-kind class)) (message nil) (seen (make-hash-table :test 'eq)) (type-p nil))
-    (unless kind
-      (setf message (make-instance class)))
-    (read-json-object reader
-                      (lambda (name)
-                        (cond ((string= name "@type")
-                               (when type-p
-                                 (fail-text reader "This object has a second \"@type\""))
-                               (setf type-p t)
-                               (read-json-string reader))
-                              ((null kind) (read-json-member reader message name seen))
-                              ((and (string= name "value") (null message))
-                               (setf message (read-json-message reader class)))
-                              (t (fail-text reader "This Any has only \"@type\" and one \"value\"")))))
-    (or message (fail-text reader "This Any has no \"value\""))))
-
-(defun read-json-any (reader class)
-  "Read an Any of CLASS."
-  (multiple-value-bind (url members-p) (json-type-url reader)
-    (let* ((name (and url (url-type-name url)))
-           (packed-class (and name (find-message-type name)))
+(defun json-any (reader value class)
+  "VALUE as an Any of CLASS."
+  (flet ((type-p (member) (string= (car member) "@type")))
+    (let* ((members (expect-json reader value 'list "an object"))
+           (types (remove-if-not #'type-p members))
            (any (make-instance class)))
-      (cond (packed-class
-             (let ((message (read-json-packed reader packed-class)))
-               (set-numbered-value any 1 url)
-               (set-numbered-value any 2 (packed-octets reader message))))
-            (url (fail-text reader "There is no message class for the type URL ~S" url))
-            (members-p (fail-text reader "This Any has no \"@type\""))
-            (t (read-json-object reader #'identity)
-               any)))))
+      (cond ((null members) any)
+            ((null types) (fail-text reader "This Any has no \"@type\""))
+            ((rest types) (fail-text reader "This object has a second \"@type\""))
+            (t (let* ((url (json-string reader (cdr (first types))))
+                      (name (url-type-name url))
+                      (packed-class (and name (find-message-type name))))
+                 (unless packed-class
+                   (fail-text reader "There is no message class for the type URL ~S" url))
+                 (let ((message (json-packed reader (remove-if #'type-p members) packed-class)))
+                   (set-numbered-value any 1 url)
+                   (set-numbered-value any 2 (packed-octets reader message)))))))))
 
 (defun json-kind (class)
   "What the message class CLASS is among the well-known types that JSON writes in a form
@@ -248,24 +193,25 @@ of their own, or NIL."
   (let ((kind (well-known-kind class)))
     (if (eq kind :empty) nil kind)))
 
-(defun read-json-message (reader class)
-  "Read a message of CLASS."
-  (ecase (json-kind class)
-    ((nil) (let ((message (make-instance class))
-                 (seen (make-hash-table :test 'eq)))
-             (read-json-object reader (lambda (name) (read-json-member reader message name seen)))
-             message))
-    (:any (read-json-any reader class))
-    (:value (read-json-any-value reader class))
-    (:struct (set-numbered-value (make-instance class) 1
-                                 (read-json-map reader (find-field-numbered class 1))))
-    (:list-value (set-numbered-value (make-instance class) 1
-                                     (read-json-list reader (find-field-numbered class 1))))
-    (:wrapper (set-numbered-value (make-instance class) 1
-                                  (read-json-value reader (find-field-numbered class 1))))
-    (:timestamp (read-json-parts reader class #'parse-timestamp #'check-timestamp))
-    (:duration (read-json-parts reader class #'parse-duration #'check-duration))
-    (:field-mask (read-json-mask reader class))))
+(defun json-message (reader value class)
+  "VALUE as a message of CLASS."
+  (flet ((holding (function)
+           (set-numbered-value (make-instance class) 1
+                               (funcall function reader value (find-field-numbered class 1)))))
+    (ecase (json-kind class)
+      ((nil) (let ((message (make-instance class))
+                   (seen (make-hash-table :test 'eq)))
+               (loop for (name . value) in (expect-json reader value 'list "an object")
+                     do (set-json-member reader message name value seen))
+               message))
+      (:any (json-any reader value class))
+      (:value (json-any-value reader value class))
+      (:struct (holding #'json-map))
+      (:list-value (holding #'json-list))
+      (:wrapper (holding #'json-field-value))
+      (:timestamp (json-parts reader value class #'parse-timestamp #'check-timestamp))
+      (:duration (json-parts reader value class #'parse-duration #'check-duration))
+      (:field-mask (json-mask reader value class)))))
 
 (defun decode-json (class json &key (max-size +default-max-size+) (max-depth +default-max-depth+)
                                     (unknown-fields :error) (check-required t))
@@ -277,13 +223,11 @@ MAX-SIZE is the most characters or octets to read, or NIL for no limit, and MAX-
 deeply arrays and objects may nest.  UNKNOWN-FIELDS says what to do with fields that the
 class doesn't have, and with names that an enum doesn't have: signal an :ERROR or :DISCARD
 them.  Unless CHECK-REQUIRED is NIL, a missing required field is an error."
-  (let ((class (find-message-class class))
-        (reader (make-text-reader json :max-size max-size :max-depth max-depth
-                                       :unknown-fields unknown-fields
-                                       :check-required check-required)))
-    (skip-blanks reader)
-    (let ((message (read-json-message reader class)))
-      (expect-json-end reader)
-      (when check-required
-        (check-required reader message))
-      message)))
+  (let* ((class (find-message-class class))
+         (value (read-json (make-text-reader json :max-size max-size :max-depth max-depth
+                                                  :unknown-fields unknown-fields)))
+         (reader (make-json-reader max-depth unknown-fields check-required))
+         (message (json-message reader value class)))
+    (when check-required
+      (check-required reader message))
+    message))

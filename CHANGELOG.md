@@ -20,6 +20,16 @@ added is part of it.
   format steps over fields with those names.
 - A page on [the text format](docs/text-format.md).
 
+### Changed
+
+- JSON is read and written by shasht, and base 64 by cl-base64, two new dependencies,
+  instead of code in the library. Errors say where a text stops being JSON. An error
+  about a value that its field can't hold says which field, and no longer at which line
+  and column: `decode-error-position`, `decode-error-line` and `decode-error-column`
+  are `nil` then.
+- `decode-json` refuses an exponent of more than 3 digits, not counting zeros at its
+  start.
+
 ### Fixed
 
 - `decode-json` refuses an `Any` whose message lacks a required field, unless
@@ -28,9 +38,6 @@ added is part of it.
   signal an `encode-error` and no other error.
 - An extension and a field may have the same name in a schema without one hiding the
   other in JSON.
-- A custom option in a schema may have the name of one of Google's, like `packed` or
-  `features`. It was taken for that one, so a valid schema could be refused or make
-  `load-schema` signal a `type-error`.
 
 ## [0.1.2] - 2026-12-26
 
@@ -76,6 +83,7 @@ the whole binary format. What the versions below added is part of it.
   `ensure-schema-package`, which that source calls.
 - The system `protocol-beta/asdf`, with a component type for `.proto` files, so a
   program can have its schemas compiled in.
+- `unsupported-character`, for a character above U+FFFF on ABCL and CMUCL.
 - A page on [input from strangers](docs/strangers.md) and one on
   [choosing a library](docs/choosing.md).
 
@@ -84,6 +92,14 @@ the whole binary format. What the versions below added is part of it.
 - A field's default has to be a value of its type. `:infinity` and the like read as
   this Lisp's own float where it has one.
 - `load-schema` takes much less time for enums and messages with very many entries.
+- UTF-8 is read and written by babel, a new dependency, instead of code in the
+  library. A string that holds a surrogate pair is no longer written as the
+  character that the pair stands for, on any Lisp.
+
+### Removed
+
+- Support for Clasp, where babel can't decode text beyond ASCII.
+- Characters above U+FFFF on ABCL and CMUCL, which held them as surrogate pairs.
 
 ### Fixed
 
@@ -93,6 +109,9 @@ the whole binary format. What the versions below added is part of it.
 - A NaN in a field without presence no longer signals an arithmetic error on CCL.
 - An import whose name looks like a wild pathname no longer signals a file error on
   some Lisps.
+- A custom option in a schema may have the name of one of Google's, like `packed` or
+  `features`. It was taken for that one, so a valid schema could be refused or make
+  `load-schema` signal a `type-error`.
 
 ## [0.0.4] - 2026-12-26
 

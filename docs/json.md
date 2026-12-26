@@ -66,8 +66,10 @@ range. Unknown fields have no name, so they are left out.
 
 Returns the message of `class`, a message class or its name, that `json` stands for.
 `json` is a string, or a vector of octets in UTF-8. Signals a
-[`decode-error`](conditions.md#decode-error) that says at which line and column the
-trouble is, usually an [`invalid-text`](conditions.md#invalid-text).
+[`decode-error`](conditions.md#decode-error), usually an
+[`invalid-text`](conditions.md#invalid-text). Where the text isn't JSON, the error says
+at which line and column. Where it is, but doesn't fit the message, the error says in
+which field.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -84,12 +86,25 @@ trouble is, usually an [`invalid-text`](conditions.md#invalid-text).
 (handler-case (decode-json 'tea-shop:tea "{\"name\": \"sencha\",
   \"grammsLeft\": 250}")
   (decode-error (condition) (princ-to-string condition)))
-=> "There is no field \"grammsLeft\" at line 2, column 17."
+=> "There is no field \"grammsLeft\"."
 ```
 
 It reads JSON as [RFC 8259][] defines it: no comments, no trailing commas and no
-single quotes. A name that comes twice in one object is an error, though the RFC
-allows it, because readers disagree about which value counts.
+single quotes. A field or a key of a map that comes twice in one object is an error,
+though the RFC allows it, because readers disagree about which value counts.
+
+The reading and writing is done by [shasht][], and base 64 by [cl-base64][]. Two things
+that JSON allows are refused with `invalid-text` before shasht sees them, because a short
+text could otherwise keep it busy for long, or fill the memory:
+
+- **A number with more than 1,000 digits** in a row. The time that shasht takes grows
+  with the square of the length.
+- **An exponent of more than 3 digits,** not counting the zeros that it starts with.
+  Numbers are read exactly, so `1e1000000000` would become an integer of a billion
+  digits. No float is larger than `1.8e308`.
+
+[shasht]: https://github.com/yitzchak/shasht
+[cl-base64]: https://quickdocs.org/cl-base64
 
 [RFC 8259]: https://datatracker.ietf.org/doc/html/rfc8259
 

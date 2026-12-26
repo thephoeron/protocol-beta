@@ -57,9 +57,14 @@ It isn't in Quicklisp. Clone it to where ASDF finds it, such as Quicklisp's
 git clone https://github.com/thephoeron/protocol-beta.git ~/quicklisp/local-projects/protocol-beta
 ```
 
-Then `(ql:quickload "protocol-beta")`. It needs only [closer-mop][], and the tests
-also need [cl-falsify](https://github.com/thephoeron/cl-falsify).
+Then `(ql:quickload "protocol-beta")`. It needs four libraries, which are all in
+Quicklisp: [babel][] for UTF-8, [shasht][] for JSON, [cl-base64][] for base 64, and
+[closer-mop][]. The tests also need
+[cl-falsify](https://github.com/thephoeron/cl-falsify).
 
+[babel]: https://github.com/cl-babel/babel
+[shasht]: https://github.com/yitzchak/shasht
+[cl-base64]: https://quickdocs.org/cl-base64
 [closer-mop]: https://github.com/pcostanza/closer-mop
 
 ## Documentation
@@ -76,9 +81,11 @@ also need [cl-falsify](https://github.com/thephoeron/cl-falsify).
 
 ## What it is for
 
-- **Portability:** SBCL, CCL, ECL, ABCL, Clasp, CLISP, CMUCL and LispWorks.
+- **Portability:** SBCL, CCL, ECL, ABCL, CLISP, CMUCL and LispWorks. See
+  [Implementations](#implementations) for what ABCL and CMUCL lack.
 - **Measured correctness:** all 6,695 tests of Google's conformance suite that
-  apply pass on SBCL, and every other Lisp gives the same answers. See
+  apply pass on SBCL, and the other Lisps give the same answers, but for XX that
+  ABCL and CMUCL can't. See
   [docs/tests.md](docs/tests.md#googles-conformance-suite).
 - **Safe decoding by default:** checked bounds, and limits on size and depth. Any
   octets give a message or a condition that says what is wrong and where.
@@ -103,12 +110,22 @@ The test suite runs on each of these in GitHub Actions, on Linux:
 | Clozure CL | 1.14 (binary release) | passes: 221 tests |
 | ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: 221 tests |
 | ABCL | 1.10.0 (abcl.org binary release, on Java 25) | passes: 221 tests |
-| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: 221 tests |
 | CLISP | 2.49.93+ (Ubuntu's package) | passes: 221 tests |
 | CMUCL | 21f (common-lisp.net binary release) | passes: 221 tests |
 | LispWorks | 8.1.2 (64-bit, on Windows, run by hand) | 51 of 52 tests of version 0.0.1 passed; the fix for the last one hasn't been run there yet |
 
-Results are for version 0.2.0, except LispWorks, which ran 0.0.1. The test that failed on LispWorks asks for a
+Results are for version 0.2.0, except LispWorks, which ran 0.0.1.
+
+- **Clasp** isn't supported, and isn't tested. There, babel can't decode any
+  character beyond ASCII: given the octets 195 and 169, `babel:octets-to-string`
+  signals an error instead of returning "é". That was with Clasp
+  3.0.1-432-g90f0ff882 and babel of 2026-01-01.
+- **ABCL and CMUCL** have no characters above U+FFFF, such as emoji. Text with one is
+  [refused, or read as octets](docs/values.md#text), and never misread.
+- **ABCL** takes long to decode text: 35 seconds for 1 MB, where SBCL took 0.02. It
+  takes long to read JSON too.
+
+The test that failed on LispWorks asks for a
 float of a number far out of range, where LispWorks returns an infinity instead
 of signalling; no message can take that path there. Only SBCL's result decides whether a CI run
 passes; each of the others shows its own. GCL is not tested, because Quicklisp

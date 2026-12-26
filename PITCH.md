@@ -126,7 +126,7 @@ This run tried the two libraries people normally use for float bits, on the Lisp
 
 ECL and CLISP here are Ubuntu's packages, and your CI's newer builds may do better. It still shows that this needs its own small layer, tested bit for bit on each Lisp. Where a Lisp can't represent infinity or NaN, I propose the values `:infinity`, `:-infinity` and `:nan`, so nothing is lost on a round trip.
 
-Text gets the same care: strict UTF-8, and surrogate pairs on Lisps whose characters stop at 16 bits, ABCL among them.
+Text gets the same care: strict UTF-8, read and written by babel. On Lisps whose characters stop at 16 bits, ABCL among them, characters above U+FFFF are refused.
 
 ### 5. JSON and the text format (v0.2)
 
@@ -182,11 +182,12 @@ Separately, cl-protobufs has a small, well-defined flaw worth a pull request: it
 
 ## Portability approach
 
-- Dependencies: closer-mop, and probably nothing else at run time.
+- Dependencies: closer-mop for the metaclass, babel for UTF-8, and from 0.2.0 cl-base64 for base 64 and shasht for JSON. The pitch first proposed closer-mop alone; the maintainer decided on 2026-12-26 that formats like these come from existing libraries.
 - **Tried this run on SBCL 2.6.11, ECL 21.2.1 and CLISP 2.49.93+:** the metaclass with field numbers in a plain `defclass`, defaults through `slot-unbound`, and classes made at run time all worked the same. The schema parser and codec trial also gave the same result on all three.
 - **Not tried:** CCL, ABCL, Clasp, CMUCL and LispWorks. LispWorks handles custom slot options and the MOP in its own way, so it gets checked first, in M1.
+- **Clasp dropped out** when babel became a dependency on 2026-12-26: babel can't decode text beyond ASCII there. The other Lisps above are supported.
 - Tests on cl-falsify, with coverage and deliberate-break checks as in your other libraries.
-- **How the conformance suite runs:** one CI job builds Google's runner from a pinned release and tests SBCL with it. That is the only place C++ appears. The requests and expected answers are also saved as files, so all seven Lisps, and LispWorks on your machine, can replay them with no C++.
+- **How the conformance suite runs:** one CI job builds Google's runner from a pinned release and tests SBCL with it. That is the only place C++ appears. The requests and expected answers are also saved as files, so every Lisp in CI, and LispWorks on your machine, can replay them with no C++.
 
 ## Assumptions (please correct any)
 
