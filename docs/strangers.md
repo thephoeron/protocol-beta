@@ -41,6 +41,9 @@ page says what the library does about that, and what it can't do for you.
   size with a class of one field, and 258 times with one of 153.
 - **Catch `protocol-beta-error`.** It covers every error that the library defines.
   Don't show its text to the stranger; it names your fields.
+- **Maps can be made slow.** A map becomes a hash table of your Lisp, and someone who
+  knows how it hashes strings can choose keys that collide. If that matters, keep
+  `max-size` small enough that comparing each key with every other is bearable.
 - **Check what the fields say.** A valid message can hold any number, any text and
   any number of values. An `int32` that you use as an index is still a stranger's.
 - **Fields you don't know are kept,** and written again when the message is encoded.

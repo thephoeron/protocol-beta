@@ -6,6 +6,35 @@ All notable changes to PROTOCOL-BETA are listed here. The format follows
 API may still change with a minor version. The 0.0.x versions are the
 milestones on the way to 0.1.0.
 
+## [0.1.0] - 2026-12-26
+
+The first release: `.proto` files of proto2, proto3 and Editions 2023 and 2024, and
+the whole binary format. What the versions below added is part of it.
+
+### Added
+
+- `schema-source`, which writes what `load-schema` would define as Lisp source, and
+  `ensure-schema-package`, which that source calls.
+- The system `protocol-beta/asdf`, with a component type for `.proto` files, so a
+  program can have its schemas compiled in.
+- A page on [input from strangers](docs/strangers.md) and one on
+  [choosing a library](docs/choosing.md).
+
+### Changed
+
+- A field's default has to be a value of its type. `:infinity` and the like read as
+  this Lisp's own float where it has one.
+- `load-schema` takes much less time for enums and messages with very many entries.
+
+### Fixed
+
+- A list inside a list in a schema's option is refused. Deep enough ones could
+  exhaust the stack.
+- A field may be called `protocol-beta:unknown-fields`.
+- A NaN in a field without presence no longer signals an arithmetic error on CCL.
+- An import whose name looks like a wild pathname no longer signals a file error on
+  some Lisps.
+
 ## [0.0.4] - 2026-12-26
 
 ### Added

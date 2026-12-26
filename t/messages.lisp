@@ -245,7 +245,12 @@ values, and the same unknown fields."
   (expect-equal (coerce (hex "08 01 12 01 61 1a 01 00 20 01 29 00 00 00 00 00 00 00 80 30 01 3a 00") 'list)
                 (encoded (make-instance 'implicit :number 1 :text "a" :raw (octets 0) :flag t
                                                   :twice (protocol-beta::bits-double (ash 1 63))
-                                                  :shade :light :inner (make-instance 'implicit)))))
+                                                  :shade :light :inner (make-instance 'implicit))))
+  ;; NaNs, quiet and not: some Lisps signal an error when one is compared.  A
+  ;; number too small for a double is zero there.
+  (dolist (text '("29 01 00 00 00 00 00 f0 7f" "29 00 00 00 00 00 00 f8 ff"))
+    (expect-equal 9 (length (encoded (decoded 'implicit text))) :description text))
+  (expect-equal '() (encoded (make-instance 'implicit :twice (expt 10 -400)))))
 
 (deftest fields-are-set-and-cleared
     (:suite messages :claim "FIELD-SET-P says whether a field would be written, and CLEAR-FIELD unsets it")
@@ -467,6 +472,14 @@ values, and the same unknown fields."
                 (decoding-problem 'maps "0a 02 18 01" :unknown-fields :error))
   (expect-equal nil (decoding-problem 'maps "0a 02 18 01"))
   (expect-signals type-error (decoded 'sample "" :unknown-fields :ignore)))
+
+(deftest unknown-fields-is-a-name-like-any-other
+    (:suite messages :claim "A field may be called UNKNOWN-FIELDS, the name of the function")
+  (make-class 'with-unknown '(:name protocol-beta:unknown-fields :number 1 :field-type :int32))
+  (let ((message (protocol-beta:decode-message 'with-unknown (hex "08 01 10 02"))))
+    (expect-equal 1 (slot-value message 'protocol-beta:unknown-fields))
+    (expect (equalp (hex "10 02") (protocol-beta:unknown-fields message)))
+    (expect-equal '(8 1 16 2) (encoded message))))
 
 (deftest unknown-fields-can-be-set
     (:suite messages :claim "Unknown fields can be replaced by other fields or removed, and by nothing else")

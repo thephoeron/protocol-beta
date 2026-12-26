@@ -215,9 +215,9 @@ a LITERAL."
                (t (fail-at (parser-file parser) token "Expected a number."))))
         (t (fail-at (parser-file parser) token "Expected a number."))))))
 
-(defun parse-literal (parser &optional message-value-p)
+(defun parse-literal (parser &optional message-value-p element-p)
   "Step over the value of an option, and return it as a LITERAL.  A list is a
-value only inside a message value."
+value only inside a message value, and with ELEMENT-P, inside a list, it isn't."
   (let ((token (current-token parser)))
     (flet ((literal (kind value)
              (make-literal :kind kind :value value :token token)))
@@ -227,12 +227,12 @@ value only inside a message value."
              (literal :string (parse-text parser "a string")))
             ((or (at-p parser #\{) (and message-value-p (at-p parser #\<)))
              (literal :message (parse-message-value parser)))
-            ((and message-value-p (skip-p parser #\[))
+            ((and message-value-p (not element-p) (skip-p parser #\[))
              (literal :list
                       (unless (skip-p parser #\])
                         (let ((elements '()))
                           (parse-list parser #\]
-                                      (lambda () (push (parse-literal parser t) elements)))
+                                      (lambda () (push (parse-literal parser t t) elements)))
                           (nreverse elements)))))
             ((or (at-p parser #\-) (at-type-p parser :integer) (at-type-p parser :float))
              (parse-number parser))

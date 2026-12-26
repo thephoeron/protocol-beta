@@ -26,16 +26,15 @@
 
 (defun enum-definition (naming enum)
   "The arguments with which ENSURE-ENUM makes ENUM."
-  (let ((enum-values '()))
-    ;; Two names for one number, like MOO and moo, may be one keyword.
-    (dolist (value (enum-descriptor-enum-values enum))
-      (unless (find-if (lambda (other)
-                         (and (eq (value-keyword other) (value-keyword value))
-                              (= (enum-value-descriptor-number other)
-                                 (enum-value-descriptor-number value))))
-                       enum-values)
-        (push value enum-values)))
-    (setf enum-values (nreverse enum-values))
+  (let ((enum-values (loop with numbers = (make-hash-table :test 'eq)
+                           for value in (enum-descriptor-enum-values enum)
+                           for keyword = (value-keyword value)
+                           for number = (enum-value-descriptor-number value)
+                           ;; Two names for one number, like MOO and moo, may be
+                           ;; one keyword.
+                           unless (eql number (gethash keyword numbers))
+                             collect value
+                           do (setf (gethash keyword numbers) number))))
     (check-distinct enum-values (mapcar #'value-keyword enum-values))
     (list (type-symbol naming enum)
           (mapcar (lambda (value) (list (value-keyword value) (enum-value-descriptor-number value)))
@@ -179,8 +178,7 @@ are in WITHOUT and what only they import."
                (unless (member (descriptor-name file) names :test #'string=)
                  (push (descriptor-name file) names)
                  (dolist (import (file-descriptor-imports file))
-                   (when (import-file import)
-                     (visit (import-file import)))))))
+                   (visit (import-file import))))))
       (visit file))
     (nreverse names)))
 

@@ -36,8 +36,10 @@ message, leaves out.  A negative zero is not: it isn't the same bits as zero."
       (case (field-type field)
         ((:string :bytes) (and (typep value 'vector) (zerop (length value))))
         (:bool (null value))
-        ((:float :double) (and (realp value) (zerop value)
-                               (eql 0 (double-bits value))))
+        ;; By its bits: some Lisps can't compare a NaN with zero.
+        ((:float :double)
+         (and (typep value '(or real float-sentinel))
+              (eql 0 (if (eq (field-type field) :float) (single-bits value) (double-bits value)))))
         (t (eql value 0)))))
 
 (defun present-p (field value)
@@ -96,7 +98,7 @@ Signals a DECODE-ERROR if OCTETS aren't fields."
     (let ((reader (make-octet-reader octets :max-size nil)))
       (loop until (reader-done-p reader)
             do (multiple-value-call #'skip-value reader (read-tag reader))))
-    (setf (slot-value message 'unknown-fields) (and (plusp (length octets)) octets))))
+    (setf (%unknown-fields message) (and (plusp (length octets)) octets))))
 
 ;;; Extensions
 

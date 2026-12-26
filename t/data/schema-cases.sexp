@@ -269,4 +269,7 @@
 (("message A { option message_set_wire_format = true; extensions 4 to max; } extend A { optional int32 a = 5; }") 1 101 "MessageSet")
 (("message A { option message_set_wire_format = true; extensions 4 to max; } extend A { repeated A a = 5; }") 1 97 "MessageSet")
 (("message A { option message_set_wire_format = true; extensions 4 to max; } extend A { optional A a = 2147483646; }"))
+(("import 'google/protobuf/descriptor.proto'; extend google.protobuf.FileOptions { optional A a = 50000; } message A { repeated int32 b = 1; }"
+  "option (a) = { b: [[1]] };") 2 20 "Expected a value")
+(("import '*.proto';") 1 8 "wasn't found")
 )

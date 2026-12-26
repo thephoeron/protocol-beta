@@ -209,5 +209,6 @@ A schema can come from someone else too, so reading one is bounded:
 
 `max-size` sets the first. Within these limits, a file can still take far more
 memory than its size: one written for the purpose took 270 times as much on SBCL.
-A schema also makes symbols, which stay. Load only schemas from people you trust,
-or set a much smaller `max-size`.
+Some checks compare each declaration with many others, so the time can grow with
+the square of the size. A schema also makes symbols, which stay. Load only schemas
+from people you trust, or set a much smaller `max-size`.

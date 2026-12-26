@@ -27,7 +27,7 @@
       (let ((new (make-array (max 64 (* 2 (length buffer)))
                              :element-type 'octet :adjustable t :fill-pointer (length buffer))))
         (setf buffer (replace new (or buffer #()))
-              (slot-value message 'unknown-fields) buffer)))
+              (%unknown-fields message) buffer)))
     (let ((size (+ (fill-pointer buffer) count)))
       (when (> size (array-dimension buffer 0))
         (setf buffer (adjust-array buffer (* 2 size))))
@@ -38,7 +38,7 @@
   "Make the unknown fields of MESSAGE a simple vector, once it has been read."
   (let ((buffer (%unknown-fields message)))
     (unless (typep buffer '(or null octets))
-      (setf (slot-value message 'unknown-fields)
+      (setf (%unknown-fields message)
             (replace (make-array (length buffer) :element-type 'octet) buffer)))))
 
 (defun keep-unknown (decoder message number start)

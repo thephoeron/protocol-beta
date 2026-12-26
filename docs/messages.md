@@ -98,6 +98,10 @@ options signal [`invalid-field-definition`](conditions.md#invalid-field-definiti
 when the class is defined. A `:field-type` may name a class or enum that is
 defined later.
 
+Several threads can decode, encode and read messages at the same time, as long as no
+two use one message that either changes. Define classes, enums and extensions before
+the threads that use them start: that isn't guarded.
+
 ## Encoding and decoding
 
 ### `encode-message`

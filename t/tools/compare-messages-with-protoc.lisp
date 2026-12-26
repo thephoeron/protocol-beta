@@ -27,6 +27,29 @@
      "conformance/test_protos/test_messages_edition2023.proto"))
   "The Lisp package, name and file of each type.")
 
+(defun plain-value (value)
+  "VALUE, of any field, with every NaN in it the ordinary one: protoc's text says only
+that a number is NaN, and not which."
+  (typecase value
+    (float (if (eq (protocol-beta:classify-float value) :nan) :nan value))
+    (protocol-beta:message (plain-message value))
+    ((or string (vector (unsigned-byte 8))) value)
+    (vector (map 'vector #'plain-value value))
+    (hash-table (maphash (lambda (key element)
+                           (setf (gethash key value) (plain-value element)))
+                         value)
+     value)
+    (t value)))
+
+(defun plain-message (message)
+  "MESSAGE, with each of its values made plain in place."
+  (loop for field across (protocol-beta::layout-fields
+                          (protocol-beta::class-layout (class-of message)))
+        do (when (protocol-beta::field-bound-p message field)
+             (setf (protocol-beta::field-value message field)
+                   (plain-value (protocol-beta::field-value message field)))))
+  message)
+
 (defun run-protoc (options file input output)
   "Run protoc with OPTIONS for a type of FILE on the file INPUT, writing to OUTPUT."
   (uiop:run-program `(,(uiop:getenv "PROTOC") "-I" "t/data/google" "-I" "proto" ,@options ,file)
@@ -49,7 +72,7 @@
       (count (parse-integer (or (uiop:getenv "COUNT") "300")))
       (different 0))
   (loop repeat count
-        do (let* ((message (draw generator prng))
+        do (let* ((message (plain-message (draw generator prng)))
                   (octets (protocol-beta:encode-message message :check-required nil)))
              (destructuring-bind (type file)
                  (rest (assoc (package-name (symbol-package (class-name (class-of message))))

@@ -316,7 +316,9 @@ SCHEMA-ERROR at TOKEN if there is none."
                                :name (subseq base 0 dot)
                                :type (and dot (subseq base (1+ dot))))
                 directory)))
-    (probe-file path)))
+    ;; An import can name a file "*.proto", which some Lisps take for a pattern.
+    (and (not (wild-pathname-p path))
+         (probe-file path))))
 
 (defstruct (loader (:copier nil) (:predicate nil))
   "What is needed to find and link the files of a schema."

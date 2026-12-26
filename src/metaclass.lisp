@@ -145,17 +145,16 @@ is the largest number it can have."
 (defun check-slots (class-name slots)
   "Signal INVALID-FIELD-DEFINITION unless SLOTS, canonical slot specifications of
 the class CLASS-NAME, describe valid fields."
-  (let ((numbers '()))
+  (let ((numbers (make-hash-table)))
     (dolist (options slots)
       (when (loop for (key) on options by #'cddr thereis (assoc key *field-options*))
         (let ((problem (or (field-problem options)
-                           (let ((other (assoc (getf options :number) numbers)))
-                             (and other
-                                  (format nil "it has the number of ~S" (cdr other)))))))
+                           (let ((other (gethash (getf options :number) numbers)))
+                             (and other (format nil "it has the number of ~S" other))))))
           (when problem
             (error 'invalid-field-definition :class-name class-name :slot-name (getf options :name)
                                              :reason problem))
-          (push (cons (getf options :number) (getf options :name)) numbers))))))
+          (setf (gethash (getf options :number) numbers) (getf options :name)))))))
 
 ;;; The layout of a class: what the codec needs to know, found once
 
@@ -379,7 +378,8 @@ instances of CLASS after it has set the slot, if it has no method that does."
 ;;; Messages
 
 (defclass message ()
-  ((unknown-fields :initform nil :type (or null vector) :reader %unknown-fields
+  ;; UNKNOWN-FIELDS is exported, so a field could have that name.
+  ((unknown-octets :initform nil :type (or null vector) :accessor %unknown-fields
                    :documentation "The octets of the fields that decoding didn't know, or NIL.")
    (extensions :initform nil :type (or null hash-table) :accessor message-extensions
                :documentation "The values of the extensions that are set, by name, or NIL."))

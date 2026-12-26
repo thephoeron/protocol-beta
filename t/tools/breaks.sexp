@@ -289,7 +289,7 @@
   "(or (find-enum name) (make-enum :name name))" "(make-enum :name name)"
   enums-are-redefined)
  ("two fields may share a number" "metaclass"
-  "(assoc (getf options :number) numbers)" "nil"
+  "(let ((other (gethash (getf options :number) numbers)))" "(let ((other nil))"
   shared-numbers-are-refused)
  ("an inherited field may share a number" "metaclass"
   "(when other
@@ -309,7 +309,8 @@
   "((field-implicit-p field) (not (default-value-p field value)))" "((field-implicit-p field) t)"
   explicit-zero-is-written)
  ("a negative zero is left out" "fields"
-  "(eql 0 (double-bits value))" "t"
+  "(eql 0 (if (eq (field-type field) :float) (single-bits value) (double-bits value)))"
+  "(realp value) (zerop value)"
   explicit-zero-is-written)
  ("a wrong value in a repeated field is dropped" "fields"
   "(not (and (typep value 'sequence) (zerop (length value))))" "(and (typep value 'sequence) (plusp (length value)))"
@@ -419,6 +420,9 @@
   "(unless (eq (import-kind import) :option)" "(unless nil"
   imports-are-loaded)
  ;; Extensions, MessageSets and merging
+ ("a list in an option may hold a list" "parser"
+  "(and message-value-p (not element-p) (skip-p parser #\\[))" "(and message-value-p (skip-p parser #\\[))"
+  schemas-are-judged-as-protoc-does)
  ("a tag of six octets is accepted" "reader"
   "(<= (- (reader-position reader) start) 5)" "(<= (- (reader-position reader) start) 6)"
   bad-tags)

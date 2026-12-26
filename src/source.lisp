@@ -24,17 +24,11 @@
     (t (prin1 value stream))))
 
 (defun write-float-datum (value stream)
-  "Write VALUE, a float, in decimal if this Lisp reads that back as it was, and
-otherwise as the form that makes it from integers.  An infinity or NaN is
-written as the keyword for it."
+  "Write VALUE, a float.  An infinity or NaN is written as the keyword for it."
   (let ((kind (classify-float value)))
     (if (eq kind :finite)
-        (let ((text (string-downcase (prin1-to-string value))))
-          (if (eql value (ignore-errors (read-from-string text)))
-              (write-string text stream)
-              (multiple-value-bind (significand exponent sign) (integer-decode-float value)
-                (format stream "#.(* ~D (scale-float ~A ~D))" sign
-                        (prin1-to-string (float significand value)) exponent))))
+        ;; Some Lisps write the exponent in upper case.
+        (write-string (string-downcase (prin1-to-string value)) stream)
         (prin1 kind stream))))
 
 (defun write-slot (slot stream)

@@ -40,13 +40,13 @@ them as its values."
     (check-type name (and symbol (not null)))
     (unless numbered
       (refuse "an enum needs at least one value"))
-    (let ((seen '()))
+    (let ((seen (make-hash-table :test 'eq)))
       (dolist (value numbered)
         (unless (and (typep value '(cons keyword (cons (signed-byte 32) null))))
           (refuse "~S is not a list of a keyword and a 32-bit integer" value))
-        (when (member (first value) seen)
+        (when (gethash (first value) seen)
           (refuse "it has the value ~S twice" (first value)))
-        (push (first value) seen)))))
+        (setf (gethash (first value) seen) t)))))
 
 (defun ensure-enum (name numbered &key closed documentation)
   "Define or redefine the enum NAME, a symbol, and return NAME.  NUMBERED is a list
