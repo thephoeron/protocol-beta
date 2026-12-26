@@ -81,7 +81,8 @@ Then `(ql:quickload "protocol-beta")`. It needs [babel][], for UTF-8, and
 - **Portability:** SBCL, CCL, ECL, ABCL, CLISP, CMUCL and LispWorks. See
   [Implementations](#implementations) for what ABCL and CMUCL lack.
 - **Measured correctness:** all 2,864 binary tests of Google's conformance suite
-  that apply pass on SBCL, and every other Lisp gives the same answers. See
+  that apply pass on SBCL, and the other Lisps give the same answers, but for 8 that
+  ABCL and CMUCL can't. See
   [docs/tests.md](docs/tests.md#googles-conformance-suite).
 - **Safe decoding by default:** checked bounds, and limits on size and depth. Any
   octets give a message or a condition that says what is wrong and where.
