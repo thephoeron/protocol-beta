@@ -20,17 +20,14 @@ escape sequences of control characters.  Signals an ENCODE-ERROR if STRING holds
 surrogate pair."
   (unless (whole-surrogates-p string)
     (fail-writing writer string "a string holds half of a surrogate pair"))
-  (let ((stream (writer-stream writer)))
+  (let ((stream (writer-stream writer)) (high nil))
     (write-char #\" stream)
-    (loop for index from 0 below (length string)
-          for char = (char string index)
+    (loop for char across string
           for code = (char-code char)
-          do (cond ((<= #xD800 code #xDBFF)
+          do (cond ((<= #xD800 code #xDBFF) (setf high code))
+                   ((<= #xDC00 code #xDFFF)
                     ;; Where one character can stand for the pair, it does.
-                    (incf index)
-                    (write-code (+ #x10000 (ash (- code #xD800) 10)
-                                   (- (char-code (char string index)) #xDC00))
-                                stream))
+                    (write-code (+ #x10000 (ash (- high #xD800) 10) (- code #xDC00)) stream))
                    ((or (char= char #\") (char= char #\\))
                     (write-char #\\ stream)
                     (write-char char stream))

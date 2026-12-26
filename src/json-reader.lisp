@@ -67,8 +67,9 @@ string, or END."
   (declare (type simple-string text) (type index start end))
   (loop for index of-type index from start below end
         for char = (char text index)
-        until (or (char= char #\") (char= char #\\) (< (char-code char) 32))
-        finally (return index)))
+        when (or (char= char #\") (char= char #\\) (< (char-code char) 32))
+          return index
+        finally (return end)))
 
 (defun read-json-string (reader)
   "Step over a string, and return what it stands for."
