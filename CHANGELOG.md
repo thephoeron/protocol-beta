@@ -28,6 +28,9 @@ added is part of it.
   signal an `encode-error` and no other error.
 - An extension and a field may have the same name in a schema without one hiding the
   other in JSON.
+- A custom option in a schema may have the name of one of Google's, like `packed` or
+  `features`. It was taken for that one, so a valid schema could be refused or make
+  `load-schema` signal a `type-error`.
 
 ## [0.1.2] - 2026-12-26
 

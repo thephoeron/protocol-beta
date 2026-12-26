@@ -1102,4 +1102,9 @@
   wrong-values-are-encode-errors)
  ("the paths of a FieldMask can be anything" "encode-json"
   "(and (stringp path) (camel-path path))" "(camel-path path)"
-  wrong-values-are-encode-errors))
+  wrong-values-are-encode-errors)
+ ("a custom option passes for Google's of that name" "options"
+  "(if (field-descriptor-extendee field)
+      (format nil \"(~A)\" (descriptor-full-name field))" "(if nil
+      (format nil \"(~A)\" (descriptor-full-name field))"
+  schemas-are-judged-as-protoc-does))
