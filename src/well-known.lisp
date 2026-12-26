@@ -80,7 +80,7 @@ NANOSECONDS make a Timestamp."
   "Signal INVALID-VALUE for VALUE unless SECONDS and NANOSECONDS make a Duration."
   (unless (typep seconds `(integer ,(- +maximum-duration+) ,+maximum-duration+))
     (refuse-value value "a Duration has at most 315,576,000,000 seconds"))
-  (unless (< (abs nanoseconds) +nanoseconds+)
+  (unless (typep nanoseconds `(integer (,(- +nanoseconds+)) (,+nanoseconds+)))
     (refuse-value value "a Duration has at most 999,999,999 nanoseconds"))
   (when (minusp (* seconds nanoseconds))
     (refuse-value value "the seconds and nanoseconds of a Duration have the same sign")))

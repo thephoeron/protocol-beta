@@ -19,7 +19,7 @@ from the repository's root:
   line that isn't covered.
 - `t/tools/compare-with-protoc.lisp` compares the library's verdict on altered
   schemas with `protoc`'s. It needs a `protoc` 37.1 program.
-- `t/tools/compare-messages-with-protoc.lisp` compares the octets of random
+- `t/tools/compare-messages-with-protoc.lisp` compares the octets and the text of random
   messages with what `protoc` writes for them. It needs `protoc` too.
 - `t/tools/protoc-descriptors.lisp` writes `protoc`'s descriptors of Google's
   schemas, which the tests compare with, to `t/data/descriptors/`. It needs
@@ -38,10 +38,10 @@ with the recommended tests enforced as well as the required ones:
 |---|---|---|---|
 | Binary input and output | 2864 | 2 | 0 |
 | With JSON on either side | 2922 | 2 | 0 |
-| With the text format on either side | 0 | 909 | 0 |
+| With the text format on either side | 909 | 0 | 0 |
 
-The text format comes with version 0.2.0. The four skipped tests are of a message in
-Google's unstable edition, which isn't for use.
+The four skipped tests are of a message in Google's unstable edition, which isn't for
+use.
 `t/data/conformance/failures.txt` is the list of known failures, and it is empty.
 
 The answers that the runner accepted are saved with their requests in

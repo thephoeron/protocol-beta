@@ -317,7 +317,7 @@
   wrong-values-are-refused)
  ("unknown fields can be set to anything" "fields"
   "(loop until (reader-done-p reader)
-            do (multiple-value-call #'skip-value reader (read-tag reader)))" "nil"
+          do (multiple-value-call #'skip-value reader (read-tag reader)))" "reader"
   unknown-fields-can-be-set)
  ("an unknown field loses its tag" "decoder"
   "(:keep (append-unknown message (reader-octets reader) start (reader-position reader)))"
@@ -555,8 +555,8 @@
   "(setf extensions (nreverse extensions))" "(setf extensions '())"
   source-defines-the-same)
  ("a MessageSet is written as an ordinary message" "source"
-  "'message-class message-set schema-name documentation"
-  "'message-class nil schema-name documentation"
+  "'message-class message-set schema-name reserved-names documentation"
+  "'message-class nil schema-name reserved-names documentation"
   source-defines-the-same)
  ("a string in source isn't escaped" "source"
   "(string (prin1 value stream))" "(string (format stream \"\\\"~A\\\"\" value))"
@@ -625,7 +625,7 @@
   "(integer ,(- +maximum-duration+) ,+maximum-duration+)" "integer"
   durations-have-limits)
  ("a Duration may have a whole second of nanoseconds" "well-known"
-  "(< (abs nanoseconds) +nanoseconds+)" "(<= (abs nanoseconds) +nanoseconds+)"
+  "`(integer (,(- +nanoseconds+)) (,+nanoseconds+))" "`(integer ,(- +nanoseconds+) ,+nanoseconds+)"
   durations-have-limits)
  ("the parts of a Duration may have two signs" "well-known"
   "(minusp (* seconds nanoseconds))" "nil"
@@ -688,10 +688,9 @@
  ("a number may be of any length" "json-reader"
   "(> (- (or exponent-end fraction-end) whole) +max-number-length+)" "nil"
   json-is-strict)
- ("an exponent may be of any size" "json-reader"
-  "(max -1000000
-                                         (min 1000000 (parse-integer text :start exponent :end exponent-end)))"
-  "(signum (parse-integer text :start exponent :end exponent-end))"
+ ("an exponent counts only for its sign" "text-reader"
+  "(max -1000000 (min 1000000 (digits exponent exponent-end)))"
+  "(signum (digits exponent exponent-end))"
   json-has-limits)
  ("arrays nest without a limit" "json-reader"
   "(descend reader)" "nil"
@@ -746,7 +745,7 @@
   "(when (nth-value 1 (gethash key table))" "(when nil"
   json-values-are-read json-lists-and-maps)
  ("a field is found by the name of an extension" "decode-json"
-  "(and field (field-extension-p field) field)" "field"
+  "(layout-extension-names layout)" "(layout-schema-names layout)"
   json-fields)
  ("an unknown field is skipped quietly" "decode-json"
   "((eq (reader-unknown-fields reader) :discard)
@@ -828,10 +827,10 @@
  ("a small number is written with its zeros" "digits"
   "(< -6 power 1)" "(< -7 power 1)"
   floats-have-the-fewest-digits)
- ("a control character is written as it is" "encode-json"
+ ("a control character is written as it is" "text-writer"
   "(or (< code 32) (= code 127))" "(= code 127)"
   json-strings-are-escaped)
- ("a surrogate alone is written" "encode-json"
+ ("a surrogate alone is written" "text-writer"
   "(unless (whole-surrogates-p string)" "(unless t"
   json-refuses-wrong-values)
  ("an integer of 64 bits has no quotes" "encode-json"
@@ -853,4 +852,254 @@
   json-refuses-wrong-values)
  ("an Any inside an Any loses its form" "encode-json"
   "(cond ((json-kind (class-of packed))" "(cond (nil"
-  json-any))
+  json-any)
+ ;; The text format
+ ("a comment goes on past its line" "text-forms"
+  "(position #\\Newline (reader-text reader)
+                                      :start (reader-position reader) :end (reader-end reader))"
+  "nil"
+  text-gaps)
+ ("a colon can be left out before a number" "decode-text"
+  "(when (and needed-p (not colon-p))" "(when nil"
+  text-gaps)
+ ("no comma or semicolon ends a field" "decode-text"
+  "(or (take-char-p reader #\\,) (take-char-p reader #\\;))" "(take-char-p reader #\\,)"
+  text-gaps)
+ ("an octal number is read as decimal" "text-forms"
+  "(values 8 (1+ start))" "(values 10 (1+ start))"
+  text-integers)
+ ("a number can run into a word" "text-forms"
+  "(and next (or (identifier-character-p next) (char= next #\\.)))" "(and next (char= next #\\.))"
+  text-integers)
+ ("a number has as many points as it likes" "text-forms"
+  "(or (identifier-character-p next) (char= next #\\.))" "(identifier-character-p next)"
+  text-integers)
+ ("a real is cut to an integer" "decode-text"
+  "(when (eq kind :float)" "(when nil"
+  text-integers)
+ ("a point alone is a number" "text-forms"
+  "(or (and (= start whole-end) (= fraction fraction-end))
+                 (and exponent (= exponent-digits exponent-end)))"
+  "(and exponent (= exponent-digits exponent-end))"
+  text-integers)
+ ("an exponent can have no digits" "text-forms"
+  "(or (and (= start whole-end) (= fraction fraction-end))
+                 (and exponent (= exponent-digits exponent-end)))"
+  "(and (= start whole-end) (= fraction fraction-end))"
+  text-integers)
+ ("a hexadecimal number has no limit" "text-forms"
+  "((> (- stop start) +max-number-length+) (values :infinity stop))" "((> (- stop start) +max-number-length+) (values 0 stop))"
+  text-integers)
+ ("a decimal number has no limit" "text-forms"
+  "(if (> (- number-end start) +max-number-length+)" "(if nil"
+  text-integers)
+ ("a negative number passes for an unsigned one" "decode-text"
+  "(when (and minus-p (member type '(:uint32 :uint64 :fixed32 :fixed64)))" "(when nil"
+  text-integers)
+ ("a minus sign is lost" "decode-text"
+  "(number-as reader type (if minus-p (negated value) value))" "(number-as reader type value)"
+  text-integers)
+ ("an f isn't stepped over" "text-forms"
+  "(if suffix-p (1+ number-end) number-end)" "number-end"
+  text-reals)
+ ("a hexadecimal number passes for a real" "decode-text"
+  "(when (eq kind :radix)" "(when nil"
+  text-reals)
+ ("a number too small loses its sign" "text-reader"
+  "((eql value 0) :-zero)" "((eql value 0) 0)"
+  text-reals)
+ ("a number too large is positive" "decode-text"
+  "(single-bits (if minus-p :-infinity :infinity))" "(single-bits :infinity)"
+  text-reals)
+ ("a double too large is positive" "decode-text"
+  "(double-bits (if minus-p :-infinity :infinity))" "(double-bits :infinity)"
+  text-reals)
+ ("infinity has to be in small letters" "text-forms"
+  ":test #'string-equal" ":test #'string="
+  text-reals)
+ ("any number but zero is true" "decode-text"
+  "(1 t)
+                 (t (fail-text-at reader start \"This is neither true nor false\"))"
+  "(t t)"
+  text-booleans-and-enums)
+ ("an enum has no numbers" "decode-text"
+  "(number-value enum (read-text-integer reader :int32))" "(fail-text reader \"A word\")"
+  text-booleans-and-enums)
+ ("only the first part of a string counts" "text-forms"
+  "(loop while (member (skip-gaps reader) '(#\\\" #\\'))
+          do (read-text-literal reader parts))"
+  "(read-text-literal reader parts)"
+  text-strings)
+ ("an octal escape sequence takes two digits" "text-forms"
+  "(read-digits reader 8 1 3)" "(read-digits reader 8 1 2)"
+  text-strings)
+ ("a hexadecimal escape sequence takes three digits" "text-forms"
+  "(read-digits reader 16 1 2)" "(read-digits reader 16 1 3)"
+  text-strings)
+ ("a short escape sequence is taken" "text-forms"
+  "(unless (and value (>= (- stop start) minimum))" "(unless value"
+  text-strings)
+ ("half of a surrogate pair is a character" "text-forms"
+  "(when (or (<= #xD800 code #xDFFF) (> code #x10FFFF))" "(when (> code #x10FFFF)"
+  text-strings)
+ ("a string goes on past its line" "text-forms"
+  "(char= char #\\\\) (char= char #\\Newline)" "(char= char #\\\\)"
+  text-strings)
+ ("a string can hold a NUL" "text-forms"
+  "(char= char #\\Newline)
+                                        (zerop (char-code char)))" "(char= char #\\Newline))"
+  text-strings)
+ ("the octets of a string come out of order" "text-forms"
+  "(t (flush-characters reader parts)
+           (vector-push-extend" "(t (unless (string-parts-octets parts) (flush-characters reader parts))
+           (vector-push-extend"
+  text-strings)
+ ("a string that isn't UTF-8 is never kept" "decode-text"
+  "(verify-p
+           (setf" "(t
+           (setf"
+  text-strings)
+ ("a string that isn't UTF-8 is always kept" "decode-text"
+  "(verify-p
+           (setf" "(nil
+           (setf"
+  text-strings)
+ ("one kind of bracket closes the other" "decode-text"
+  "(#\\< #\\>)" "(#\\< #\\})"
+  text-messages)
+ ("the end closes a message" "decode-text"
+  "((null char) (fail-text reader \"Expected \\\"~A\\\" but found the end\" close))" "((null char) (return))"
+  text-messages)
+ ("a field can have two values" "decode-text"
+  "(mark-seen reader seen field)
+               (setf (reader-position reader) value-start)" "(setf (reader-position reader) value-start)"
+  text-messages)
+ ("a list can end in a comma" "decode-text"
+  "        (fail-text reader \"Expected \\\",\\\" or \\\"]\\\" but found ~A\" (char-text (next-char reader))))
+      (skip-gaps reader)"
+  "        (fail-text reader \"Expected \\\",\\\" or \\\"]\\\" but found ~A\" (char-text (next-char reader))))
+      (skip-gaps reader)
+      (when (take-char-p reader #\\]) (return))"
+  text-lists)
+ ("a list replaces what came before" "decode-text"
+  "((take-char-p reader #\\[) (read-text-list reader #'read-one))"
+  "((take-char-p reader #\\[) (unset-field message field) (read-text-list reader #'read-one))"
+  text-lists)
+ ("an entry can have two keys" "decode-text"
+  "(when key-p
+                    (refuse-second start))" ""
+  text-maps)
+ ("an entry can have two values" "decode-text"
+  "(when value-p
+                    (refuse-second start))" ""
+  text-maps)
+ ("an entry without a key has NIL for one" "decode-text"
+  "(if key-p key (type-default (field-key-type field)))" "key"
+  text-maps)
+ ("an entry without a value has NIL for one" "decode-text"
+  "(if value-p value (value-default value-field))" "value"
+  text-maps)
+ ("a group has the name of its field" "decode-text"
+  "(when (and (field-delimited-p field) (eq (resolve-field field) :message))" "(when nil"
+  text-groups)
+ ("any field written as a group has the name of its type" "decode-text"
+  "(string= (string-downcase (subseq type (1+ dot))) (field-schema-name field))" "t"
+  text-groups)
+ ("a group's name can be in any case" "decode-text"
+  "(and field (equal name (group-name class field)) field)" "field"
+  text-groups)
+ ("an extension is found without brackets" "decode-text"
+  "(or (gethash name names)" "(or (gethash name names) (gethash name (layout-extension-names (class-layout class)))"
+  text-extensions)
+ ("a name in brackets can have white space nowhere" "text-forms"
+  "(loop for char = (skip-gaps reader)" "(loop for char = (next-char reader)"
+  text-extensions)
+ ("a name in brackets can have an empty part" "text-forms"
+  "(plusp (length part))
+                       (ascii-letter-p (char part 0))" "(or (zerop (length part)) (ascii-letter-p (char part 0)))"
+  text-extensions)
+ ("a type URL can start with a slash" "text-forms"
+  "(char/= (char name 0) #\\/)" "t"
+  text-any)
+ ("a type URL can have half an escape sequence" "text-forms"
+  "always (and (hexadecimal-weight (char name (+ index 1)))
+                                    (hexadecimal-weight (char name (+ index 2))))" "always (hexadecimal-weight (char name (+ index 1)))"
+  text-any)
+ ("an Any can have two messages" "decode-text"
+  "(dolist (field fields)
+      (mark-seen reader seen field))" "(progn fields seen)"
+  text-any)
+ ("a message in an Any can lack a required field" "text-reader"
+  "(when (reader-check-required-p reader)" "(when nil"
+  text-any)
+ ("an Any with unknown fields loses them" "encode-text"
+  ":unknown-fields :error" ""
+  text-any)
+ ("an Any is expanded under a URL that can't be read" "encode-text"
+  "(every #'url-character-p url)" "t"
+  text-any)
+ ("a reserved name is an error" "decode-text"
+  "(member name (layout-reserved-names layout) :test #'string=)" "nil"
+  text-ignored-fields)
+ ("unknown fields are always ignored" "decode-text"
+  "(if (or ignored-p (eq (reader-unknown-fields reader) :discard))" "(if t"
+  text-ignored-fields)
+ ("an ignored word can be negative" "decode-text"
+  "((and minus-p (not (special-number word)))" "(nil"
+  text-ignored-fields)
+ ("an ignored value needs no colon" "decode-text"
+  "(if (and colon-p (not (member (next-char reader) '(#\\{ #\\<))))" "(if (not (member (next-char reader) '(#\\{ #\\<)))"
+  text-ignored-fields)
+ ("messages in a text nest without a limit" "decode-text"
+  "(descend reader)
+    (read-text-members" "(incf (reader-depth-left reader))
+    (read-text-members"
+  text-has-limits)
+ ("a message on one line has no space before its brace" "encode-text"
+  "(unless (writer-empty-p writer)
+    (write-break writer))" ""
+  text-layout)
+ ("an empty message has a line inside" "encode-text"
+  "(unless (writer-empty-p writer)
+    (write-break writer))" "(write-break writer)"
+  text-layout)
+ ("a text starts with an empty line" "encode-text"
+  "(unless (and (writer-empty-p writer)
+               (= (writer-depth-left writer) (writer-max-depth writer)))
+    (write-break writer))" "(write-break writer)"
+  text-layout)
+ ("an octal escape sequence has as few digits as it can" "encode-text"
+  "\\\\~3,'0O" "\\\\~O"
+  text-strings-are-escaped)
+ ("the octets of a string are written though it has to be UTF-8" "encode-text"
+  "(and (not verify-p) (octets-p value))" "(octets-p value)"
+  text-refuses-wrong-values)
+ ("unknown octets are never taken for a message" "encode-text"
+  "(and (plusp guesses) (plusp (writer-depth-left writer)) (fields-p octets))" "nil"
+  text-unknown-fields)
+ ("unknown octets are taken for messages without a limit" "encode-text"
+  "(1- guesses)" "guesses"
+  text-unknown-fields)
+ ("no unknown octets are a message" "encode-text"
+  "(and (plusp (length octets))
+       (handler-case" "(progn
+       (handler-case"
+  text-unknown-fields)
+ ("a MessageSet's extension has its own name" "decode-text"
+  "(or (and (layout-message-set-p layout)" "(or (and nil"
+  text-message-set)
+ ("the reserved names of the classes above don't count" "metaclass"
+  "(reduce #'append ancestors :key #'class-reserved-names)" "(class-reserved-names class)"
+  reserved-names-are-checked)
+ ("reserved names can be anything" "metaclass"
+  "(unless (and (listp option) (every #'stringp option))" "(unless t"
+  reserved-names-are-checked)
+ ("a type URL can be anything" "encode-json"
+  "(unless (stringp url)" "(unless t"
+  wrong-values-are-encode-errors)
+ ("the nanoseconds of a Duration can be anything" "well-known"
+  "(typep nanoseconds `(integer (,(- +nanoseconds+)) (,+nanoseconds+)))" "(< (abs nanoseconds) +nanoseconds+)"
+  wrong-values-are-encode-errors)
+ ("the paths of a FieldMask can be anything" "encode-json"
+  "(and (stringp path) (camel-path path))" "(camel-path path)"
+  wrong-values-are-encode-errors))

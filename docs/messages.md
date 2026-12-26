@@ -94,6 +94,10 @@ options. Left out, they mean what Edition 2023 means by default.
 The class option `(:schema-name "shop.Order")` gives the full name that the schema
 has for the class. An [`Any`](well-known.md#any) finds the class by it.
 
+The class option `(:reserved-names "old_name" "older_name")` gives the names that the
+schema reserves. [The text format](text-format.md#decode-text) steps over fields with
+those names.
+
 The class option `(:message-set t)` makes a class, and those below it, a
 MessageSet: it has no fields, only [extensions](#extensions) that hold a message
 each, written in the older form that proto2's `message_set_wire_format` asks for.

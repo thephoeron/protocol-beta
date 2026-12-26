@@ -77,18 +77,18 @@ also need [cl-falsify](https://github.com/thephoeron/cl-falsify).
 ## What it is for
 
 - **Portability:** SBCL, CCL, ECL, ABCL, Clasp, CLISP, CMUCL and LispWorks.
-- **Measured correctness:** all 5,786 binary and JSON tests of Google's
-  conformance suite that apply pass on SBCL, and every other Lisp gives the same
-  answers. See [docs/tests.md](docs/tests.md#googles-conformance-suite).
+- **Measured correctness:** all 6,695 tests of Google's conformance suite that
+  apply pass on SBCL, and every other Lisp gives the same answers. See
+  [docs/tests.md](docs/tests.md#googles-conformance-suite).
 - **Safe decoding by default:** checked bounds, and limits on size and depth. Any
   octets give a message or a condition that says what is wrong and where.
 - **proto2, proto3 and Editions** as one model.
-- **[JSON](docs/json.md)** in Google's ProtoJSON form, and
+- **[JSON](docs/json.md)** in Google's ProtoJSON form,
+  **[the text format](docs/text-format.md)**, and
   **[the well-known types](docs/well-known.md)** as Lisp values.
 
-The text format comes with version 0.2.0, and Edition 2026 with 0.3.0. It isn't
-the fastest: a table of each message's fields drives the encoder and decoder, and
-no code is generated.
+Edition 2026 comes with version 0.3.0. It isn't the fastest: a table of each
+message's fields drives the encoder and decoder, and no code is generated.
 
 [cl-caveat](https://github.com/thephoeron/cl-caveat), a planned library of
 capability tokens, is to use it for Biscuit's wire format.
@@ -99,16 +99,16 @@ The test suite runs on each of these in GitHub Actions, on Linux:
 
 | Implementation | Version | Result |
 |---|---|---|
-| SBCL | 2.6.11 (sbcl.org binary release) | passes: 199 tests |
-| Clozure CL | 1.14 (binary release) | passes: 199 tests |
-| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: 199 tests |
-| ABCL | 1.10.0 (abcl.org binary release, on Java 25) | passes: 199 tests |
-| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: 199 tests |
-| CLISP | 2.49.93+ (Ubuntu's package) | passes: 199 tests |
-| CMUCL | 21f (common-lisp.net binary release) | passes: 199 tests |
+| SBCL | 2.6.11 (sbcl.org binary release) | passes: 221 tests |
+| Clozure CL | 1.14 (binary release) | passes: 221 tests |
+| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: 221 tests |
+| ABCL | 1.10.0 (abcl.org binary release, on Java 25) | passes: 221 tests |
+| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: 221 tests |
+| CLISP | 2.49.93+ (Ubuntu's package) | passes: 221 tests |
+| CMUCL | 21f (common-lisp.net binary release) | passes: 221 tests |
 | LispWorks | 8.1.2 (64-bit, on Windows, run by hand) | 51 of 52 tests of version 0.0.1 passed; the fix for the last one hasn't been run there yet |
 
-Results are for version 0.1.2, except LispWorks, which ran 0.0.1. The test that failed on LispWorks asks for a
+Results are for version 0.2.0, except LispWorks, which ran 0.0.1. The test that failed on LispWorks asks for a
 float of a number far out of range, where LispWorks returns an infinity instead
 of signalling; no message can take that path there. Only SBCL's result decides whether a CI run
 passes; each of the others shows its own. GCL is not tested, because Quicklisp

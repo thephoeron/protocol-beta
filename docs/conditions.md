@@ -29,7 +29,7 @@ The superclass of every error the library signals.
 
 **Kind:** condition type, a subtype of `protocol-beta-error`.
 
-The octets, or the JSON, are not a valid encoding of the message asked for. Its
+The octets, or the text, are not a valid encoding of the message asked for. Its
 subtypes say why. Input from a stranger can cause no other error than these, so
 one handler for `decode-error` is enough.
 
@@ -98,8 +98,9 @@ A string field's octets are not valid UTF-8.
 
 **Kind:** condition type, a subtype of `decode-error`.
 
-[JSON](json.md) that isn't well-formed, or that doesn't fit the message asked for: a
-field that the message doesn't have, a number out of range, and so on.
+[JSON](json.md), or [the text format](text-format.md), that isn't well-formed or that
+doesn't fit the message asked for: a field that the message doesn't have, a number out
+of range, and so on.
 
 ### `invalid-text-reason`
 

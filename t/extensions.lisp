@@ -95,6 +95,8 @@
 
 (deftest unknown-extensions-are-kept
     (:suite extensions :claim "An extension the program doesn't have is an unknown field until it is defined")
+  ;; New each time, so that the test can be run again
+  (setf (find-class 'later-extended) nil)
   (make-class 'later-extended)
   (let ((octets (hex "a2 06 01 61")))
     (expect (equalp octets (protocol-beta:unknown-fields

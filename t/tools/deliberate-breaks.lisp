@@ -98,7 +98,10 @@ src/FILE, and return its number."
                  (format t "~&CAN'T BREAK  ~A: ~A~%" description condition))))
     (loop while running
           do (finish-one)))
-  (let ((clean (cl-falsify:report-passed-p (cl-falsify:run 'all :print nil))))
+  (let* ((report (cl-falsify:run 'all :print nil))
+         (clean (cl-falsify:report-passed-p report)))
+    (unless clean
+      (cl-falsify:print-report report))
     (format t "~&~D of ~D breaks caught; the unbroken suite ~:[fails~;passes~].~%"
             (- (length breaks) missed) (length breaks) clean)
     (uiop:quit (if (and clean (zerop missed)) 0 1))))

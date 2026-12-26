@@ -191,11 +191,14 @@ one that can't tell whether it is set."
 
 (defun write-json-mask (writer message)
   "Write MESSAGE, a FieldMask."
-  (let ((paths (map 'list (lambda (path)
-                            (or (camel-path path)
-                                (fail-writing writer path "JSON can't show this path of a FieldMask")))
-                    (numbered-value message 1))))
-    (write-json-quoted writer (lambda (stream) (format stream "~{~A~^,~}" paths)))))
+  (let ((paths (numbered-value message 1)))
+    (check-values writer paths)
+    (let ((camel-paths (map 'list (lambda (path)
+                                    (or (and (stringp path) (camel-path path))
+                                        (fail-writing writer path
+                                                      "JSON can't show this path of a FieldMask")))
+                            paths)))
+      (write-json-quoted writer (lambda (stream) (format stream "~{~A~^,~}" camel-paths))))))
 
 (defun write-json-any-value (writer message)
   "Write MESSAGE, a Value."
@@ -227,9 +230,13 @@ one that can't tell whether it is set."
 
 (defun write-json-any (writer message)
   "Write MESSAGE, an Any."
-  (if (and (equalp (numbered-value message 1) "") (zerop (length (numbered-value message 2))))
-      (write-string "{}" (writer-stream writer))
-      (call-nested writer (lambda (writer) (write-json-packed writer message)))))
+  (let ((url (numbered-value message 1)) (value (numbered-value message 2)))
+    (unless (stringp url)
+      (fail-value writer url "a type URL, a string"))
+    (check-octets writer value)
+    (if (and (string= url "") (zerop (length value)))
+        (write-string "{}" (writer-stream writer))
+        (call-nested writer (lambda (writer) (write-json-packed writer message))))))
 
 (defun write-json-message (writer message)
   "Write MESSAGE."

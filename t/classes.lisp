@@ -274,6 +274,9 @@ OPTIONS signals, or NIL."
 
 (deftest undefined-types-are-named
     (:suite classes :claim "A field whose type isn't defined is an error when it is used, and works once it is defined")
+  ;; New each time, so that the test can be run again
+  (setf (find-class 'early) nil
+        (find-class 'late) nil)
   (make-class 'early (slot-specification 'early-a 1 'late))
   (expect-signals protocol-beta:invalid-field-definition (call 'early-a (make-instance 'early)))
   (make-class 'late (slot-specification 'late-a 1 :int32))

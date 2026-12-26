@@ -6,6 +6,29 @@ All notable changes to PROTOCOL-BETA are listed here. The format follows
 API may still change with a minor version. The 0.0.x versions are the
 milestones on the way to 0.1.0, and the 0.1.x ones those on the way to 0.2.0.
 
+## [0.2.0] - 2026-12-26
+
+Google's well-known types, JSON and the text format. What the two versions below
+added is part of it.
+
+### Added
+
+- `encode-text` and `decode-text`, for Google's text format, with expanded `Any`s,
+  extensions and groups. All 6,695 tests of Google's conformance suite for editions up
+  to 2024 pass: those of the binary format, JSON and the text format.
+- The class option `:reserved-names`, for the names that a schema reserves. The text
+  format steps over fields with those names.
+- A page on [the text format](docs/text-format.md).
+
+### Fixed
+
+- `decode-json` refuses an `Any` whose message lacks a required field, unless
+  `check-required` is false.
+- Wrong values in the fields of an `Any`, `Duration` or `FieldMask` make `encode-json`
+  signal an `encode-error` and no other error.
+- An extension and a field may have the same name in a schema without one hiding the
+  other in JSON.
+
 ## [0.1.2] - 2026-12-26
 
 A milestone on the way to 0.2.0: JSON.

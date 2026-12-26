@@ -15,10 +15,11 @@ page says what the library does about that, and what it can't do for you.
 - **Broken input.** Whatever the octets are, the result is a message or a
   [`decode-error`](conditions.md#decode-error) that says where the trouble is. The
   tests change valid messages at random to look for anything else.
-- **Numbers made to be slow.** In JSON, a number of more than 1,000 characters is an
-  error, and `1e999999999` is out of range before anyone multiplies.
+- **Numbers made to be slow.** In JSON and in the text format, a number of more than
+  1,000 digits is an error, and nobody multiplies `1e999999999` out.
 
-[`decode-json`](json.md#decode-json) has the same guards as `decode-message`.
+[`decode-json`](json.md#decode-json) and [`decode-text`](text-format.md#decode-text) have
+the same guards as `decode-message`.
 
 ```lisp
 (defclass reading (message)

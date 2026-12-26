@@ -155,9 +155,8 @@ far, and after them CHARACTERS, a stream."
          (end (min (reader-end reader) (+ start maximum))))
     (multiple-value-bind (value stop) (parse-text-integer (reader-text reader) start end radix)
       (unless (and value (>= (- stop start) minimum))
-        (fail-text reader "This escape sequence needs ~:[~D~;at least ~D~] ~A digit~:P"
-                   (/= minimum maximum) minimum
-                   (if (= radix 8) "octal" "hexadecimal")))
+        (fail-text reader "This escape sequence needs ~:[~D hexadecimal digits~;a hexadecimal digit~]"
+                   (/= minimum maximum) minimum))
       (setf (reader-position reader) stop)
       value)))
 

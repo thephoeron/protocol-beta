@@ -96,6 +96,7 @@
                (:file "source")
                (:file "well-known")
                (:file "json")
+               (:file "text-format")
                (:file "docs"))
   :perform (test-op (op c)
              (symbol-call '#:cl-falsify '#:test-system
