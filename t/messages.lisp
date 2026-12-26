@@ -467,9 +467,11 @@ values, and the same unknown fields."
     (:suite messages :claim "A message in very many pieces, each with an unknown field, takes time in proportion to its size, not to the square of that")
   (flet ((pieces (count)
            (let ((piece (concatenate 'vector (hex "1a 67 fa 01 64")
-                                     (make-array 100 :initial-element 7))))
-             (coerce (loop repeat count append (coerce piece 'list))
-                     '(simple-array (unsigned-byte 8) (*))))))
+                                     (make-array 100 :initial-element 7)))
+                 (octets (make-array (* 105 count) :element-type '(unsigned-byte 8))))
+             (loop for start from 0 below (length octets) by 105
+                   do (replace octets piece :start1 start))
+             octets)))
     (let ((small (pieces 1000)) (large (pieces 8000)))
       ;; By the square, the large one would take eight times as long as eight small
       ;; ones.  Another program can hold up any one of the runs.
