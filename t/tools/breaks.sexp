@@ -376,7 +376,7 @@
                       do (funcall function element)))" "(:map nil)"
   required-fields)
  ("integers aren't checked" "encoder"
-  "(unless (typep value (if signed-p `(signed-byte ,bits) `(unsigned-byte ,bits)))" "(unless (integerp value)"
+  "((:int32 :sint32 :sfixed32) (typep value (quote (signed-byte 32))))" "x"
   wrong-values-are-refused)
  ("any value is a boolean" "encoder"
   "(unless (member value '(t nil))" "(unless t"
@@ -388,10 +388,10 @@
   "(aref vector index)" "(aref vector (- (length vector) index 1))"
   known-encodings)
  ("entries keep the order of the table" "encoder"
-  "(lambda (first second) (key-before-p second first))" "(constantly nil)"
+  "        #'key-before-p))" "        (constantly nil)))"
   keys-are-sorted)
  ("keys are sorted downwards" "encoder"
-  "(lambda (first second) (key-before-p second first))" "(lambda (first second) (key-before-p first second))"
+  "(nreverse (sorted-keys writer table))" "(sorted-keys writer table)"
   keys-are-sorted)
  ("two members of a oneof are written" "encoder"
   "(when (member oneof oneofs)" "(when nil"

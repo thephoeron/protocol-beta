@@ -47,7 +47,13 @@
                (:file "classes")
                (:file "source")
                (:file "well-known-types")
-               (:file "well-known"))
+               (:file "well-known")
+               (:file "digits")
+               (:file "text-reader")
+               (:file "json-reader")
+               (:file "json-forms")
+               (:file "decode-json")
+               (:file "encode-json"))
   :in-order-to ((test-op (test-op "protocol-beta/test"))))
 
 (defsystem "protocol-beta/asdf"
@@ -85,6 +91,7 @@
                (:file "conformance")
                (:file "source")
                (:file "well-known")
+               (:file "json")
                (:file "docs"))
   :perform (test-op (op c)
              (symbol-call '#:cl-falsify '#:test-system

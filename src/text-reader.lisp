@@ -1,0 +1,136 @@
+;;;; src/text-reader.lisp
+
+;;;; Copyright (c) 2026 the protocol-beta authors: Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer
+;;;; Released under the MIT License. See protocol-beta/LICENSE for more information.
+
+(in-package #:protocol-beta)
+
+;;; What reading JSON and the text format have in common: a position in a string,
+;;; the characters there, and errors that say which line and column it is.
+
+(defstruct (text-reader (:include message-reader) (:conc-name reader-) (:copier nil) (:predicate nil)
+                        (:constructor %make-text-reader
+                            (text end depth-left max-depth unknown-fields)))
+  "A reader of text."
+  (text "" :type simple-string :read-only t)
+  (unknown-fields :error :type (member :error :discard) :read-only t))
+
+(defmethod place ((reader text-reader))
+  "Count the lines up to where READER is."
+  (let* ((text (reader-text reader))
+         (position (reader-position reader))
+         (line-end (position #\Newline text :end position :from-end t)))
+    (list :position position
+          :line (1+ (count #\Newline text :end position))
+          :column (- position (or line-end -1)))))
+
+(defun fail-text (reader control &rest arguments)
+  "Signal INVALID-TEXT where READER is.  CONTROL and ARGUMENTS say why."
+  (fail reader 'invalid-text :reason (apply #'format nil control arguments)))
+
+(defun make-text-reader (text &key (max-size +default-max-size+) (max-depth +default-max-depth+)
+                                   (unknown-fields :error))
+  "A reader of TEXT, a string or its octets in UTF-8.  MAX-SIZE limits how long that
+may be, or is NIL, and MAX-DEPTH how deeply values may nest."
+  (check-type text vector)
+  (check-type max-size (or null (integer 0)))
+  (check-type max-depth (integer 0))
+  (check-type unknown-fields (member :error :discard))
+  (when (and max-size (> (length text) max-size))
+    (error 'limit-exceeded :kind :size :limit max-size :position 0 :line 1 :column 1))
+  (let ((string (if (stringp text)
+                    (coerce text 'simple-string)
+                    (let ((octets (coerce-octets text)))
+                      (or (decode-utf-8 octets 0 (length octets))
+                          (error 'invalid-utf-8 :position 0))))))
+    (%make-text-reader string (length string) max-depth max-depth unknown-fields)))
+
+(defun next-char (reader)
+  "The character READER is at, or NIL at the end."
+  (let ((position (reader-position reader)))
+    (and (< position (reader-end reader))
+         (char (reader-text reader) position))))
+
+(defun next-char-p (reader char)
+  "True if READER is at CHAR."
+  (eql (next-char reader) char))
+
+(defun take-char (reader)
+  "Step over the character READER is at, and return it, or NIL at the end."
+  (let ((char (next-char reader)))
+    (when char
+      (incf (reader-position reader)))
+    char))
+
+(defun take-char-p (reader char)
+  "Step over CHAR and return true, if READER is at it."
+  (when (next-char-p reader char)
+    (incf (reader-position reader))
+    t))
+
+(defun char-text (char)
+  "CHAR, or NIL for the end, as an error message shows it."
+  (cond ((null char) "the end")
+        ((and (graphic-char-p char) (< (char-code char) 127)) (format nil "\"~A\"" char))
+        (t (format nil "the character U+~4,'0X" (char-code char)))))
+
+(defun expect-char (reader char)
+  "Step over CHAR, or signal INVALID-TEXT if READER isn't at it."
+  (unless (take-char-p reader char)
+    (fail-text reader "Expected \"~A\" but found ~A" char (char-text (next-char reader)))))
+
+(defun hexadecimal-weight (char)
+  "The value of CHAR as a hexadecimal digit, or NIL.  Some Lisps count the digits of
+other scripts in DIGIT-CHAR-P."
+  (and char
+       (< (char-code char) 128)
+       (digit-char-p char 16)))
+
+(defun whole-surrogates-p (string)
+  "True if every surrogate in STRING is half of a pair."
+  (loop with end = (length string)
+        for index = (position-if (lambda (char) (<= #xD800 (char-code char) #xDFFF)) string)
+          then (position-if (lambda (char) (<= #xD800 (char-code char) #xDFFF)) string
+                            :start (+ index 2))
+        while index
+        always (and (< (char-code (char string index)) #xDC00)
+                    (< (1+ index) end)
+                    (<= #xDC00 (char-code (char string (1+ index))) #xDFFF))))
+
+(defun write-code (code stream)
+  "Write the character with the code point CODE, as a surrogate pair if this Lisp has
+no such character."
+  (if (< code char-code-limit)
+      (write-char (code-char code) stream)
+      (multiple-value-bind (high low) (floor (- code #x10000) #x400)
+        (write-char (code-char (+ #xD800 high)) stream)
+        (write-char (code-char (+ #xDC00 low)) stream))))
+
+;;; Setting fields
+
+(defun mark-seen (reader seen field)
+  "Note in SEEN, a hash table, that FIELD has a value.  Signals INVALID-TEXT if it, or
+another member of its oneof, has one already."
+  (let ((key (or (field-oneof field) field)))
+    (when (gethash key seen)
+      (fail-text reader "The field ~A~:[~; or another member of its oneof~] has a value already"
+                 (field-schema-name field) (field-oneof field)))
+    (setf (gethash key seen) t)))
+
+(defun number-as (reader type value)
+  "VALUE, a rational, :INFINITY, :-INFINITY, :NAN or :-ZERO, as the scalar TYPE, a
+number.  Signals INVALID-TEXT if it can't hold it."
+  (flet ((refuse ()
+           (fail-text reader "This number is out of range for the type ~(~A~)" type)))
+    (case type
+      ((:float :double)
+       (let ((bits (if (eq type :float) (single-bits value) (double-bits value))))
+         (cond ((null bits) (refuse))
+               ((eq type :float) (bits-single bits))
+               (t (bits-double bits)))))
+      (t (let ((value (if (eq value :-zero) 0 value)))
+           (unless (integerp value)
+             (fail-text reader "The type ~(~A~) needs an integer" type))
+           (unless (integer-fits-p value type)
+             (refuse))
+           value)))))

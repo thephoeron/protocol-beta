@@ -13,6 +13,10 @@
            #:decode-error
            #:decode-error-position
            #:decode-error-path
+           #:decode-error-line
+           #:decode-error-column
+           #:invalid-text
+           #:invalid-text-reason
            #:truncated-input
            #:invalid-varint
            #:invalid-tag
@@ -57,6 +61,9 @@
            #:pack-any
            #:unpack-any
            #:any-type-name
+           ;; JSON
+           #:encode-json
+           #:decode-json
            ;; Enums
            #:ensure-enum
            #:enum-values

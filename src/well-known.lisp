@@ -118,12 +118,15 @@ function CHECK has looked at."
 ;;; Struct, Value and ListValue.  Null is :NULL, true T and false NIL, a list a
 ;;; vector and a Struct a hash table, so none can be taken for another.
 
+(defun held-number (message)
+  "The number of the field that is set in MESSAGE, a Value, or NIL."
+  (loop for number from 1 to 6
+        when (field-bound-p message (find-field-numbered (class-of message) number))
+          return number))
+
 (defun value-lisp-value (message)
   "What MESSAGE, a Value, holds."
-  (let* ((class (class-of message))
-         (number (loop for number from 1 to 6
-                       when (field-bound-p message (find-field-numbered class number))
-                         return number)))
+  (let ((number (held-number message)))
     (case number
       ((nil) (refuse-value message "a Value has to hold something"))
       (1 :null)

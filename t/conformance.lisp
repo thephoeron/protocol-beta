@@ -48,6 +48,32 @@ name, its file, and the names of its package and class.")
   "The symbol NAME of the package of the runner's own messages."
   (find-name name "CONFORMANCE"))
 
+(defun payload-format (request)
+  "The format of the message in REQUEST, as a value of the enum WireFormat."
+  (rest (assoc (protocol-beta:oneof-case request (conformance-name "PAYLOAD"))
+               '(("PROTOBUF-PAYLOAD" . :protobuf) ("JSON-PAYLOAD" . :json)
+                 ("JSPB-PAYLOAD" . :jspb) ("TEXT-PAYLOAD" . :text-format))
+               :test #'string=)))
+
+(defun read-payload (request class)
+  "The message of CLASS in REQUEST."
+  (ecase (payload-format request)
+    (:protobuf (protocol-beta:decode-message class (funcall (conformance-name "PROTOBUF-PAYLOAD")
+                                                            request)))
+    (:json (protocol-beta:decode-json
+            class (funcall (conformance-name "JSON-PAYLOAD") request)
+            :unknown-fields (if (eq (funcall (conformance-name "TEST-CATEGORY") request)
+                                    :json-ignore-unknown-parsing-test)
+                                :discard
+                                :error)))))
+
+(defun write-payload (request message)
+  "The name of the field of ConformanceResponse for MESSAGE in the format that REQUEST
+asks for, and its value."
+  (ecase (funcall (conformance-name "REQUESTED-OUTPUT-FORMAT") request)
+    (:protobuf (values "PROTOBUF-PAYLOAD" (protocol-beta:encode-message message)))
+    (:json (values "JSON-PAYLOAD" (protocol-beta:encode-json message)))))
+
 (defun judge-payload (request)
   "The kind of answer to REQUEST, as the name of a field of ConformanceResponse, and
 its value."
@@ -55,19 +81,13 @@ its value."
                      :test #'string=)))
     (cond ((null type)
            (values "SKIPPED" "The library doesn't have this message type's edition yet."))
-          ((not (and (eq (protocol-beta:oneof-case request (conformance-name "PAYLOAD"))
-                         (conformance-name "PROTOBUF-PAYLOAD"))
-                     (eq (funcall (conformance-name "REQUESTED-OUTPUT-FORMAT") request)
-                         :protobuf)))
+          ((not (and (member (payload-format request) '(:protobuf :json))
+                     (member (funcall (conformance-name "REQUESTED-OUTPUT-FORMAT") request)
+                             '(:protobuf :json))))
            (values "SKIPPED" "The library doesn't have this format yet."))
           (t
            (destructuring-bind (package class) (cddr type)
-             (handler-case
-                 (values "PROTOBUF-PAYLOAD"
-                         (protocol-beta:encode-message
-                          (protocol-beta:decode-message
-                           (find-name class package)
-                           (funcall (conformance-name "PROTOBUF-PAYLOAD") request))))
+             (handler-case (write-payload request (read-payload request (find-name class package)))
                (protocol-beta:decode-error (condition)
                  (values "PARSE-ERROR" (princ-to-string condition)))
                (protocol-beta:encode-error (condition)

@@ -30,28 +30,37 @@ implementations.")
 (defconstant +group-end+ 4 "Wire type 4: the end of a group.")
 (defconstant +fixed32+ 5 "Wire type 5: four octets.")
 
-(defstruct (octet-reader (:conc-name reader-) (:copier nil) (:predicate nil)
-                         (:constructor %make-octet-reader
-                             (octets position end depth-left max-depth)))
-  "A position in a vector of octets, with the end of the message being read."
-  (octets nil :type octets :read-only t)
+(defstruct (message-reader (:conc-name reader-) (:copier nil) (:predicate nil) (:constructor nil))
+  "A position in the encoding of a message, and where that ends.  PATH has the names
+of the fields being read, innermost first."
   (position 0 :type index)
   (end 0 :type index)
   (depth-left 0 :type (integer 0))
   (max-depth 0 :type (integer 0) :read-only t)
   (path '() :type list))
 
-(defmethod print-object ((reader octet-reader) stream)
-  "Show where READER is, and not the octets."
+(defstruct (octet-reader (:include message-reader) (:conc-name reader-) (:copier nil) (:predicate nil)
+                         (:constructor %make-octet-reader
+                             (octets position end depth-left max-depth)))
+  "A reader of the binary format.  Its end is that of the message being read."
+  (octets nil :type octets :read-only t))
+
+(defmethod print-object ((reader message-reader) stream)
+  "Show where READER is, and not what it reads."
   (print-unreadable-object (reader stream :type t)
     (format stream "~D of ~D" (reader-position reader) (reader-end reader))))
+
+(defgeneric place (reader)
+  (:documentation "Where READER is, as arguments for a DECODE-ERROR."))
+
+(defmethod place ((reader octet-reader))
+  "Give the index of the octet."
+  (list :position (reader-position reader)))
 
 (defun fail (reader type &rest initargs)
   "Signal the DECODE-ERROR of TYPE at READER's position, with INITARGS."
   (apply #'error type
-         (append initargs
-                 (list :position (reader-position reader)
-                       :path (reverse (reader-path reader))))))
+         (append initargs (list :path (reverse (reader-path reader))) (place reader))))
 
 (defun coerce-octets (vector)
   "VECTOR as OCTETS: itself if it is that already, otherwise a copy.

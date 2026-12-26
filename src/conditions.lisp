@@ -22,10 +22,14 @@
 
 (define-condition decode-error (protocol-beta-error)
   ((position :initarg :position :reader decode-error-position
-             :documentation "The index of the octet where the trouble was found.")
+             :documentation "The index of the octet, or the character, where the trouble was found.")
+   (line :initarg :line :initform nil :reader decode-error-line
+         :documentation "The line of the text where the trouble was found, or NIL for octets.")
+   (column :initarg :column :initform nil :reader decode-error-column
+           :documentation "The column of the text, from 1, or NIL for octets.")
    (path :initarg :path :initform '() :reader decode-error-path
          :documentation "The names of the fields being read, outermost first."))
-  (:documentation "Octets that are not a valid encoding of the message asked for.")
+  (:documentation "Octets, or a text, that are not a valid encoding of the message asked for.")
   ;; Clasp looks up a function named here before the file has defined it.
   (:report (lambda (condition stream) (report-decode-error condition stream))))
 
@@ -39,7 +43,10 @@
 (defun report-decode-error (condition stream)
   "Write to STREAM what is wrong, where, and in which field."
   (describe-decode-error condition stream)
-  (format stream " at octet ~D" (decode-error-position condition))
+  (if (decode-error-line condition)
+      (format stream " at line ~D, column ~D" (decode-error-line condition)
+              (decode-error-column condition))
+      (format stream " at octet ~D" (decode-error-position condition)))
   (write-path (decode-error-path condition) stream)
   (write-char #\. stream))
 
@@ -107,6 +114,15 @@ the enum doesn't have, where the caller asked for these to be errors."))
 (defmethod describe-decode-error ((condition missing-field) stream)
   "Say which field is missing."
   (format stream "The required field ~(~A~) is missing" (missing-field-name condition)))
+
+(define-condition invalid-text (decode-error)
+  ((reason :initarg :reason :reader invalid-text-reason
+           :documentation "What is wrong, as a sentence without its full stop."))
+  (:documentation "JSON or a text that isn't well-formed, or that doesn't fit the message asked for."))
+
+(defmethod describe-decode-error ((condition invalid-text) stream)
+  "Give the reason."
+  (write-string (invalid-text-reason condition) stream))
 
 ;;; Encoding
 

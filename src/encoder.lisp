@@ -15,34 +15,57 @@
   "Signal an ENCODE-ERROR: VALUE is not EXPECTED, a phrase."
   (fail-writing writer value (format nil "the field needs ~A" expected)))
 
+(defun integer-fits-p (value type)
+  "True if VALUE is an integer that the scalar TYPE can hold."
+  (ecase type
+    ((:int32 :sint32 :sfixed32) (typep value '(signed-byte 32)))
+    ((:int64 :sint64 :sfixed64) (typep value '(signed-byte 64)))
+    ((:uint32 :fixed32) (typep value '(unsigned-byte 32)))
+    ((:uint64 :fixed64) (typep value '(unsigned-byte 64)))))
+
+(defun check-integer (writer value type)
+  "Signal an ENCODE-ERROR unless VALUE is an integer that the scalar TYPE can hold."
+  (unless (integer-fits-p value type)
+    (fail-value writer value
+                (format nil "~:[an unsigned~;a signed~] integer of ~D bits"
+                        (member type '(:int32 :int64 :sint32 :sint64 :sfixed32 :sfixed64))
+                        (if (member type '(:int32 :uint32 :sint32 :fixed32 :sfixed32)) 32 64)))))
+
 (defun write-integer (writer value type)
   "Write VALUE, an integer of the scalar TYPE."
-  (let ((bits (ecase type
-                ((:int32 :uint32 :sint32 :fixed32 :sfixed32) 32)
-                ((:int64 :uint64 :sint64 :fixed64 :sfixed64) 64)))
-        (signed-p (member type '(:int32 :int64 :sint32 :sint64 :sfixed32 :sfixed64))))
-    (unless (typep value (if signed-p `(signed-byte ,bits) `(unsigned-byte ,bits)))
-      (fail-value writer value (format nil "~:[an unsigned~;a signed~] integer of ~D bits"
-                                       signed-p bits)))
-    (ecase type
-      ((:int32 :int64 :uint32 :uint64) (write-varint writer (unsigned-64 value)))
-      ((:sint32 :sint64) (write-varint writer (zigzag-encode value)))
-      ((:fixed32 :sfixed32) (write-fixed writer (ldb (byte 32 0) value) 4))
-      ((:fixed64 :sfixed64) (write-fixed writer (unsigned-64 value) 8)))))
+  (check-integer writer value type)
+  (ecase type
+    ((:int32 :int64 :uint32 :uint64) (write-varint writer (unsigned-64 value)))
+    ((:sint32 :sint64) (write-varint writer (zigzag-encode value)))
+    ((:fixed32 :sfixed32) (write-fixed writer (ldb (byte 32 0) value) 4))
+    ((:fixed64 :sfixed64) (write-fixed writer (unsigned-64 value) 8))))
+
+(defun real-bits (writer value type)
+  "The bits of VALUE, a number or a FLOAT-SENTINEL, as a :FLOAT or a :DOUBLE.  Signals
+an ENCODE-ERROR if it has none."
+  (unless (typep value '(or real float-sentinel))
+    (fail-value writer value "a real number, :INFINITY, :-INFINITY, :NAN or :-ZERO"))
+  (or (if (eq type :float) (single-bits value) (double-bits value))
+      (fail-value writer value "a number that isn't too large for its type")))
 
 (defun write-real (writer value type)
   "Write VALUE, a number or a FLOAT-SENTINEL, as a :FLOAT or a :DOUBLE."
-  (unless (typep value '(or real float-sentinel))
-    (fail-value writer value "a real number, :INFINITY, :-INFINITY, :NAN or :-ZERO"))
-  (let ((bits (if (eq type :float) (single-bits value) (double-bits value))))
-    (unless bits
-      (fail-value writer value "a number that isn't too large for its type"))
-    (write-fixed writer bits (if (eq type :float) 4 8))))
+  (write-fixed writer (real-bits writer value type) (if (eq type :float) 4 8)))
 
 (defun octets-p (value)
   "True if VALUE is a vector that holds only octets."
   (or (typep value 'octets)
       (and (vectorp value) (every (lambda (element) (typep element 'octet)) value))))
+
+(defun check-boolean (writer value)
+  "Signal an ENCODE-ERROR unless VALUE is T or NIL."
+  (unless (member value '(t nil))
+    (fail-value writer value "T or NIL")))
+
+(defun check-octets (writer value)
+  "Signal an ENCODE-ERROR unless VALUE is a vector of octets."
+  (unless (octets-p value)
+    (fail-value writer value "a vector of octets")))
 
 (defun write-bytes (writer value)
   "Write the octets in VALUE, and how many there are."
@@ -54,8 +77,7 @@
 decoder does with one that isn't UTF-8, unless VERIFY-P."
   (case type
     (:bool
-     (unless (member value '(t nil))
-       (fail-value writer value "T or NIL"))
+     (check-boolean writer value)
      (write-varint writer (if value 1 0)))
     ((:float :double) (write-real writer value type))
     (:string
@@ -63,8 +85,7 @@ decoder does with one that isn't UTF-8, unless VERIFY-P."
            ((and (not verify-p) (octets-p value)) (write-bytes writer value))
            (t (fail-value writer value "a string"))))
     (:bytes
-     (unless (octets-p value)
-       (fail-value writer value "a vector of octets"))
+     (check-octets writer value)
      (write-bytes writer value))
     (t (write-integer writer value type))))
 
@@ -79,10 +100,19 @@ none, as octets for a string have if VERIFY-P."
     (:bytes (coerce-octets default))
     (t default)))
 
+(defun check-submessage (writer value field)
+  "Signal an ENCODE-ERROR unless VALUE is a message that FIELD can hold."
+  (unless (typep value (field-referent field))
+    (fail-value writer value (format nil "a message of the class ~S" (field-type field)))))
+
+(defun checked-enum-number (writer value field)
+  "The number of VALUE in the enum of FIELD.  Signals an ENCODE-ERROR if it has none."
+  (or (value-number (field-referent field) value)
+      (fail-value writer value (format nil "a value of the enum ~S" (field-type field)))))
+
 (defun write-submessage (writer value field check-p)
   "Write VALUE, a message, as FIELD says.  CHECK-P is as for WRITE-MESSAGE."
-  (unless (typep value (field-referent field))
-    (fail-value writer value (format nil "a message of the class ~S" (field-type field))))
+  (check-submessage writer value field)
   (cond ((field-delimited-p field)
          (write-tag writer (field-number field) +group-end+)
          (call-nested writer (lambda (writer) (write-message writer value check-p))))
@@ -93,21 +123,21 @@ none, as octets for a string have if VERIFY-P."
   (ecase (resolve-field field)
     (:scalar (write-scalar writer value (field-type field) (field-verify-p field)))
     (:message (write-submessage writer value field check-p))
-    (:enum
-     (let ((number (value-number (field-referent field) value)))
-       (unless number
-         (fail-value writer value (format nil "a value of the enum ~S" (field-type field))))
-       (write-varint writer (unsigned-64 number))))))
+    (:enum (write-varint writer (unsigned-64 (checked-enum-number writer value field))))))
 
 (defun write-tagged (writer value field check-p)
   "Write VALUE, one value of FIELD, with its tag."
   (write-value writer value field check-p)
   (write-tag writer (field-number field) (value-wire-type field)))
 
+(defun check-values (writer values)
+  "Signal an ENCODE-ERROR unless VALUES can be those of a repeated field."
+  (unless (and (typep values 'sequence) (not (stringp values)))
+    (fail-value writer values "a sequence of values")))
+
 (defun write-repeated (writer values field check-p)
   "Write VALUES, a sequence, as FIELD says."
-  (unless (and (typep values 'sequence) (not (stringp values)))
-    (fail-value writer values "a sequence of values"))
+  (check-values writer values)
   (let ((vector (coerce values 'vector)))
     (flet ((write-all (function)
              (loop for index from (1- (length vector)) downto 0
@@ -141,15 +171,20 @@ strings by the numbers of their characters, and false before true."
          (or (= mismatch (length first))
              (< (aref first mismatch) (aref second mismatch))))))
 
-(defun write-map (writer table field check-p)
-  "Write TABLE, a hash table, as the map FIELD."
+(defun sorted-keys (writer table)
+  "The keys of TABLE, the value of a map, in order.  Signals an ENCODE-ERROR if it
+isn't a hash table."
   (unless (hash-table-p table)
     (fail-value writer table "a hash table"))
+  (sort (loop for key being the hash-keys of table
+              collect key)
+        #'key-before-p))
+
+(defun write-map (writer table field check-p)
+  "Write TABLE, a hash table, as the map FIELD."
   (let ((value-field (field-value-field field))
         (key-type (field-key-type field)))
-    (dolist (key (sort (loop for key being the hash-keys of table
-                             collect key)
-                       (lambda (first second) (key-before-p second first))))
+    (dolist (key (nreverse (sorted-keys writer table)))
       (call-measured writer
                      (lambda (writer)
                        (write-tagged writer (gethash key table) value-field check-p)
@@ -174,31 +209,39 @@ strings by the numbers of their characters, and false before true."
     (:repeated (write-repeated writer value field check-p))
     (:map (write-map writer value field check-p))))
 
-(defun write-message (writer message check-p)
-  "Write the fields of MESSAGE.  With CHECK-P, signals an ENCODE-ERROR if a
-required one isn't set."
+(defun map-set-fields (function writer message check-p &key from-end)
+  "Call FUNCTION with the value of each field that is set in MESSAGE and the FIELD, in
+order of field number, or with FROM-END in the reverse of it.  WRITER's path has the
+name of the field meanwhile.  Signals an ENCODE-ERROR if two members of a oneof are
+set or, with CHECK-P, a required field isn't."
   (let ((oneofs '())
-        (set-p (message-set-class-p (class-of message))))
-    (when (%unknown-fields message)
-      (write-octets writer (%unknown-fields message)))
-    (loop with fields = (layout-fields (class-layout (class-of message)))
-          for index from (1- (length fields)) downto 0
-          do (let* ((field (aref fields index))
-                    (name (field-name field))
-                    (oneof (field-oneof field)))
-               (push name (writer-path writer))
-               (cond ((and (field-bound-p message field)
-                           (present-p field (field-value message field)))
+        (fields (layout-fields (class-layout (class-of message)))))
+    (flet ((visit (field)
+             (let ((oneof (field-oneof field)))
+               (push (field-name field) (writer-path writer))
+               (cond ((set-p message field)
                       (when (member oneof oneofs)
                         (fail-writing writer (field-value message field)
                                       (format nil "another member of the oneof ~S is set too" oneof)))
                       (when oneof
                         (push oneof oneofs))
-                      (funcall (if set-p #'write-set-item #'write-field)
-                               writer (field-value message field) field check-p))
+                      (funcall function (field-value message field) field))
                      ((and check-p (eq (field-label field) :required))
                       (fail-writing writer nil "a required field isn't set")))
-               (pop (writer-path writer))))))
+               (pop (writer-path writer)))))
+      (if from-end
+          (loop for index from (1- (length fields)) downto 0
+                do (visit (aref fields index)))
+          (map nil #'visit fields)))))
+
+(defun write-message (writer message check-p)
+  "Write the fields of MESSAGE.  With CHECK-P, signals an ENCODE-ERROR if a
+required one isn't set."
+  (let ((write (if (message-set-class-p (class-of message)) #'write-set-item #'write-field)))
+    (when (%unknown-fields message)
+      (write-octets writer (%unknown-fields message)))
+    (map-set-fields (lambda (value field) (funcall write writer value field check-p))
+                    writer message check-p :from-end t)))
 
 (defun encode-message (message &key max-size (max-depth +default-max-depth+) (check-required t))
   "MESSAGE as a fresh vector of octets.  Signals an ENCODE-ERROR if it holds a value

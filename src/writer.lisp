@@ -9,15 +9,19 @@
 ;;; therefore fills its buffer from the end: the contents first, then their
 ;;; length, then the tag.  Nothing is measured twice.
 
-(defstruct (octet-writer (:conc-name writer-) (:copier nil) (:predicate nil)
+(defstruct (message-writer (:conc-name writer-) (:copier nil) (:predicate nil) (:constructor nil))
+  "What writing a message in any format keeps track of.  PATH has the names of the
+fields being written, innermost first."
+  (max-depth 0 :type (integer 0) :read-only t)
+  (depth-left 0 :type (integer 0))
+  (path '() :type list))
+
+(defstruct (octet-writer (:include message-writer) (:conc-name writer-) (:copier nil) (:predicate nil)
                          (:constructor %make-octet-writer (max-size max-depth depth-left)))
   "A buffer that is filled from its end towards its start."
   (octets (make-array 256 :element-type 'octet) :type octets)
   (start 256 :type index)
-  (max-size nil :type (or null (integer 0)) :read-only t)
-  (max-depth 0 :type (integer 0) :read-only t)
-  (depth-left 0 :type (integer 0))
-  (path '() :type list))
+  (max-size nil :type (or null (integer 0)) :read-only t))
 
 (defmethod print-object ((writer octet-writer) stream)
   "Show how much WRITER has written, and not the octets."

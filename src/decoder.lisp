@@ -340,8 +340,8 @@ the group with the number GROUP, if that isn't NIL."
                       do (funcall function element))))))))
 
 (defun check-required (reader message)
-  "Signal MISSING-FIELD if MESSAGE, which READER has read, or a message inside it
-lacks a required field."
+  "Signal MISSING-FIELD if MESSAGE, which READER, of any format, has read, or a
+message inside it lacks a required field."
   (loop for field across (layout-fields (class-layout (class-of message)))
         for name = (field-name field)
         do (when (and (eq (field-label field) :required) (not (field-bound-p message field)))
