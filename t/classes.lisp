@@ -289,9 +289,9 @@ OPTIONS signals, or NIL."
         #'string< :key #'first))
 
 (deftest biscuit-tokens-round-trip
-    (:suite classes :claim "All 41 of Biscuit's sample tokens and their blocks come back octet for octet, but for the garbage in sample 4")
+    (:suite classes :claim "All 41 of Biscuit's sample tokens and their blocks come back octet for octet, but for the garbage in sample 4 and characters that this Lisp doesn't have")
   (protocol-beta:load-schema (data-file "biscuit/schema.proto"))
-  (let ((garbage '()) (blocks 0))
+  (let ((refused '()) (blocks 0))
     (flet ((name (name) (find-name name "BISCUIT.FORMAT.SCHEMA"))
            (decode (class octets)
              (protocol-beta:decode-message class octets :unknown-fields :error :strict-utf-8 t)))
@@ -305,10 +305,15 @@ OPTIONS signals, or NIL."
                      (incf blocks)
                      (handler-case (expect (equalp contents (protocol-beta:encode-message
                                                              (decode (name "BLOCK") contents))))
-                       (protocol-beta:decode-error ()
-                         (push sample garbage))))))))
+                       (protocol-beta:decode-error (condition)
+                         (push (list sample (type-of condition)) refused))))))))
     (expect-equal 72 blocks)
-    (expect-equal '("test004_random_block") garbage)))
+    (expect-equal (if (> char-code-limit #x10000)
+                      '("test004_random_block")
+                      '("test004_random_block" "test021_parsing"))
+                  (reverse (mapcar #'first refused)))
+    (expect-equal (rest (assoc "test021_parsing" refused :test #'string=))
+                  (unless (> char-code-limit #x10000) '(protocol-beta:unsupported-character)))))
 
 ;;; Google's schemas
 

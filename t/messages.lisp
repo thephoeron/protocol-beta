@@ -558,7 +558,7 @@ values, and the same unknown fields."
                   (keys 'maps #'loosely
                         (make-instance 'maps
                                        :loosely (table (string (code-char #xFF5E)) "4" "b" "3" "ab" "2" "a" "1"
-                                                       (protocol-beta::decode-utf-8 (octets #xF0 #x90 #x80 #x80) 0 4)
+                                                       (string (code-char (1- char-code-limit)))
                                                        "5")))))
   (dolist (table (list (table t :dark nil :light) (table nil :light t :dark)))
     (expect-equal (coerce (hex "1a 04 08 00 10 01 1a 04 08 01 10 02") 'list)

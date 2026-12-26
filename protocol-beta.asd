@@ -21,7 +21,7 @@
   :bug-tracker "https://github.com/thephoeron/protocol-beta/issues"
   :version (:read-file-form "VERSION")
   :license "MIT"
-  :depends-on ("closer-mop")
+  :depends-on ("babel" "closer-mop")
   :serial t
   :pathname "src/"
   :components ((:file "package")

@@ -38,7 +38,8 @@ page says what the library does about that, and what it can't do for you.
 - **Choose a smaller `max-size`.** A message takes more memory than its octets, since
   a message inside another takes as few as two and becomes an object with room for
   every field of its class. On SBCL, input made for the purpose took 22 times its
-  size with a class of one field, and 258 times with one of 153.
+  size with a class of one field, and 258 times with one of 153. On ABCL, text also
+  [takes long to decode](values.md#text): 35 seconds for 1 MB, on one machine.
 - **Catch `protocol-beta-error`.** It covers every error that the library defines.
   Don't show its text to the stranger; it names your fields.
 - **Maps can be made slow.** A map becomes a hash table of your Lisp, and someone who

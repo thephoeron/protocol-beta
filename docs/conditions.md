@@ -11,6 +11,7 @@ protocol-beta-error
 │   ├── invalid-varint
 │   ├── invalid-tag
 │   ├── invalid-utf-8
+│   ├── unsupported-character
 │   ├── unknown-field
 │   ├── missing-field
 │   └── limit-exceeded
@@ -81,6 +82,13 @@ more than five octets, or a group ends that was never started.
 **Kind:** condition type, a subtype of `decode-error`.
 
 A string field's octets are not valid UTF-8.
+
+## `unsupported-character`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+A string field has a character above U+FFFF, and this Lisp has none. Only ABCL and
+CMUCL signal it. See [Text](values.md#text).
 
 ## `unknown-field`
 

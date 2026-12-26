@@ -17,6 +17,7 @@ the whole binary format. What the versions below added is part of it.
   `ensure-schema-package`, which that source calls.
 - The system `protocol-beta/asdf`, with a component type for `.proto` files, so a
   program can have its schemas compiled in.
+- `unsupported-character`, for a character above U+FFFF on ABCL and CMUCL.
 - A page on [input from strangers](docs/strangers.md) and one on
   [choosing a library](docs/choosing.md).
 
@@ -25,6 +26,14 @@ the whole binary format. What the versions below added is part of it.
 - A field's default has to be a value of its type. `:infinity` and the like read as
   this Lisp's own float where it has one.
 - `load-schema` takes much less time for enums and messages with very many entries.
+- UTF-8 is read and written by babel, a new dependency, instead of code in the
+  library. A string that holds a surrogate pair is no longer written as the
+  character that the pair stands for, on any Lisp.
+
+### Removed
+
+- Support for Clasp, where babel can't decode text beyond ASCII.
+- Characters above U+FFFF on ABCL and CMUCL, which held them as surrogate pairs.
 
 ### Fixed
 

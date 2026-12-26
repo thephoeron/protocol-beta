@@ -94,34 +94,13 @@ Returns the new start."
   (let ((start (make-room writer (length octets))))
     (replace (writer-octets writer) octets :start1 start)))
 
-(defun write-code-point (writer code)
-  "Write the code point CODE as UTF-8."
-  (let* ((size (cond ((< code #x80) 1) ((< code #x800) 2) ((< code #x10000) 3) (t 4)))
-         (start (make-room writer size))
-         (octets (writer-octets writer)))
-    (flet ((continuation (offset shift)
-             (setf (aref octets (+ start offset))
-                   (logior #x80 (ldb (byte 6 shift) code)))))
-      (setf (aref octets start)
-            (ecase size
-              (1 code)
-              (2 (logior #xC0 (ash code -6)))
-              (3 (logior #xE0 (ash code -12)))
-              (4 (logior #xF0 (ash code -18)))))
-      (loop for offset from 1 below size
-            do (continuation offset (* 6 (- size offset 1)))))))
-
 (defun write-utf-8 (writer string)
-  "Write STRING as UTF-8.  Signals ENCODE-ERROR for a surrogate on its own."
+  "Write STRING as UTF-8.  Signals an ENCODE-ERROR if it holds a surrogate."
   (declare (type string string))
-  (let ((end (length string)))
-    (loop while (plusp end)
-          do (multiple-value-bind (code start) (code-point-before string end)
-               (unless code
-                 (fail-writing writer (char string (1- end))
-                               "a string holds half of a surrogate pair"))
-               (write-code-point writer code)
-               (setf end start)))))
+  (let ((surrogate (find-if #'surrogate-p string)))
+    (when surrogate
+      (fail-writing writer surrogate "a string holds half of a surrogate pair")))
+  (write-octets writer (encode-utf-8 string)))
 
 (defun call-with-length (writer function)
   "Call FUNCTION, which writes to WRITER, then write how many octets it wrote."

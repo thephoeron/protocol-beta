@@ -76,6 +76,14 @@ or a group end that matches no group start."))
   "Say that a string isn't UTF-8."
   (write-string "A string is not valid UTF-8" stream))
 
+(define-condition unsupported-character (decode-error)
+  ()
+  (:documentation "A string with a character above U+FFFF, on a Lisp that has none."))
+
+(defmethod describe-decode-error ((condition unsupported-character) stream)
+  "Say that this Lisp can't hold a string."
+  (write-string "This Lisp has no characters above U+FFFF, and there is one" stream))
+
 (define-condition limit-exceeded (decode-error)
   ((kind :initarg :kind :reader limit-exceeded-kind
          :documentation "Which limit: :SIZE or :DEPTH.")

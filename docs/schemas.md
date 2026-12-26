@@ -167,6 +167,9 @@ symbol of Common Lisp is refused.
   like `google/protobuf/descriptor.proto`, are part of the library and need no
   path.
 - **CR LF and LF** line ends alike, with the same positions in errors.
+- **Text in UTF-8.** ABCL and CMUCL refuse a string with a character above U+FFFF,
+  since they [have none](values.md#text). A comment that has one, or that isn't
+  UTF-8, is kept octet by octet.
 
 The Lisp reader never sees a schema, and no symbol is made from one that isn't
 valid.

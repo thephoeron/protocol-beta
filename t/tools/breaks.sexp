@@ -75,27 +75,35 @@
  ("zigzag is off by one for negative integers" "writer"
   "(1- (* -2 value))" "(* -2 value)"
   zigzag-known-answers signed-integers-round-trip)
- ("two octets of UTF-8 get the wrong lead" "writer"
-  "(2 (logior #xC0 (ash code -6)))" "(2 (logior #xC0 (ash code -7)))"
-  known-text text-round-trips)
  ("half a surrogate pair is written" "writer"
-  "(unless code" "(unless (or code (setf code 63 start (1- end)))"
-  surrogate-pairs)
- ("overlong forms are read" "text"
-  "((< lead #xC2) nil)" "((< lead #xC0) nil)"
-  invalid-text)
- ("surrogates are read" "text"
-  "(if (= lead #xED) #x9F #xBF)" "#xBF"
-  invalid-text)
- ("code points above U+10FFFF are read" "text"
-  "(if (= lead #xF4) #x8F #xBF)" "#xBF"
-  invalid-text)
- ("a sequence may run past the end" "text"
-  "(< index end)" "(< index (length octets))"
+  "(when surrogate" "(when nil"
+  surrogates)
+ ("only the first half of a pair is a surrogate" "text"
+  "(<= #xD800 (char-code char) #xDFFF)" "(<= #xD800 (char-code char) #xDBFF)"
+  surrogates)
+ ("the last surrogate isn't one" "text"
+  "(<= #xD800 (char-code char) #xDFFF)" "(<= #xD800 (char-code char) #xDFFE)"
+  surrogates)
+ ("invalid UTF-8 is replaced" "text"
+  ":encoding :utf-8 :errorp t)
+" ":encoding :utf-8 :errorp nil)
+"
+  invalid-text random-octets-as-text)
+ ("all of the vector is text" "text"
+  "octets :start start :end end" "octets :start start"
   text-inside-a-vector)
- ("surrogate pairs are split a bit off" "text"
-  "(ash (- code #x10000) -10)" "(ash code -10)"
-  surrogate-pairs)
+ ("a character that a Lisp doesn't have is read" "text"
+  "(and narrow (wide-character-p octets start end))" "nil"
+  characters-a-lisp-does-not-have)
+ ("U+FFFF is above U+FFFF" "text"
+  "#xF0)" "#xEF)"
+  characters-a-lisp-does-not-have)
+ ("what comes before the text counts" "text"
+  "(wide-character-p octets start end)) (values" "(wide-character-p octets 0 end)) (values"
+  characters-a-lisp-does-not-have)
+ ("text starts with a byte order mark" "text"
+  ":use-bom nil" ":use-bom t"
+  known-text text-round-trips)
  ("ties round up" "floats"
   "(digits (round " "(digits (ceiling "
   rounding)

@@ -124,7 +124,7 @@ none."
 strings by the numbers of their characters, and false before true."
   (cond ((and (realp first) (realp second)) (< first second))
         ((and (stringp first) (stringp second))
-         (octets-before-p (string-octets first) (string-octets second)))
+         (and (string< first second) t))
         (t (null first))))
 
 (defun string-octets (string)
@@ -132,14 +132,6 @@ strings by the numbers of their characters, and false before true."
   (let ((writer (make-octet-writer)))
     (write-utf-8 writer string)
     (writer-result writer)))
-
-(defun octets-before-p (first second)
-  "True if the octets FIRST come before SECOND in order."
-  (let ((mismatch (mismatch first second)))
-    (and mismatch
-         (< mismatch (length second))
-         (or (= mismatch (length first))
-             (< (aref first mismatch) (aref second mismatch))))))
 
 (defun write-map (writer table field check-p)
   "Write TABLE, a hash table, as the map FIELD."

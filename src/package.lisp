@@ -17,6 +17,7 @@
            #:invalid-varint
            #:invalid-tag
            #:invalid-utf-8
+           #:unsupported-character
            #:limit-exceeded
            #:limit-exceeded-limit
            #:limit-exceeded-kind

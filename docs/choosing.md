@@ -25,7 +25,7 @@ says of cl-protobufs was read in its repository at commit `31a37a1`, of
 
 - **The build should be Lisp alone.** It reads `.proto` files itself, when a
   program is built or while it runs.
-- **You use CLISP, Clasp, CMUCL or LispWorks,** or want the same octets from
+- **You use CLISP, CMUCL or LispWorks,** or want the same octets from
   every Lisp. cl-protobufs is tested on SBCL, CCL, ABCL and ECL.
 - **Messages come from strangers.** Every read is checked against the bounds of
   the message, in compiled code too, and size and nesting are limited. In
@@ -40,7 +40,7 @@ says of cl-protobufs was read in its repository at commit `31a37a1`, of
 |---|---|---|
 | Schemas | read in Lisp | compiled by `protoc` with a C++ plug-in |
 | Syntaxes | proto2, proto3, Editions 2023 and 2024 | proto2, proto3 and Editions; its plug-in declares support up to 2026 |
-| Tested on | seven Lisps in CI, and LispWorks by hand | SBCL, CCL, ABCL and ECL in CI |
+| Tested on | six Lisps in CI, and LispWorks by hand | SBCL, CCL, ABCL and ECL in CI |
 | Google's conformance suite | [every binary test up to Edition 2024](tests.md#googles-conformance-suite) | no result in its repository |
 | JSON, text format | version 0.2.0 | yes |
 | Messages | instances of `message-class` | structures |
