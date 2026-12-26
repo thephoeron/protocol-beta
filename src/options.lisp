@@ -50,12 +50,19 @@ descriptor.proto, or the library's."
 
 ;;; Reading interpreted options
 
+(defun option-field-name (field)
+  "What sets the option FIELD in a schema: its name, or for an extension its full name in
+parentheses."
+  (if (field-descriptor-extendee field)
+      (format nil "(~A)" (descriptor-full-name field))
+      (descriptor-name field)))
+
 (defun option-value (values &rest names)
-  "The value of the option in VALUES called by NAMES, each inside the one
-before.  The second value is true if it is there."
+  "The value of the option in VALUES called by NAMES, as OPTION-FIELD-NAME gives them, each
+inside the one before.  The second value is true if it is there."
   (loop for (name . more) on names
         for pair = (find name values :test #'string=
-                                     :key (lambda (pair) (descriptor-name (car pair))))
+                                     :key (lambda (pair) (option-field-name (car pair))))
         do (cond ((null pair) (return (values nil nil)))
                  ((null more) (return (values (cdr pair) t)))
                  (t (setf values (cdr pair))))))
@@ -63,7 +70,7 @@ before.  The second value is true if it is there."
 (defun all-option-values (values name)
   "The values of the repeated option in VALUES called NAME."
   (loop for (field . value) in values
-        when (string= (descriptor-name field) name)
+        when (string= (option-field-name field) name)
           collect value))
 
 ;;; Interpreting
@@ -351,7 +358,7 @@ if they are inside another option."
              (when (and targets (not (member target targets :key #'descriptor-name :test #'string=)))
                (fail-linking descriptor place "The option \"~A\" can't be set here."
                              (descriptor-name field)))
-             (when (string= (descriptor-name field) "features")
+             (when (string= (option-field-name field) "features")
                (check-option-fields descriptor value place)))))
 
 (defun legacy-features (field)

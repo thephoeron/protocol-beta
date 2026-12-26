@@ -588,4 +588,9 @@
   systems-have-schemas)
  ("packages chosen for a schema are ignored" "asdf"
   ":packages (schema-file-packages component)" ":packages nil"
-  systems-have-schemas))
+  systems-have-schemas)
+ ("a custom option passes for Google's of that name" "options"
+  "(if (field-descriptor-extendee field)
+      (format nil \"(~A)\" (descriptor-full-name field))" "(if nil
+      (format nil \"(~A)\" (descriptor-full-name field))"
+  schemas-are-judged-as-protoc-does))

@@ -43,6 +43,9 @@ the whole binary format. What the versions below added is part of it.
 - A NaN in a field without presence no longer signals an arithmetic error on CCL.
 - An import whose name looks like a wild pathname no longer signals a file error on
   some Lisps.
+- A custom option in a schema may have the name of one of Google's, like `packed` or
+  `features`. It was taken for that one, so a valid schema could be refused or make
+  `load-schema` signal a `type-error`.
 
 ## [0.0.4] - 2026-12-26
 
