@@ -117,6 +117,6 @@ NIL at its end."
                    (incf different)
                    (when (<= different 10)
                      (expect (equalp expected answer)
-                             :description (format nil "request ~D: ~S" count request))))))
+                             (format nil "request ~D: ~S" count request))))))
       (expect-equal 0 different)
-      (expect (> count 2800) :description count))))
+      (expect (> count 2800) (format nil "~D requests" count)))))

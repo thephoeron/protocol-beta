@@ -442,7 +442,7 @@ field.  ~A is the end of its package's name.")
                                                    :number 0))
             ;; What protoc 37.1 makes of the same message
             (octets (hex "10 00 18 00 20 01 20 02 2a 02 01 02 33 08 01 34 3a 00 40 01 40 02 48 01 48 00 52 01 ff 62 06 08 01 12 02 08 02 68 00")))
-        (expect (equalp octets (protocol-beta:encode-message message)) :description edition)
+        (expect (equalp octets (protocol-beta:encode-message message)) edition)
         (let ((decoded (protocol-beta:decode-message (name "OUTER") octets)))
           (expect (equalp octets (protocol-beta:encode-message decoded)))
           (expect-equal 0 (length (protocol-beta:unknown-fields decoded)))
