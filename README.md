@@ -15,6 +15,9 @@ milestone by milestone, up to version 0.3.0.
   and uncertainties.
 - [BUILD-PLAN.md](BUILD-PLAN.md): the implementation plan as milestones,
   features and tasks, with the decisions still open.
+- [docs/](docs/README.md): the documentation of what is built so far, also at
+  <https://thephoeron.github.io/protocol-beta/>.
+- [CHANGELOG.md](CHANGELOG.md): what each version added.
 - [SURVEY.md](SURVEY.md): the survey (metadata only) of prior art. It found
   eight Common Lisp implementations.
 
@@ -33,9 +36,30 @@ that already work there.
 [cl-caveat](https://github.com/thephoeron/cl-caveat), a planned library of
 capability tokens, is to use it for Biscuit's wire format.
 
+## Implementations
+
+The test suite runs on each of these in GitHub Actions, on Linux:
+
+| Implementation | Version | Result |
+|---|---|---|
+| SBCL | 2.6.11 (sbcl.org binary release) | passes: 52 tests |
+| Clozure CL | 1.14 (binary release) | passes: 52 tests |
+| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: 52 tests |
+| ABCL | 1.10.0 (abcl.org binary release, on Java 25) | passes: 52 tests |
+| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: 52 tests |
+| CLISP | 2.49.93+ (Ubuntu's package) | passes: 52 tests |
+| CMUCL | 21f (common-lisp.net binary release) | passes: 52 tests |
+| LispWorks | 8.1 | not run yet |
+
+Results are for version 0.0.1. Only SBCL's result decides whether a CI run
+passes; each of the others shows its own. GCL is not tested, because Quicklisp
+does not support it. CI has no LispWorks; [docs/tests.md](docs/tests.md) says
+how to run the suite there.
+
 ## About this library
 
-The pitch, survey and build plan were written by Claude (Anthropic).
+The library, its tests and documentation, and the pitch, survey and build plan
+were written by Claude (Anthropic).
 "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com> asked for the
 library, named it and approved the pitch, and orchestrates and maintains the
 project.

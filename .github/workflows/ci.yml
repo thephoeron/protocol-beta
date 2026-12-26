@@ -16,6 +16,8 @@ on:
       - '**/*.asd'
       - '**/*.proto'
       - 't/data/**'
+      - 'docs/**'
+      - 'README.md'
       - '.github/workflows/**'
       - '.github/ci/**'
   pull_request:
@@ -24,6 +26,8 @@ on:
       - '**/*.asd'
       - '**/*.proto'
       - 't/data/**'
+      - 'docs/**'
+      - 'README.md'
       - '.github/workflows/**'
       - '.github/ci/**'
   workflow_dispatch:

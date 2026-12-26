@@ -100,6 +100,17 @@
                (read-back #'protocol-beta::read-fixed
                           (make-array size :element-type '(unsigned-byte 8)) 8))))
 
+(deftest lengths-that-fit
+    (:suite wire :claim "A length, octets and text within the input are read, and the reader moves past them")
+  (let ((reader (protocol-beta::make-octet-reader (octets 3 #x61 #xC3 #xA9 1 2 #xFF))))
+    (expect-equal 3 (protocol-beta::read-length reader))
+    (expect-equal (coerce (list #\a (code-char #xE9)) 'string)
+                  (protocol-beta::read-string reader 3))
+    (expect (equalp #(1 2) (protocol-beta::read-octets reader 2)))
+    (expect-equal nil (protocol-beta::read-string reader 1))
+    (expect-equal 255 (protocol-beta::read-fixed reader 1))
+    (expect (protocol-beta::reader-done-p reader))))
+
 (deftest size-limit
     (:suite wire :claim "Input over the size limit is refused, and input at the limit is not")
   (let ((input (make-array 10 :element-type '(unsigned-byte 8))))
@@ -114,6 +125,8 @@
         (expect-equal 9 (protocol-beta:limit-exceeded-limit condition))))
     (expect-signals type-error (protocol-beta::make-octet-reader input :start 11))
     (expect-signals type-error (protocol-beta::make-octet-reader input :end 11))
+    (expect-signals type-error (protocol-beta::make-octet-reader input :start -1))
+    (expect-signals type-error (protocol-beta::make-octet-reader input :start 1 :end :last))
     (expect-signals type-error (protocol-beta::make-octet-reader input :start 5 :end 4))
     (expect-signals type-error (protocol-beta::make-octet-reader input :max-size -1))))
 
@@ -147,6 +160,15 @@
   (expect-signals protocol-beta:limit-exceeded
       (protocol-beta::call-within (protocol-beta::make-octet-reader (octets 0) :max-depth 0)
                                   1 #'identity)))
+
+(deftest siblings-share-a-depth
+    (:suite wire :claim "Any number of messages and groups side by side count as one level")
+  (let ((reader (protocol-beta::make-octet-reader (octets #x0C #x0C #x0C 7 7) :max-depth 1)))
+    (dotimes (count 3)
+      (protocol-beta::skip-value reader 1 3))
+    (dotimes (count 2)
+      (protocol-beta::call-within reader 1 #'protocol-beta::read-varint))
+    (expect (protocol-beta::reader-done-p reader))))
 
 (deftest within-a-message
     (:suite wire :claim "A nested read can't pass its own end, and afterwards the outer end is back")
@@ -197,6 +219,13 @@
   (expect-equal '(3 1 2 3)
                 (coerce (written #'protocol-beta::call-measured
                                  (lambda (writer) (protocol-beta::write-octets writer (octets 1 2 3))))
+                        'list))
+  (expect-equal '(2 5 6 9)
+                (coerce (written (lambda (writer)
+                                   (protocol-beta::write-varint writer 9)
+                                   (protocol-beta::call-measured
+                                    writer (lambda (writer)
+                                             (protocol-beta::write-octets writer (octets 5 6))))))
                         'list)))
 
 (deftest hostile-octets

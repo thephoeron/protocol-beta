@@ -137,7 +137,6 @@ Counts one level of nesting."
 
 ;;; Integers to their unsigned forms
 
-(declaim (inline unsigned-64 zigzag-encode))
 (defun unsigned-64 (value)
   "VALUE, a signed 64-bit integer, as its two's complement bits."
   (ldb (byte 64 0) value))

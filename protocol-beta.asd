@@ -48,7 +48,8 @@
                (:file "wire")
                (:file "floats")
                (:file "text")
-               (:file "metaclass"))
+               (:file "metaclass")
+               (:file "docs"))
   :perform (test-op (op c)
              (symbol-call '#:cl-falsify '#:test-system
                           "PROTOCOL-BETA-TEST:ALL")))

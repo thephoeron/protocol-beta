@@ -128,8 +128,9 @@ Returns :FINITE, :INFINITY, :-INFINITY or :NAN."
 (defun float-exactly (format number)
   "NUMBER, a rational that FORMAT can represent, as a float, or NUMBER itself
 if this Lisp has no such float."
+  ;; Out of range, most Lisps signal an ARITHMETIC-ERROR, and ABCL a TYPE-ERROR.
   (let ((result (handler-case (coerce number (format-type format))
-                  (arithmetic-error () nil))))
+                  ((or arithmetic-error type-error) () nil))))
     (if (and result (= (rational result) number))
         result
         number)))
@@ -154,8 +155,8 @@ if this Lisp has no such float."
           (t (float-exactly format (finite-bits-rational format bits))))))
 
 (defun arithmetic-bits (format value)
-  "The bits of VALUE, a real number, in FORMAT by arithmetic."
-  (if (and (floatp value) (zerop value))
+  "The bits of VALUE, a finite float, in FORMAT by arithmetic."
+  (if (zerop value)
       (assemble-bits format (minusp (float-sign value)) 0 0)
       (rational-bits format (rational value))))
 

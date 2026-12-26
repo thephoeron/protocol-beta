@@ -128,13 +128,28 @@
     (expect-equal 0 (protocol-beta::single-bits (/ (ash 1 150))))
     (expect-equal 1 (protocol-beta::single-bits (* 3/2 (/ (ash 1 150)))))))
 
-(deftest rationals-agree-with-coerce
+(deftest rounding-is-to-the-nearest
     (:suite floats :trials 300 :evidence (:max-failure-rate 1/100)
-     :claim "Rounding by arithmetic gives the float this Lisp's COERCE gives")
-  (with-factors ((numerator (signed 80)) (denominator (integers 1 1000000)))
-    (let ((value (/ numerator denominator)))
-      (expect-equal (rational (coerce value 'double-float))
-                    (rational (protocol-beta::bits-double (protocol-beta::double-bits value)))))))
+     :claim "No neighbouring float is nearer to a rational number than the one it is written as")
+  ;; Not compared with COERCE, which on Clozure CL 1.14 is one place off for
+  ;; some ratios, such as 21988432835014269128/322029.
+  (with-factors ((numerator (unsigned 80)) (denominator (integers 1 1000000)))
+    (let ((value (/ (1+ numerator) denominator)))
+      (flet ((distance (bits)
+               (abs (- value (protocol-beta::finite-bits-rational
+                              protocol-beta::*double-format* bits)))))
+        (let ((bits (protocol-beta::double-bits value)))
+          (expect (<= (distance bits) (distance (1- bits))))
+          (expect (<= (distance bits) (distance (1+ bits)))))))))
+
+(deftest numbers-without-a-float
+    (:suite floats :claim "By arithmetic, zero reads as zero, and a number this Lisp has no float for as itself")
+  (let ((protocol-beta::*native-float-bits-p* nil))
+    (expect-equal 0 (rational (protocol-beta::bits-double 0)))
+    (expect-equal 0 (rational (protocol-beta::bits-single 0))))
+  (dolist (number (list 1/3 (ash 1 2000) (/ (ash 1 2000))))
+    (expect-equal number (protocol-beta::float-exactly protocol-beta::*double-format* number)))
+  (expect-equal 1/4 (rational (protocol-beta::float-exactly protocol-beta::*double-format* 1/4))))
 
 (deftest too-large-for-the-format
     (:suite floats :claim "A finite number beyond the largest float has no bits")

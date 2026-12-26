@@ -34,9 +34,15 @@
 
 (defclass narrower-choice (choice)
   ((extra :accessor extra :number 9 :field-type :uint64 :label :repeated
-          :documentation "A field the superclass doesn't have."))
+          :documentation "A field the superclass doesn't have.")
+   (middle :accessor middle :initarg :middle :number 3 :field-type :bool :default t
+           :documentation "The superclass's field, with another default."))
   (:metaclass protocol-beta:message-class)
   (:documentation "A message class that inherits fields."))
+
+(defclass message-user (protocol-beta:message)
+  ((stray :accessor stray :documentation "An ordinary slot without a value."))
+  (:documentation "An ordinary class that inherits from MESSAGE."))
 
 (defun layout-summary (class-name)
   "The number, name, type and label of each field of the class CLASS-NAME."
@@ -68,6 +74,7 @@
     (expect-equal nil (middle choice))
     (expect-equal :infinity (other choice))
     (expect-equal "plain" (remark key))
+    (expect-equal t (middle (make-instance 'narrower-choice)))
     (dolist (slot '(algorithm key)) (expect (not (slot-boundp key slot))))
     (dolist (slot '(left right middle other)) (expect (not (slot-boundp choice slot))))))
 
@@ -75,7 +82,9 @@
     (:suite metaclass :claim "Changing a string read as a default changes no later default")
   (let ((choice (make-instance 'choice)))
     (setf (char (right choice) 0) #\X)
-    (expect-equal "none" (right choice))))
+    ;; Not compared with "none": a compiler may make that literal and the
+    ;; default one string.
+    (expect-equal #\n (char (right choice) 0))))
 
 (deftest set-fields-keep-their-values
     (:suite metaclass :claim "Set fields read as set, false and zero included, and can be unset again")
@@ -164,10 +173,27 @@ slot specifications."
   (expect (subtypep 'narrower-choice 'protocol-beta:message))
   (expect-equal nil (protocol-beta::find-field (find-class 'public-key) 'remark)))
 
+(defclass mixture (message-user)
+  ()
+  (:documentation "An ordinary class below a message class's ordinary superclass."))
+
+(deftest ordinary-classes-below
+    (:suite metaclass :claim "An ordinary class can inherit from MESSAGE; its unbound slots are no fields")
+  (expect-signals unbound-slot (stray (make-instance 'mixture)))
+  (expect-no-signal (reinitialize-instance (find-class 'message-user))))
+
+(deftest siblings-of-no-oneof
+    (:suite metaclass :claim "Clearing siblings does nothing for a slot outside every oneof")
+  (let ((choice (make-instance 'choice :left 1 :middle t)))
+    (protocol-beta::clear-oneof-siblings choice 'middle)
+    (protocol-beta::clear-oneof-siblings choice 'no-such-slot)
+    (expect-equal 1 (left choice))))
+
 (deftest scalar-defaults
     (:suite metaclass :claim "Each scalar type's own default is zero, false or empty")
   (loop for (type default) in '((:double 0d0) (:float 0f0) (:int32 0) (:int64 0) (:uint32 0)
                                 (:uint64 0) (:sint32 0) (:sint64 0) (:fixed32 0) (:fixed64 0)
                                 (:sfixed32 0) (:sfixed64 0) (:bool nil) (:string ""))
         do (expect-equal default (protocol-beta::type-default type)))
-  (expect-equal 0 (length (protocol-beta::type-default :bytes))))
+  (expect-equal 0 (length (protocol-beta::type-default :bytes)))
+  (expect-equal nil (protocol-beta::type-default 'public-key)))

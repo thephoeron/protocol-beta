@@ -72,6 +72,20 @@
     (expect-values '(nil 2) (decode (apply #'octets #x41 #x42 octets)))
     (expect-equal nil (read-back #'protocol-beta::read-string (apply #'octets octets) (length octets)))))
 
+(deftest text-inside-a-vector
+    (:suite text :claim "A sequence that goes on after the end of the text is cut short, whatever follows")
+  (loop for (nil octets) in *known-text*
+        when octets
+          do (let ((vector (apply #'octets octets)))
+               (loop for end from 1 below (length octets)
+                     do (multiple-value-bind (string wrong)
+                            (protocol-beta::decode-utf-8 vector 0 end)
+                          (expect (or string (< wrong end)))
+                          (when string
+                            (expect-equal (coerce (subseq vector 0 end) 'list)
+                                          (coerce (written #'protocol-beta::write-utf-8 string)
+                                                  'list))))))))
+
 (deftest random-octets-as-text
     (:suite text :trials 300 :evidence (:max-failure-rate 1/100)
      :claim "Octets that are accepted as text are exactly what the text is written as")

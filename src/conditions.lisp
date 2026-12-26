@@ -26,7 +26,8 @@
    (path :initarg :path :initform '() :reader decode-error-path
          :documentation "The names of the fields being read, outermost first."))
   (:documentation "Octets that are not a valid encoding of the message asked for.")
-  (:report report-decode-error))
+  ;; Clasp looks up a function named here before the file has defined it.
+  (:report (lambda (condition stream) (report-decode-error condition stream))))
 
 (defgeneric describe-decode-error (condition stream)
   (:documentation "Write what is wrong with the input to STREAM, without its position."))

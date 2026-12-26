@@ -1,0 +1,123 @@
+# Conditions
+
+Every error that PROTOCOL-BETA signals on purpose is a
+[`protocol-beta-error`](#protocol-beta-error). Passing the wrong kind of
+argument to a function signals a `type-error`, as elsewhere in Lisp.
+
+```
+protocol-beta-error
+├── decode-error
+│   ├── truncated-input
+│   ├── invalid-varint
+│   ├── invalid-tag
+│   ├── invalid-utf-8
+│   └── limit-exceeded
+├── encode-error
+└── invalid-field-definition
+```
+
+## `protocol-beta-error`
+
+**Kind:** condition type, a subtype of `error`.
+
+The superclass of every error the library signals.
+
+## `decode-error`
+
+**Kind:** condition type, a subtype of `protocol-beta-error`.
+
+The octets are not a valid encoding of the message asked for. Its subtypes say
+why. Input from a stranger can cause no other error than these, so one handler
+for `decode-error` is enough.
+
+### `decode-error-position`
+
+**Kind:** reader function of `decode-error`.
+
+The index of the octet where the trouble was found.
+
+### `decode-error-path`
+
+**Kind:** reader function of `decode-error`.
+
+A list of the names of the fields that were being read, outermost first. It is
+empty if the trouble is in the message that was asked for itself.
+
+```lisp
+(let ((condition (make-condition 'truncated-input :position 12 :path '(block signature))))
+  (list (decode-error-position condition)
+        (decode-error-path condition)
+        (princ-to-string condition)))
+=> (12 (block signature) "The input ends inside a value at octet 12 in field block.signature.")
+```
+
+## `truncated-input`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+The input, or the nested message being read, ends inside a value. A length that
+is larger than what is left is reported this way too, before any memory is
+allocated for it.
+
+## `invalid-varint`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+A variable-length integer has more than 64 bits. One that is only longer than
+it has to be, up to ten octets, is accepted, as in Google's implementations.
+
+## `invalid-tag`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+A field's tag has the field number 0 or a wire type that doesn't exist, or a
+group ends that was never started.
+
+## `invalid-utf-8`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+A string field's octets are not valid UTF-8.
+
+## `limit-exceeded`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+The input is larger, or its messages are more deeply nested, than the caller
+allows.
+
+### `limit-exceeded-kind`
+
+**Kind:** reader function of `limit-exceeded`.
+
+Which limit it was: `:size` or `:depth`.
+
+### `limit-exceeded-limit`
+
+**Kind:** reader function of `limit-exceeded`.
+
+The limit that was in force: a number of octets or of levels.
+
+## `encode-error`
+
+**Kind:** condition type, a subtype of `protocol-beta-error`.
+
+A message can't be encoded, because of a value that its field can't hold.
+
+### `encode-error-value`
+
+**Kind:** reader function of `encode-error`.
+
+The value that can't be encoded.
+
+### `encode-error-path`
+
+**Kind:** reader function of `encode-error`.
+
+A list of the names of the fields that were being written, outermost first.
+
+## `invalid-field-definition`
+
+**Kind:** condition type, a subtype of `protocol-beta-error`.
+
+A message class was defined with slots that don't describe valid fields.

@@ -29,17 +29,29 @@
   t)
 
 (defclass field-slot (c2mop:standard-direct-slot-definition)
-  ((field-number :initarg :number :initform nil :reader slot-field-number
-                 :documentation "The field number.")
-   (field-type :initarg :field-type :initform nil :reader slot-field-type
-               :documentation "The type of the field's values.")
-   (field-label :initarg :label :initform :optional :reader slot-field-label
-                :documentation ":OPTIONAL, :REQUIRED or :REPEATED.")
-   (field-default :initarg :default :reader slot-field-default
-                  :documentation "The default given; unbound if none was.")
-   (field-oneof :initarg :oneof :initform nil :reader slot-field-oneof
-                :documentation "The name of the field's oneof, or NIL."))
-  (:documentation "A direct slot definition that describes a field."))
+  ((field-number :initarg :number :documentation "The field number.")
+   (field-type :initarg :field-type :documentation "The type of the field's values.")
+   (field-label :initarg :label :documentation ":OPTIONAL, :REQUIRED or :REPEATED.")
+   (field-default :initarg :default :documentation "The default given.")
+   (field-oneof :initarg :oneof :documentation "The name of the field's oneof."))
+  (:documentation "A direct slot definition that describes a field.  An option that
+wasn't given leaves its slot unbound."))
+
+#+abcl
+(defmethod initialize-instance :after ((slot field-slot) &rest options)
+  "Keep the options.  ABCL fills only its own slots of a slot definition, and
+ignores the initforms of the rest, so FIELD-SLOT has none."
+  (loop for (option fact) in '((:number field-number) (:field-type field-type)
+                               (:label field-label) (:default field-default)
+                               (:oneof field-oneof))
+        do (multiple-value-bind (found value tail) (get-properties options (list option))
+             (declare (ignore found))
+             (when tail
+               (setf (slot-value slot fact) value)))))
+
+(defun slot-fact (slot fact &optional default)
+  "The option of SLOT, a FIELD-SLOT, kept in its slot FACT, or DEFAULT."
+  (if (slot-boundp slot fact) (slot-value slot fact) default))
 
 (defparameter *field-options* '(:number :field-type :label :default :oneof)
   "The slot options that describe a field.")
@@ -72,11 +84,11 @@
   "The FIELD that SLOT, a FIELD-SLOT, describes."
   (let ((default-p (slot-boundp slot 'field-default)))
     (make-field :name (c2mop:slot-definition-name slot)
-                :number (slot-field-number slot)
-                :type (slot-field-type slot)
-                :label (slot-field-label slot)
-                :oneof (slot-field-oneof slot)
-                :default (and default-p (slot-field-default slot))
+                :number (slot-fact slot 'field-number 0)
+                :type (slot-fact slot 'field-type)
+                :label (slot-fact slot 'field-label :optional)
+                :oneof (slot-fact slot 'field-oneof)
+                :default (slot-fact slot 'field-default)
                 :default-p default-p)))
 
 (defun compute-layout (class)
@@ -106,8 +118,7 @@
 
 (defun forget-layout (class)
   "Forget the computed LAYOUT of CLASS and of every class below it."
-  (when (typep class 'message-class)
-    (setf (cached-layout class) nil))
+  (setf (cached-layout class) nil)
   (mapc #'forget-layout (c2mop:class-direct-subclasses class)))
 
 ;;; Setting one member of a oneof clears the others.  Each writer of such a
@@ -130,18 +141,26 @@ instances of CLASS after it has set the slot."
   (let ((generic-function
           (ensure-generic-function writer :lambda-list '(value object)))
         (specializers (list (find-class t) class)))
-    ;; LispWorks calls a method's function with the generic function's own
-    ;; arguments; closer-mop's ENSURE-METHOD deals with the other Lisps.
-    #+lispworks
+    ;; What a method's function is called with depends on the Lisp, and
+    ;; closer-mop's ENSURE-METHOD hides that except from two: LispWorks passes
+    ;; the generic function's own arguments, and Clasp a list of them and a
+    ;; list of the next methods.
+    #+(or lispworks clasp)
     (add-method generic-function
                 (make-instance 'standard-method
                                :qualifiers '(:after)
                                :specializers specializers
                                :lambda-list '(value object)
-                               :function (lambda (value object &rest more)
-                                           (declare (ignore value more))
-                                           (clear-oneof-siblings object name))))
-    #-lispworks
+                               :function
+                               #+lispworks
+                               (lambda (value object &rest more)
+                                 (declare (ignore value more))
+                                 (clear-oneof-siblings object name))
+                               #+clasp
+                               (lambda (arguments next-methods)
+                                 (declare (ignore next-methods))
+                                 (clear-oneof-siblings (second arguments) name))))
+    #-(or lispworks clasp)
     (c2mop:ensure-method generic-function
                          `(lambda (value object)
                             (declare (ignore value))
@@ -152,7 +171,7 @@ instances of CLASS after it has set the slot."
 (defun install-oneof-writers (class)
   "Give the writers of CLASS's own oneof members the method that clears the rest."
   (dolist (slot (c2mop:class-direct-slots class))
-    (when (and (typep slot 'field-slot) (slot-field-oneof slot))
+    (when (and (typep slot 'field-slot) (slot-fact slot 'field-oneof))
       (dolist (writer (c2mop:slot-definition-writers slot))
         (add-after-writer writer class (c2mop:slot-definition-name slot))))))
 

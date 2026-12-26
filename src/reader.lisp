@@ -56,13 +56,13 @@ implementations.")
 (defun coerce-octets (vector)
   "VECTOR as OCTETS: itself if it is that already, otherwise a copy.
 Signals a TYPE-ERROR if it holds anything but octets."
-  (etypecase vector
-    (octets vector)
-    (vector (let ((octets (make-array (length vector) :element-type 'octet)))
-              (dotimes (index (length vector) octets)
-                (let ((octet (aref vector index)))
-                  (check-type octet octet)
-                  (setf (aref octets index) octet)))))))
+  (if (typep vector 'octets)
+      vector
+      (let ((octets (make-array (length vector) :element-type 'octet)))
+        (dotimes (index (length vector) octets)
+          (let ((octet (aref vector index)))
+            (check-type octet octet)
+            (setf (aref octets index) octet))))))
 
 (defun make-octet-reader (octets &key (start 0) end
                                       (max-size +default-max-size+)
@@ -82,7 +82,6 @@ there are too many octets."
       (error 'limit-exceeded :kind :size :limit max-size :position start))
     (%make-octet-reader (coerce-octets octets) start end max-depth max-depth)))
 
-(declaim (inline reader-done-p))
 (defun reader-done-p (reader)
   "True if READER is at the end of the message it is reading."
   (>= (reader-position reader) (reader-end reader)))
@@ -95,19 +94,20 @@ there are too many octets."
         (value 0)
         (shift 0))
     (declare (type octets octets) (type index position end)
-             (type (unsigned-byte 64) value) (type (integer 0 70) shift))
+             (type (unsigned-byte 64) value) (type (integer 0 63) shift))
     (loop
       (when (>= position end)
         (fail reader 'truncated-input))
       (let ((octet (aref octets position)))
-        (when (or (> shift 63) (and (= shift 63) (> octet 1)))
+        ;; The tenth octet has room for one bit, and nothing may follow it.
+        (when (and (= shift 63) (> octet 1))
           (fail reader 'invalid-varint))
         (setf value (logior value (ash (logand octet #x7F) shift)))
         (incf position)
-        (incf shift 7)
         (when (< octet #x80)
           (setf (reader-position reader) position)
-          (return value))))))
+          (return value))
+        (incf shift 7)))))
 
 (defun read-tag (reader)
   "Read a tag.  Returns its field number and wire type."
@@ -212,7 +212,6 @@ A group is skipped to its matching end."
 
 ;;; Integers from their unsigned forms
 
-(declaim (inline signed-64 zigzag-decode))
 (defun signed-64 (value)
   "The 64-bit two's complement integer whose bits are VALUE."
   (declare (type (unsigned-byte 64) value))
