@@ -1,0 +1,166 @@
+file {
+  name: "google/protobuf/go_features.proto"
+  package: "pb"
+  dependency: "google/protobuf/descriptor.proto"
+  message_type {
+    name: "GoFeatures"
+    field {
+      name: "legacy_unmarshal_json_enum"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_ENUM
+        targets: TARGET_TYPE_FILE
+        edition_defaults {
+          value: "true"
+          edition: EDITION_LEGACY
+        }
+        edition_defaults {
+          value: "false"
+          edition: EDITION_PROTO3
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+          edition_deprecated: EDITION_2023
+          deprecation_warning: "The legacy UnmarshalJSON API is deprecated and will be removed in a future edition."
+        }
+      }
+      json_name: "legacyUnmarshalJsonEnum"
+    }
+    field {
+      name: "api_level"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".pb.GoFeatures.APILevel"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_MESSAGE
+        targets: TARGET_TYPE_FILE
+        edition_defaults {
+          value: "API_LEVEL_UNSPECIFIED"
+          edition: EDITION_LEGACY
+        }
+        edition_defaults {
+          value: "API_OPAQUE"
+          edition: EDITION_2024
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+        }
+      }
+      json_name: "apiLevel"
+    }
+    field {
+      name: "strip_enum_prefix"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".pb.GoFeatures.StripEnumPrefix"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_ENUM
+        targets: TARGET_TYPE_ENUM_ENTRY
+        targets: TARGET_TYPE_FILE
+        edition_defaults {
+          value: "STRIP_ENUM_PREFIX_KEEP"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2024
+        }
+      }
+      json_name: "stripEnumPrefix"
+    }
+    field {
+      name: "optimize_mode"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".pb.GoFeatures.OptimizeModeFeature.OptimizeMode"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_MESSAGE
+        targets: TARGET_TYPE_FILE
+        edition_defaults {
+          value: "OPTIMIZE_MODE_UNSPECIFIED"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2024
+        }
+      }
+      json_name: "optimizeMode"
+    }
+    nested_type {
+      name: "OptimizeModeFeature"
+      enum_type {
+        name: "OptimizeMode"
+        value {
+          name: "OPTIMIZE_MODE_UNSPECIFIED"
+          number: 0
+        }
+        value {
+          name: "SPEED"
+          number: 1
+        }
+        value {
+          name: "CODE_SIZE"
+          number: 2
+        }
+      }
+    }
+    enum_type {
+      name: "APILevel"
+      value {
+        name: "API_LEVEL_UNSPECIFIED"
+        number: 0
+      }
+      value {
+        name: "API_OPEN"
+        number: 1
+      }
+      value {
+        name: "API_HYBRID"
+        number: 2
+      }
+      value {
+        name: "API_OPAQUE"
+        number: 3
+      }
+    }
+    enum_type {
+      name: "StripEnumPrefix"
+      value {
+        name: "STRIP_ENUM_PREFIX_UNSPECIFIED"
+        number: 0
+      }
+      value {
+        name: "STRIP_ENUM_PREFIX_KEEP"
+        number: 1
+      }
+      value {
+        name: "STRIP_ENUM_PREFIX_GENERATE_BOTH"
+        number: 2
+      }
+      value {
+        name: "STRIP_ENUM_PREFIX_STRIP"
+        number: 3
+      }
+    }
+  }
+  extension {
+    name: "go"
+    extendee: ".google.protobuf.FeatureSet"
+    number: 1002
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".pb.GoFeatures"
+    json_name: "go"
+  }
+  options {
+    go_package: "google.golang.org/protobuf/types/gofeaturespb"
+  }
+}

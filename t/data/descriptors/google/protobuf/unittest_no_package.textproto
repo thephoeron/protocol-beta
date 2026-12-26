@@ -1,0 +1,102 @@
+file {
+  name: "google/protobuf/unittest_no_package.proto"
+  message_type {
+    name: "ExtendMessage"
+    field {
+      name: "a"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "a"
+    }
+    field {
+      name: "b"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED64
+      json_name: "b"
+    }
+    field {
+      name: "c"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_FIXED32
+      json_name: "c"
+    }
+    field {
+      name: "d"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".TestEnum"
+      json_name: "d"
+    }
+    field {
+      name: "e"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".ExtendMessage.NestedMessage"
+      json_name: "e"
+    }
+    field {
+      name: "repeated_msg"
+      number: 6
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".TestRepeatedMessage"
+      json_name: "repeatedMsg"
+    }
+    nested_type {
+      name: "NestedMessage"
+      field {
+        name: "a"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "a"
+      }
+    }
+    extension_range {
+      start: 100
+      end: 200
+    }
+  }
+  message_type {
+    name: "TestRepeatedMessage"
+    field {
+      name: "a"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "a"
+    }
+  }
+  enum_type {
+    name: "TestEnum"
+    value {
+      name: "TEST_ENUM_UNSPECIFIED"
+      number: 0
+    }
+    value {
+      name: "TEST_ENUM_VALUE"
+      number: 1
+    }
+  }
+  extension {
+    name: "ext_field"
+    extendee: ".ExtendMessage"
+    number: 100
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    json_name: "extField"
+  }
+  options {
+    [pb.file.cpp] {
+      namespace: "cpp::no_package"
+    }
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+  option_dependency: "google/protobuf/cpp_options.proto"
+}

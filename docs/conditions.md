@@ -1,0 +1,204 @@
+# Conditions
+
+Every error that PROTOCOL-BETA signals on purpose is a
+[`protocol-beta-error`](#protocol-beta-error). Passing the wrong kind of
+argument to a function signals a `type-error`, as elsewhere in Lisp.
+
+```
+protocol-beta-error
+├── decode-error
+│   ├── truncated-input
+│   ├── invalid-varint
+│   ├── invalid-tag
+│   ├── invalid-utf-8
+│   ├── unsupported-character
+│   ├── unknown-field
+│   ├── missing-field
+│   └── limit-exceeded
+├── encode-error
+├── invalid-field-definition
+└── schema-error
+```
+
+## `protocol-beta-error`
+
+**Kind:** condition type, a subtype of `error`.
+
+The superclass of every error the library signals.
+
+## `decode-error`
+
+**Kind:** condition type, a subtype of `protocol-beta-error`.
+
+The octets are not a valid encoding of the message asked for. Its subtypes say
+why. Input from a stranger can cause no other error than these, so one handler
+for `decode-error` is enough.
+
+### `decode-error-position`
+
+**Kind:** reader function of `decode-error`.
+
+The index of the octet where the trouble was found.
+
+### `decode-error-path`
+
+**Kind:** reader function of `decode-error`.
+
+A list of the names of the fields that were being read, outermost first. It is
+empty if the trouble is in the message that was asked for itself.
+
+```lisp
+(let ((condition (make-condition 'truncated-input :position 12 :path '(block signature))))
+  (list (decode-error-position condition)
+        (decode-error-path condition)
+        (princ-to-string condition)))
+=> (12 (block signature) "The input ends inside a value at octet 12 in field block.signature.")
+```
+
+## `truncated-input`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+The input, or the nested message being read, ends inside a value. A length that
+is larger than what is left is reported this way too, before any memory is
+allocated for it.
+
+## `invalid-varint`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+A variable-length integer has more than 64 bits. One that is only longer than
+it has to be, up to ten octets, is accepted, as in Google's implementations.
+
+## `invalid-tag`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+A field's tag has the field number 0 or a wire type that doesn't exist, or takes
+more than five octets, or a group ends that was never started.
+
+## `invalid-utf-8`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+A string field's octets are not valid UTF-8.
+
+## `unsupported-character`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+A string field has a character above U+FFFF, and this Lisp has none. Only ABCL and
+CMUCL signal it. See [Text](values.md#text).
+
+## `unknown-field`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+A field that the message's class doesn't have, or a number that a closed enum
+doesn't have, when `decode-message` was asked to treat these as errors.
+
+### `unknown-field-number`
+
+**Kind:** reader function of `unknown-field`.
+
+The number of the field.
+
+## `missing-field`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+A message lacks a required field. This is checked once all the input has been
+read, so the position is where it ends.
+
+### `missing-field-name`
+
+**Kind:** reader function of `missing-field`.
+
+The name of the field's slot.
+
+## `limit-exceeded`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+The input is larger, or its messages are more deeply nested, than the caller
+allows.
+
+### `limit-exceeded-kind`
+
+**Kind:** reader function of `limit-exceeded`.
+
+Which limit it was: `:size` or `:depth`.
+
+### `limit-exceeded-limit`
+
+**Kind:** reader function of `limit-exceeded`.
+
+The limit that was in force: a number of octets or of levels.
+
+## `encode-error`
+
+**Kind:** condition type, a subtype of `protocol-beta-error`.
+
+A message can't be encoded: a field holds a value that it can't, a required one
+isn't set, two members of a `oneof` are, or the result would pass a limit.
+
+### `encode-error-value`
+
+**Kind:** reader function of `encode-error`.
+
+The value that can't be encoded.
+
+### `encode-error-path`
+
+**Kind:** reader function of `encode-error`.
+
+A list of the names of the fields that were being written, outermost first.
+
+## `invalid-field-definition`
+
+**Kind:** condition type, a subtype of `protocol-beta-error`.
+
+A message class was defined with slots that don't describe valid fields, or an
+enum with values that it can't have. A field whose type isn't defined signals it
+when the field is first used.
+
+## `schema-error`
+
+**Kind:** condition type, a subtype of `protocol-beta-error`.
+
+A `.proto` file can't be found or read, or isn't valid. The first error ends the
+work: the library doesn't collect several, as `protoc` does. [Schemas](schemas.md)
+says what is checked.
+
+```lisp
+(princ-to-string (make-condition 'schema-error :file "token.proto" :line 3 :column 12
+                                               :reason "Expected \";\"."))
+=> "token.proto:3:12: Expected \";\"."
+```
+
+### `schema-error-file`
+
+**Kind:** reader function of `schema-error`.
+
+The name of the file, as a string, or `nil`.
+
+### `schema-error-line`
+
+**Kind:** reader function of `schema-error`.
+
+The line where the trouble was found, counted from 1. It is `nil` if the trouble
+isn't in one place, as when the file is missing.
+
+### `schema-error-column`
+
+**Kind:** reader function of `schema-error`.
+
+The column where the trouble was found, counted from 1 in octets, or `nil`. A tab
+counts as one.
+
+### `schema-error-reason`
+
+**Kind:** reader function of `schema-error`.
+
+What is wrong, as a string that holds a sentence or two. The wording may change
+from one version to the next.

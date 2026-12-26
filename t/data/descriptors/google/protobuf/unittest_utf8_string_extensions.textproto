@@ -1,0 +1,29 @@
+file {
+  name: "google/protobuf/unittest_utf8_string_extensions.proto"
+  package: "proto2_unittest"
+  message_type {
+    name: "TestUtf8ValidationOfExtensions"
+    extension_range {
+      start: 1
+      end: 536870912
+    }
+  }
+  extension {
+    name: "optional_utf8_string_extension"
+    extendee: ".proto2_unittest.TestUtf8ValidationOfExtensions"
+    number: 1
+    label: LABEL_OPTIONAL
+    type: TYPE_STRING
+    json_name: "optionalUtf8StringExtension"
+  }
+  extension {
+    name: "repeated_utf8_string_extension"
+    extendee: ".proto2_unittest.TestUtf8ValidationOfExtensions"
+    number: 2
+    label: LABEL_REPEATED
+    type: TYPE_STRING
+    json_name: "repeatedUtf8StringExtension"
+  }
+  syntax: "editions"
+  edition: EDITION_2024
+}

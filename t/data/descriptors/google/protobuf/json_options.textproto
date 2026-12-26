@@ -1,0 +1,12 @@
+file {
+  name: "google/protobuf/json_options.proto"
+  package: "pb"
+  dependency: "google/protobuf/json_enumvalue_options.proto"
+  options {
+    java_package: "com.google.protobuf.util"
+    go_package: "google.golang.org/protobuf/types/jsonoptionspb"
+  }
+  public_dependency: 0
+  syntax: "editions"
+  edition: EDITION_2024
+}

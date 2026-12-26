@@ -1,0 +1,32 @@
+file {
+  name: "google/protobuf/unittest_arena.proto"
+  package: "proto2_arena_unittest"
+  message_type {
+    name: "NestedMessage"
+    field {
+      name: "d"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "d"
+    }
+  }
+  message_type {
+    name: "ArenaMessage"
+    field {
+      name: "repeated_nested_message"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_arena_unittest.NestedMessage"
+      json_name: "repeatedNestedMessage"
+    }
+  }
+  options {
+    features {
+      repeated_field_encoding: EXPANDED
+    }
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+}

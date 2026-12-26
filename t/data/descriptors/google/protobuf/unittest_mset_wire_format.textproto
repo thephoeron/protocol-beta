@@ -1,0 +1,41 @@
+file {
+  name: "google/protobuf/unittest_mset_wire_format.proto"
+  package: "proto2_wireformat_unittest"
+  message_type {
+    name: "TestMessageSet"
+    extension_range {
+      start: 4
+      end: 530000000
+    }
+    extension_range {
+      start: 530000000
+      end: 2147483647
+      options {
+        declaration {
+          number: 1952731290
+          full_name: ".proto2_unittest_v1api.TestMessageSetExtension3.message_set_extension"
+          type: ".proto2_unittest_v1api.TestMessageSetExtension3"
+        }
+      }
+    }
+    options {
+      message_set_wire_format: true
+    }
+  }
+  message_type {
+    name: "TestMessageSetWireFormatContainer"
+    field {
+      name: "message_set"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_wireformat_unittest.TestMessageSet"
+      json_name: "messageSet"
+    }
+  }
+  options {
+    optimize_for: SPEED
+    cc_enable_arenas: true
+    csharp_namespace: "Google.ProtocolBuffers.TestProtos"
+  }
+}

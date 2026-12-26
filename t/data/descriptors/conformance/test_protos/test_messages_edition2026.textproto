@@ -1,0 +1,167 @@
+file {
+  name: "conformance/test_protos/test_messages_edition2026.proto"
+  package: "protobuf_test_messages.editions"
+  dependency: "google/protobuf/json_enumvalue_options.proto"
+  message_type {
+    name: "TestAllTypesEdition2026"
+    field {
+      name: "optional_int32"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "optionalInt32"
+    }
+    field {
+      name: "optional_foreign_enum"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".protobuf_test_messages.editions.ForeignEnumEdition2026"
+      json_name: "optionalForeignEnum"
+    }
+    field {
+      name: "repeated_foreign_enum"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".protobuf_test_messages.editions.ForeignEnumEdition2026"
+      json_name: "repeatedForeignEnum"
+    }
+    field {
+      name: "map_string_foreign_enum"
+      number: 4
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.editions.TestAllTypesEdition2026.MapStringForeignEnumEntry"
+      json_name: "mapStringForeignEnum"
+    }
+    field {
+      name: "map_int32_int32"
+      number: 5
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".protobuf_test_messages.editions.TestAllTypesEdition2026.MapInt32Int32Entry"
+      json_name: "mapInt32Int32"
+    }
+    nested_type {
+      name: "MapStringForeignEnumEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_STRING
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_ENUM
+        type_name: ".protobuf_test_messages.editions.ForeignEnumEdition2026"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "MapInt32Int32Entry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+  }
+  enum_type {
+    name: "ForeignEnumEdition2026"
+    value {
+      name: "FOREIGN_ENUM_EDITION2026_FOO"
+      number: 0
+    }
+    value {
+      name: "FOREIGN_ENUM_EDITION2026_BAR"
+      number: 1
+      options {
+        [pb.enumvalue.json] {
+          string: "customBar"
+        }
+      }
+    }
+    value {
+      name: "FOREIGN_ENUM_EDITION2026_BAZ"
+      number: 2
+      options {
+        [pb.enumvalue.json] {
+          string: "customBaz"
+        }
+      }
+    }
+    value {
+      name: "FOREIGN_ENUM_EDITION2026_EMPTY"
+      number: 3
+      options {
+        [pb.enumvalue.json] {
+          string: ""
+        }
+      }
+    }
+    value {
+      name: "FOREIGN_ENUM_EDITION2026_ESCAPES"
+      number: 4
+      options {
+        [pb.enumvalue.json] {
+          string: "e\"sc\tap\ne"
+        }
+      }
+    }
+    value {
+      name: "FOREIGN_ENUM_EDITION2026_ALIAS"
+      number: 5
+      options {
+        [pb.enumvalue.json] {
+          string: "customAlias"
+        }
+      }
+    }
+    value {
+      name: "FOREIGN_ENUM_EDITION2026_ALIAS_TOO"
+      number: 5
+      options {
+        [pb.enumvalue.json] {
+          string: "customAlias"
+        }
+      }
+    }
+    value {
+      name: "FOREIGN_ENUM_EDITION2026_NUMERIC"
+      number: 6
+      options {
+        [pb.enumvalue.json] {
+          string: "6"
+        }
+      }
+    }
+    options {
+      allow_alias: true
+    }
+  }
+  options {
+    java_package: "com.google.protobuf_test_messages.editions"
+    objc_class_prefix: "Editions"
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+}

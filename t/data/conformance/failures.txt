@@ -1,0 +1,3 @@
+# Tests of Google's conformance suite that the library is known to fail, for the
+# runner's option --failure_list.  The runner fails if one of these passes, or if
+# another test fails.

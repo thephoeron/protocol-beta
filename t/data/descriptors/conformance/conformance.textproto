@@ -1,0 +1,262 @@
+file {
+  name: "conformance/conformance.proto"
+  package: "conformance"
+  message_type {
+    name: "TestStatus"
+    field {
+      name: "name"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "name"
+    }
+    field {
+      name: "failure_message"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "failureMessage"
+    }
+    field {
+      name: "matched_name"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "matchedName"
+    }
+  }
+  message_type {
+    name: "FailureSet"
+    field {
+      name: "test"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".conformance.TestStatus"
+      json_name: "test"
+    }
+    reserved_range {
+      start: 1
+      end: 2
+    }
+  }
+  message_type {
+    name: "ConformanceRequest"
+    field {
+      name: "protobuf_payload"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      oneof_index: 0
+      json_name: "protobufPayload"
+    }
+    field {
+      name: "json_payload"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 0
+      json_name: "jsonPayload"
+    }
+    field {
+      name: "jspb_payload"
+      number: 7
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 0
+      json_name: "jspbPayload"
+    }
+    field {
+      name: "text_payload"
+      number: 8
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 0
+      json_name: "textPayload"
+    }
+    field {
+      name: "requested_output_format"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".conformance.WireFormat"
+      json_name: "requestedOutputFormat"
+    }
+    field {
+      name: "message_type"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "messageType"
+    }
+    field {
+      name: "test_category"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".conformance.TestCategory"
+      json_name: "testCategory"
+    }
+    field {
+      name: "jspb_encoding_options"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".conformance.JspbEncodingConfig"
+      json_name: "jspbEncodingOptions"
+    }
+    field {
+      name: "print_unknown_fields"
+      number: 9
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      json_name: "printUnknownFields"
+    }
+    oneof_decl {
+      name: "payload"
+    }
+  }
+  message_type {
+    name: "ConformanceResponse"
+    field {
+      name: "parse_error"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 0
+      json_name: "parseError"
+    }
+    field {
+      name: "serialize_error"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 0
+      json_name: "serializeError"
+    }
+    field {
+      name: "timeout_error"
+      number: 9
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 0
+      json_name: "timeoutError"
+    }
+    field {
+      name: "runtime_error"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 0
+      json_name: "runtimeError"
+    }
+    field {
+      name: "protobuf_payload"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      oneof_index: 0
+      json_name: "protobufPayload"
+    }
+    field {
+      name: "json_payload"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 0
+      json_name: "jsonPayload"
+    }
+    field {
+      name: "skipped"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 0
+      json_name: "skipped"
+    }
+    field {
+      name: "jspb_payload"
+      number: 7
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 0
+      json_name: "jspbPayload"
+    }
+    field {
+      name: "text_payload"
+      number: 8
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      oneof_index: 0
+      json_name: "textPayload"
+    }
+    oneof_decl {
+      name: "result"
+    }
+  }
+  message_type {
+    name: "JspbEncodingConfig"
+    field {
+      name: "use_jspb_array_any_format"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      json_name: "useJspbArrayAnyFormat"
+    }
+  }
+  enum_type {
+    name: "WireFormat"
+    value {
+      name: "UNSPECIFIED"
+      number: 0
+    }
+    value {
+      name: "PROTOBUF"
+      number: 1
+    }
+    value {
+      name: "JSON"
+      number: 2
+    }
+    value {
+      name: "JSPB"
+      number: 3
+    }
+    value {
+      name: "TEXT_FORMAT"
+      number: 4
+    }
+  }
+  enum_type {
+    name: "TestCategory"
+    value {
+      name: "UNSPECIFIED_TEST"
+      number: 0
+    }
+    value {
+      name: "BINARY_TEST"
+      number: 1
+    }
+    value {
+      name: "JSON_TEST"
+      number: 2
+    }
+    value {
+      name: "JSON_IGNORE_UNKNOWN_PARSING_TEST"
+      number: 3
+    }
+    value {
+      name: "JSPB_TEST"
+      number: 4
+    }
+    value {
+      name: "TEXT_FORMAT_TEST"
+      number: 5
+    }
+  }
+  options {
+    java_package: "com.google.protobuf.conformance"
+    objc_class_prefix: "Conformance"
+  }
+  syntax: "proto3"
+}

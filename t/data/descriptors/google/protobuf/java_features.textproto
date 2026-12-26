@@ -1,0 +1,186 @@
+file {
+  name: "google/protobuf/java_features.proto"
+  package: "pb"
+  dependency: "google/protobuf/descriptor.proto"
+  message_type {
+    name: "JavaFeatures"
+    field {
+      name: "legacy_closed_enum"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FIELD
+        targets: TARGET_TYPE_FILE
+        edition_defaults {
+          value: "true"
+          edition: EDITION_LEGACY
+        }
+        edition_defaults {
+          value: "false"
+          edition: EDITION_PROTO3
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+          edition_deprecated: EDITION_2023
+          deprecation_warning: "The legacy closed enum behavior in Java is deprecated and is scheduled to be removed in edition 2025.  See http://protobuf.dev/programming-guides/enum/#java for more information."
+        }
+      }
+      json_name: "legacyClosedEnum"
+    }
+    field {
+      name: "utf8_validation"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".pb.JavaFeatures.Utf8Validation"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FIELD
+        targets: TARGET_TYPE_FILE
+        edition_defaults {
+          value: "DEFAULT"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2023
+          edition_deprecated: EDITION_2024
+          deprecation_warning: "The Java-specific utf8 validation feature is deprecated and is scheduled to be removed in edition 2025.  Utf8 validation behavior should use the global cross-language utf8_validation feature."
+        }
+      }
+      json_name: "utf8Validation"
+    }
+    field {
+      name: "large_enum"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_ENUM
+        targets: TARGET_TYPE_FILE
+        edition_defaults {
+          value: "false"
+          edition: EDITION_LEGACY
+        }
+        feature_support {
+          edition_introduced: EDITION_2024
+        }
+      }
+      json_name: "largeEnum"
+    }
+    field {
+      name: "use_old_outer_classname_default"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FILE
+        edition_defaults {
+          value: "true"
+          edition: EDITION_LEGACY
+        }
+        edition_defaults {
+          value: "false"
+          edition: EDITION_2024
+        }
+        feature_support {
+          edition_introduced: EDITION_2024
+          edition_removed: EDITION_2024
+        }
+      }
+      json_name: "useOldOuterClassnameDefault"
+    }
+    field {
+      name: "nest_in_file_class"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".pb.JavaFeatures.NestInFileClassFeature.NestInFileClass"
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_MESSAGE
+        targets: TARGET_TYPE_ENUM
+        targets: TARGET_TYPE_SERVICE
+        edition_defaults {
+          value: "LEGACY"
+          edition: EDITION_LEGACY
+        }
+        edition_defaults {
+          value: "NO"
+          edition: EDITION_2024
+        }
+        feature_support {
+          edition_introduced: EDITION_2024
+        }
+      }
+      json_name: "nestInFileClass"
+    }
+    nested_type {
+      name: "NestInFileClassFeature"
+      enum_type {
+        name: "NestInFileClass"
+        value {
+          name: "NEST_IN_FILE_CLASS_UNKNOWN"
+          number: 0
+        }
+        value {
+          name: "NO"
+          number: 1
+        }
+        value {
+          name: "YES"
+          number: 2
+        }
+        value {
+          name: "LEGACY"
+          number: 3
+          options {
+            feature_support {
+              edition_introduced: EDITION_2024
+              edition_removed: EDITION_2024
+            }
+          }
+        }
+      }
+      reserved_range {
+        start: 1
+        end: 536870912
+      }
+    }
+    enum_type {
+      name: "Utf8Validation"
+      value {
+        name: "UTF8_VALIDATION_UNKNOWN"
+        number: 0
+      }
+      value {
+        name: "DEFAULT"
+        number: 1
+      }
+      value {
+        name: "VERIFY"
+        number: 2
+      }
+    }
+    reserved_range {
+      start: 6
+      end: 7
+    }
+  }
+  extension {
+    name: "java"
+    extendee: ".google.protobuf.FeatureSet"
+    number: 1001
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".pb.JavaFeatures"
+    json_name: "java"
+  }
+  options {
+    java_package: "com.google.protobuf"
+    java_outer_classname: "JavaFeaturesProto"
+  }
+}

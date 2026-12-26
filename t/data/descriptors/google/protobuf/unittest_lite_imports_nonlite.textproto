@@ -1,0 +1,27 @@
+file {
+  name: "google/protobuf/unittest_lite_imports_nonlite.proto"
+  package: "proto2_unittest"
+  dependency: "google/protobuf/unittest.proto"
+  message_type {
+    name: "TestLiteImportsNonlite"
+    field {
+      name: "message"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestAllTypes"
+      json_name: "message"
+    }
+    field {
+      name: "message_with_required"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestRequired"
+      json_name: "messageWithRequired"
+    }
+  }
+  options {
+    optimize_for: LITE_RUNTIME
+  }
+}

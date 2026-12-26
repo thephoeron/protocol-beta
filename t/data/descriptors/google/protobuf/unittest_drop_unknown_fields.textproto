@@ -1,0 +1,90 @@
+file {
+  name: "google/protobuf/unittest_drop_unknown_fields.proto"
+  package: "unittest_drop_unknown_fields"
+  message_type {
+    name: "Foo"
+    field {
+      name: "int32_value"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "int32Value"
+    }
+    field {
+      name: "enum_value"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".unittest_drop_unknown_fields.Foo.NestedEnum"
+      json_name: "enumValue"
+    }
+    enum_type {
+      name: "NestedEnum"
+      value {
+        name: "FOO"
+        number: 0
+      }
+      value {
+        name: "BAR"
+        number: 1
+      }
+      value {
+        name: "BAZ"
+        number: 2
+      }
+    }
+  }
+  message_type {
+    name: "FooWithExtraFields"
+    field {
+      name: "int32_value"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "int32Value"
+    }
+    field {
+      name: "enum_value"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".unittest_drop_unknown_fields.FooWithExtraFields.NestedEnum"
+      json_name: "enumValue"
+    }
+    field {
+      name: "extra_int32_value"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "extraInt32Value"
+    }
+    enum_type {
+      name: "NestedEnum"
+      value {
+        name: "FOO"
+        number: 0
+      }
+      value {
+        name: "BAR"
+        number: 1
+      }
+      value {
+        name: "BAZ"
+        number: 2
+      }
+      value {
+        name: "MOO"
+        number: 3
+      }
+    }
+  }
+  options {
+    objc_class_prefix: "DropUnknowns"
+    csharp_namespace: "Google.Protobuf.TestProtos"
+    features {
+      field_presence: IMPLICIT
+    }
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+}

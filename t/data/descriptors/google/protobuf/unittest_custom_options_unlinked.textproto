@@ -1,0 +1,34 @@
+file {
+  name: "google/protobuf/unittest_custom_options_unlinked.proto"
+  package: "proto2_unittest_unlinked"
+  dependency: "google/protobuf/descriptor.proto"
+  extension {
+    name: "file_opt1"
+    extendee: ".google.protobuf.FileOptions"
+    number: 7736975
+    label: LABEL_OPTIONAL
+    type: TYPE_UINT64
+    json_name: "fileOpt1"
+  }
+  extension {
+    name: "message_opt1"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 7739037
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    json_name: "messageOpt1"
+  }
+  extension {
+    name: "field_opt1"
+    extendee: ".google.protobuf.FieldOptions"
+    number: 7740937
+    label: LABEL_OPTIONAL
+    type: TYPE_FIXED64
+    json_name: "fieldOpt1"
+  }
+  options {
+    [proto2_unittest_unlinked.file_opt1]: 9876543210
+  }
+  syntax: "editions"
+  edition: EDITION_2024
+}

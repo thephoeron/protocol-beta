@@ -1,0 +1,8 @@
+file {
+  name: "google/protobuf/cpp_options.proto"
+  package: "pb"
+  dependency: "google/protobuf/cpp_file_options.proto"
+  public_dependency: 0
+  syntax: "editions"
+  edition: EDITION_2024
+}

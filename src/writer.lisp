@@ -1,0 +1,133 @@
+;;;; src/writer.lisp
+
+;;;; Copyright (c) 2026 the protocol-beta authors: Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer
+;;;; Released under the MIT License. See protocol-beta/LICENSE for more information.
+(in-package #:protocol-beta)
+
+;;; Writing the wire format, backwards.  A nested message is preceded by its
+;;; length, which is known only once the message is written.  An OCTET-WRITER
+;;; therefore fills its buffer from the end: the contents first, then their
+;;; length, then the tag.  Nothing is measured twice.
+
+(defstruct (octet-writer (:conc-name writer-) (:copier nil) (:predicate nil)
+                         (:constructor %make-octet-writer (max-size max-depth depth-left)))
+  "A buffer that is filled from its end towards its start."
+  (octets (make-array 256 :element-type 'octet) :type octets)
+  (start 256 :type index)
+  (max-size nil :type (or null (integer 0)) :read-only t)
+  (max-depth 0 :type (integer 0) :read-only t)
+  (depth-left 0 :type (integer 0))
+  (path '() :type list))
+
+(defmethod print-object ((writer octet-writer) stream)
+  "Show how much WRITER has written, and not the octets."
+  (print-unreadable-object (writer stream :type t)
+    (format stream "~D octets" (writer-size writer))))
+
+(defun make-octet-writer (&key max-size (max-depth +default-max-depth+))
+  "An empty writer that refuses to write more than MAX-SIZE octets, if given,
+or messages nested deeper than MAX-DEPTH."
+  (check-type max-size (or null (integer 0)))
+  (check-type max-depth (integer 0))
+  (%make-octet-writer max-size max-depth max-depth))
+
+(defun writer-size (writer)
+  "How many octets WRITER has written."
+  (- (length (writer-octets writer)) (writer-start writer)))
+
+(defun fail-writing (writer value reason)
+  "Signal an ENCODE-ERROR: VALUE can't be written, for REASON."
+  (error 'encode-error :value value :reason reason
+                       :path (reverse (writer-path writer))))
+
+(defun make-room (writer count)
+  "Move WRITER's start COUNT octets back, growing its buffer if it has to.
+Returns the new start."
+  (declare (type index count))
+  (let ((size (+ (writer-size writer) count)))
+    (when (and (writer-max-size writer) (> size (writer-max-size writer)))
+      (fail-writing writer size (format nil "the message is larger than the limit of ~D octets"
+                                        (writer-max-size writer))))
+    (when (> count (writer-start writer))
+      (let* ((old (writer-octets writer))
+             (capacity (max size (* 2 (length old))))
+             (new (make-array capacity :element-type 'octet))
+             (start (- capacity (writer-size writer))))
+        (replace new old :start1 start :start2 (writer-start writer))
+        (setf (writer-octets writer) new
+              (writer-start writer) start)))
+    (decf (writer-start writer) count)))
+
+(defun writer-result (writer)
+  "Everything WRITER has written, as a fresh vector."
+  (subseq (writer-octets writer) (writer-start writer)))
+
+(defun varint-size (value)
+  "How many octets VALUE, an (UNSIGNED-BYTE 64), takes as a varint."
+  (max 1 (ceiling (integer-length value) 7)))
+
+(defun write-varint (writer value)
+  "Write VALUE, an (UNSIGNED-BYTE 64), as a variable-length integer."
+  (declare (type (unsigned-byte 64) value))
+  (let* ((size (varint-size value))
+         (start (make-room writer size))
+         (octets (writer-octets writer)))
+    (dotimes (index size)
+      (setf (aref octets (+ start index))
+            (logior (ldb (byte 7 (* 7 index)) value)
+                    (if (= index (1- size)) 0 #x80))))))
+
+(defun write-tag (writer number wire-type)
+  "Write the tag of field NUMBER with WIRE-TYPE."
+  (write-varint writer (logior (ash number 3) wire-type)))
+
+(defun write-fixed (writer value size)
+  "Write VALUE, an unsigned integer, as SIZE little-endian octets."
+  (let* ((start (make-room writer size))
+         (octets (writer-octets writer)))
+    (dotimes (index size)
+      (setf (aref octets (+ start index)) (ldb (byte 8 (* 8 index)) value)))))
+
+(defun write-octets (writer octets)
+  "Write the vector OCTETS as it is."
+  (declare (type octets octets))
+  (let ((start (make-room writer (length octets))))
+    (replace (writer-octets writer) octets :start1 start)))
+
+(defun write-utf-8 (writer string)
+  "Write STRING as UTF-8.  Signals an ENCODE-ERROR if it holds a surrogate."
+  (declare (type string string))
+  (let ((surrogate (find-if #'surrogate-p string)))
+    (when surrogate
+      (fail-writing writer surrogate "a string holds half of a surrogate pair")))
+  (write-octets writer (encode-utf-8 string)))
+
+(defun call-with-length (writer function)
+  "Call FUNCTION, which writes to WRITER, then write how many octets it wrote."
+  (let ((before (writer-size writer)))
+    (funcall function writer)
+    (write-varint writer (- (writer-size writer) before))))
+
+(defun call-nested (writer function)
+  "Call FUNCTION, which writes to WRITER, one level deeper.  Signals an
+ENCODE-ERROR if that is too deep."
+  (when (zerop (writer-depth-left writer))
+    (fail-writing writer (writer-max-depth writer)
+                  "messages are nested deeper than the limit, or contain themselves"))
+  (decf (writer-depth-left writer))
+  (funcall function writer)
+  (incf (writer-depth-left writer)))
+
+(defun call-measured (writer function)
+  "Call FUNCTION one level deeper, then write how many octets it wrote."
+  (call-with-length writer (lambda (writer) (call-nested writer function))))
+
+;;; Integers to their unsigned forms
+
+(defun unsigned-64 (value)
+  "VALUE, a signed 64-bit integer, as its two's complement bits."
+  (ldb (byte 64 0) value))
+
+(defun zigzag-encode (value)
+  "VALUE, a signed 64-bit integer, in zigzag form."
+  (if (minusp value) (1- (* -2 value)) (* 2 value)))

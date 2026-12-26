@@ -1,0 +1,248 @@
+file {
+  name: "google/protobuf/unittest_redaction.proto"
+  package: "proto2_unittest"
+  dependency: "google/protobuf/any.proto"
+  dependency: "google/protobuf/descriptor.proto"
+  message_type {
+    name: "TestRedactedNestMessage"
+    field {
+      name: "foo"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "foo"
+    }
+  }
+  message_type {
+    name: "TestRepeatedRedactedNestMessage"
+    field {
+      name: "bar"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "bar"
+    }
+  }
+  message_type {
+    name: "TestMessageEnum"
+    field {
+      name: "redactable_enum"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto2_unittest.MetaAnnotatedEnum"
+      json_name: "redactableEnum"
+    }
+  }
+  message_type {
+    name: "TestNestedMessageEnum"
+    field {
+      name: "direct_enum"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto2_unittest.MetaAnnotatedEnum"
+      json_name: "directEnum"
+    }
+    field {
+      name: "nested_enum"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.TestMessageEnum"
+      json_name: "nestedEnum"
+    }
+    field {
+      name: "redacted_string"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        debug_redact: true
+      }
+      json_name: "redactedString"
+    }
+  }
+  message_type {
+    name: "TestRedactedMessage"
+    field {
+      name: "text_field"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        deprecated: true
+      }
+      json_name: "textField"
+    }
+    field {
+      name: "meta_annotated"
+      number: 8
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        [proto2_unittest.meta_annotated_enum]: TEST_REDACTABLE
+      }
+      json_name: "metaAnnotated"
+    }
+    field {
+      name: "repeated_meta_annotated"
+      number: 9
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        [proto2_unittest.repeated_meta_annotated_enum]: TEST_NO_REDACT
+        [proto2_unittest.repeated_meta_annotated_enum]: TEST_REDACTABLE
+      }
+      json_name: "repeatedMetaAnnotated"
+    }
+    field {
+      name: "unredacted_repeated_annotations"
+      number: 10
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        [proto2_unittest.repeated_meta_annotated_enum]: TEST_NO_REDACT
+        [proto2_unittest.repeated_meta_annotated_enum]: TEST_NO_REDACT_AGAIN
+      }
+      json_name: "unredactedRepeatedAnnotations"
+    }
+    field {
+      name: "unreported_non_meta_debug_redact_field"
+      number: 17
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        debug_redact: true
+      }
+      json_name: "unreportedNonMetaDebugRedactField"
+    }
+    field {
+      name: "any_field"
+      number: 18
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Any"
+      options {
+        debug_redact: true
+      }
+      json_name: "anyField"
+    }
+    field {
+      name: "redactable_false"
+      number: 19
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        [proto2_unittest.meta_annotated_enum]: TEST_REDACTABLE_FALSE
+      }
+      json_name: "redactableFalse"
+    }
+    field {
+      name: "test_direct_message_enum"
+      number: 22
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        [proto2_unittest.test_nested_message_enum] {
+          direct_enum: TEST_NO_REDACT
+          direct_enum: TEST_REDACTABLE
+        }
+      }
+      json_name: "testDirectMessageEnum"
+    }
+    field {
+      name: "test_nested_message_enum"
+      number: 23
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        [proto2_unittest.test_nested_message_enum] {
+          nested_enum {
+            redactable_enum: TEST_NO_REDACT
+            redactable_enum: TEST_REDACTABLE
+          }
+        }
+      }
+      json_name: "testNestedMessageEnum"
+    }
+    field {
+      name: "test_redacted_message_enum"
+      number: 24
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        [proto2_unittest.test_nested_message_enum] {
+          redacted_string: "redacted_but_doesnt_redact"
+        }
+      }
+      json_name: "testRedactedMessageEnum"
+    }
+  }
+  enum_type {
+    name: "MetaAnnotatedEnum"
+    value {
+      name: "TEST_NULL"
+      number: 0
+    }
+    value {
+      name: "TEST_REDACTABLE"
+      number: 1
+      options {
+        debug_redact: true
+      }
+    }
+    value {
+      name: "TEST_NO_REDACT"
+      number: 2
+    }
+    value {
+      name: "TEST_NO_REDACT_AGAIN"
+      number: 3
+    }
+    value {
+      name: "TEST_REDACTABLE_FALSE"
+      number: 4
+      options {
+        debug_redact: false
+      }
+    }
+  }
+  extension {
+    name: "meta_annotated_enum"
+    extendee: ".google.protobuf.FieldOptions"
+    number: 535801413
+    label: LABEL_OPTIONAL
+    type: TYPE_ENUM
+    type_name: ".proto2_unittest.MetaAnnotatedEnum"
+    json_name: "metaAnnotatedEnum"
+  }
+  extension {
+    name: "repeated_meta_annotated_enum"
+    extendee: ".google.protobuf.FieldOptions"
+    number: 535801414
+    label: LABEL_REPEATED
+    type: TYPE_ENUM
+    type_name: ".proto2_unittest.MetaAnnotatedEnum"
+    json_name: "repeatedMetaAnnotatedEnum"
+  }
+  extension {
+    name: "test_nested_message_enum"
+    extendee: ".google.protobuf.FieldOptions"
+    number: 535801415
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.TestNestedMessageEnum"
+    json_name: "testNestedMessageEnum"
+  }
+  options {
+    java_package: "com.google.protos"
+    java_outer_classname: "RedactionProto"
+    features {
+      repeated_field_encoding: EXPANDED
+      utf8_validation: NONE
+    }
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+}

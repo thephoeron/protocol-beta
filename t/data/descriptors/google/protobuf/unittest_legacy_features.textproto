@@ -1,0 +1,45 @@
+file {
+  name: "google/protobuf/unittest_legacy_features.proto"
+  package: "legacy_features_unittest"
+  message_type {
+    name: "TestEditionsMessage"
+    field {
+      name: "required_field"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "requiredField"
+    }
+    field {
+      name: "delimited_field"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".legacy_features_unittest.TestEditionsMessage"
+      options {
+        features {
+          message_encoding: DELIMITED
+        }
+      }
+      json_name: "delimitedField"
+    }
+    options {
+      features {
+        [pb.java] {
+          nest_in_file_class: YES
+        }
+      }
+    }
+  }
+  options {
+    java_outer_classname: "UnittestLegacyFeatures"
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+  option_dependency: "google/protobuf/java_features.proto"
+}

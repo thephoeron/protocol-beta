@@ -1,0 +1,36 @@
+file {
+  name: "google/protobuf/json_enumvalue_options.proto"
+  package: "pb.enumvalue"
+  dependency: "google/protobuf/descriptor.proto"
+  message_type {
+    name: "JsonEnumValueOptions"
+    field {
+      name: "string"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "string"
+    }
+    visibility: VISIBILITY_LOCAL
+  }
+  extension {
+    name: "json"
+    extendee: ".google.protobuf.EnumValueOptions"
+    number: 998
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".pb.enumvalue.JsonEnumValueOptions"
+    options {
+      feature_support {
+        edition_introduced: EDITION_2026
+      }
+    }
+    json_name: "json"
+  }
+  options {
+    java_package: "com.google.protobuf.util"
+    go_package: "google.golang.org/protobuf/types/jsonoptionspb"
+  }
+  syntax: "editions"
+  edition: EDITION_2024
+}

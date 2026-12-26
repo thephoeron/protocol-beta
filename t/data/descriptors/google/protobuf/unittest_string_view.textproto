@@ -1,0 +1,91 @@
+file {
+  name: "google/protobuf/unittest_string_view.proto"
+  package: "proto2_unittest"
+  message_type {
+    name: "TestStringView"
+    field {
+      name: "singular_string"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "singularString"
+    }
+    field {
+      name: "singular_bytes"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      json_name: "singularBytes"
+    }
+    field {
+      name: "implicit_presence"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        features {
+          field_presence: IMPLICIT
+        }
+      }
+      json_name: "implicitPresence"
+    }
+    field {
+      name: "repeated_string"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_STRING
+      json_name: "repeatedString"
+    }
+    field {
+      name: "repeated_bytes"
+      number: 4
+      label: LABEL_REPEATED
+      type: TYPE_BYTES
+      json_name: "repeatedBytes"
+    }
+  }
+  message_type {
+    name: "TestStringViewExtension"
+    extension_range {
+      start: 1
+      end: 536870912
+    }
+  }
+  extension {
+    name: "singular_string_view_extension"
+    extendee: ".proto2_unittest.TestStringViewExtension"
+    number: 1
+    label: LABEL_OPTIONAL
+    type: TYPE_STRING
+    json_name: "singularStringViewExtension"
+  }
+  extension {
+    name: "singular_bytes_view_extension"
+    extendee: ".proto2_unittest.TestStringViewExtension"
+    number: 2
+    label: LABEL_OPTIONAL
+    type: TYPE_BYTES
+    json_name: "singularBytesViewExtension"
+  }
+  extension {
+    name: "repeated_string_view_extension"
+    extendee: ".proto2_unittest.TestStringViewExtension"
+    number: 3
+    label: LABEL_REPEATED
+    type: TYPE_STRING
+    json_name: "repeatedStringViewExtension"
+  }
+  extension {
+    name: "repeated_bytes_view_extension"
+    extendee: ".proto2_unittest.TestStringViewExtension"
+    number: 4
+    label: LABEL_REPEATED
+    type: TYPE_BYTES
+    json_name: "repeatedBytesViewExtension"
+  }
+  options {
+    optimize_for: SPEED
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+}

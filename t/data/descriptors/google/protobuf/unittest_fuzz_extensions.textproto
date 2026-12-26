@@ -1,0 +1,1429 @@
+file {
+  name: "google/protobuf/unittest_fuzz_extensions.proto"
+  package: "fuzz_unittest"
+  dependency: "google/protobuf/cpp_features.proto"
+  dependency: "google/protobuf/unittest_import.proto"
+  message_type {
+    name: "FuzzMostTypes"
+    field {
+      name: "optional_int32"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "optionalInt32"
+    }
+    field {
+      name: "optional_int64"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT64
+      json_name: "optionalInt64"
+    }
+    field {
+      name: "optional_uint32"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT32
+      json_name: "optionalUint32"
+    }
+    field {
+      name: "optional_uint64"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT64
+      json_name: "optionalUint64"
+    }
+    field {
+      name: "optional_sint32"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT32
+      json_name: "optionalSint32"
+    }
+    field {
+      name: "optional_sint64"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT64
+      json_name: "optionalSint64"
+    }
+    field {
+      name: "optional_fixed32"
+      number: 7
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED32
+      json_name: "optionalFixed32"
+    }
+    field {
+      name: "optional_fixed64"
+      number: 8
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED64
+      json_name: "optionalFixed64"
+    }
+    field {
+      name: "optional_sfixed32"
+      number: 9
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED32
+      json_name: "optionalSfixed32"
+    }
+    field {
+      name: "optional_sfixed64"
+      number: 10
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED64
+      json_name: "optionalSfixed64"
+    }
+    field {
+      name: "optional_float"
+      number: 11
+      label: LABEL_OPTIONAL
+      type: TYPE_FLOAT
+      json_name: "optionalFloat"
+    }
+    field {
+      name: "optional_double"
+      number: 12
+      label: LABEL_OPTIONAL
+      type: TYPE_DOUBLE
+      json_name: "optionalDouble"
+    }
+    field {
+      name: "optional_bool"
+      number: 13
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      json_name: "optionalBool"
+    }
+    field {
+      name: "optional_string"
+      number: 14
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "optionalString"
+    }
+    field {
+      name: "optional_bytes"
+      number: 15
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      json_name: "optionalBytes"
+    }
+    field {
+      name: "optionalgroup"
+      number: 16
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".fuzz_unittest.FuzzMostTypes.OptionalGroup"
+      options {
+        features {
+          message_encoding: DELIMITED
+        }
+      }
+      json_name: "optionalgroup"
+    }
+    field {
+      name: "optional_nested_message"
+      number: 18
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".fuzz_unittest.FuzzMostTypes.NestedMessage"
+      json_name: "optionalNestedMessage"
+    }
+    field {
+      name: "optional_foreign_message"
+      number: 19
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".fuzz_unittest.ForeignMessage"
+      json_name: "optionalForeignMessage"
+    }
+    field {
+      name: "optional_import_message"
+      number: 20
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest_import.ImportMessage"
+      json_name: "optionalImportMessage"
+    }
+    field {
+      name: "optional_nested_enum"
+      number: 21
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".fuzz_unittest.FuzzMostTypes.NestedEnum"
+      json_name: "optionalNestedEnum"
+    }
+    field {
+      name: "optional_foreign_enum"
+      number: 22
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".fuzz_unittest.ForeignEnum"
+      json_name: "optionalForeignEnum"
+    }
+    field {
+      name: "optional_import_enum"
+      number: 23
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".proto2_unittest_import.ImportEnum"
+      json_name: "optionalImportEnum"
+    }
+    field {
+      name: "optional_cord"
+      number: 25
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        features {
+          [pb.cpp] {
+            string_type: CORD
+          }
+        }
+      }
+      json_name: "optionalCord"
+    }
+    field {
+      name: "optional_bytes_cord"
+      number: 86
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      options {
+        features {
+          [pb.cpp] {
+            string_type: CORD
+          }
+        }
+      }
+      json_name: "optionalBytesCord"
+    }
+    field {
+      name: "optional_public_import_message"
+      number: 26
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest_import.PublicImportMessage"
+      json_name: "optionalPublicImportMessage"
+    }
+    field {
+      name: "optional_lazy_message"
+      number: 27
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".fuzz_unittest.FuzzMostTypes.NestedMessage"
+      options {
+        lazy: true
+      }
+      json_name: "optionalLazyMessage"
+    }
+    field {
+      name: "repeated_int32"
+      number: 31
+      label: LABEL_REPEATED
+      type: TYPE_INT32
+      json_name: "repeatedInt32"
+    }
+    field {
+      name: "repeated_int64"
+      number: 32
+      label: LABEL_REPEATED
+      type: TYPE_INT64
+      json_name: "repeatedInt64"
+    }
+    field {
+      name: "repeated_uint32"
+      number: 33
+      label: LABEL_REPEATED
+      type: TYPE_UINT32
+      json_name: "repeatedUint32"
+    }
+    field {
+      name: "repeated_uint64"
+      number: 34
+      label: LABEL_REPEATED
+      type: TYPE_UINT64
+      json_name: "repeatedUint64"
+    }
+    field {
+      name: "repeated_sint32"
+      number: 35
+      label: LABEL_REPEATED
+      type: TYPE_SINT32
+      json_name: "repeatedSint32"
+    }
+    field {
+      name: "repeated_sint64"
+      number: 36
+      label: LABEL_REPEATED
+      type: TYPE_SINT64
+      json_name: "repeatedSint64"
+    }
+    field {
+      name: "repeated_fixed32"
+      number: 37
+      label: LABEL_REPEATED
+      type: TYPE_FIXED32
+      json_name: "repeatedFixed32"
+    }
+    field {
+      name: "repeated_fixed64"
+      number: 38
+      label: LABEL_REPEATED
+      type: TYPE_FIXED64
+      json_name: "repeatedFixed64"
+    }
+    field {
+      name: "repeated_sfixed32"
+      number: 39
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED32
+      json_name: "repeatedSfixed32"
+    }
+    field {
+      name: "repeated_sfixed64"
+      number: 40
+      label: LABEL_REPEATED
+      type: TYPE_SFIXED64
+      json_name: "repeatedSfixed64"
+    }
+    field {
+      name: "repeated_float"
+      number: 41
+      label: LABEL_REPEATED
+      type: TYPE_FLOAT
+      json_name: "repeatedFloat"
+    }
+    field {
+      name: "repeated_double"
+      number: 42
+      label: LABEL_REPEATED
+      type: TYPE_DOUBLE
+      json_name: "repeatedDouble"
+    }
+    field {
+      name: "repeated_bool"
+      number: 43
+      label: LABEL_REPEATED
+      type: TYPE_BOOL
+      json_name: "repeatedBool"
+    }
+    field {
+      name: "repeated_string"
+      number: 44
+      label: LABEL_REPEATED
+      type: TYPE_STRING
+      json_name: "repeatedString"
+    }
+    field {
+      name: "repeated_bytes"
+      number: 45
+      label: LABEL_REPEATED
+      type: TYPE_BYTES
+      json_name: "repeatedBytes"
+    }
+    field {
+      name: "repeatedgroup"
+      number: 46
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".fuzz_unittest.FuzzMostTypes.RepeatedGroup"
+      options {
+        features {
+          message_encoding: DELIMITED
+        }
+      }
+      json_name: "repeatedgroup"
+    }
+    field {
+      name: "repeated_nested_message"
+      number: 48
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".fuzz_unittest.FuzzMostTypes.NestedMessage"
+      json_name: "repeatedNestedMessage"
+    }
+    field {
+      name: "repeated_foreign_message"
+      number: 49
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".fuzz_unittest.ForeignMessage"
+      json_name: "repeatedForeignMessage"
+    }
+    field {
+      name: "repeated_import_message"
+      number: 50
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest_import.ImportMessage"
+      json_name: "repeatedImportMessage"
+    }
+    field {
+      name: "repeated_nested_enum"
+      number: 51
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".fuzz_unittest.FuzzMostTypes.NestedEnum"
+      json_name: "repeatedNestedEnum"
+    }
+    field {
+      name: "repeated_foreign_enum"
+      number: 52
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".fuzz_unittest.ForeignEnum"
+      json_name: "repeatedForeignEnum"
+    }
+    field {
+      name: "repeated_import_enum"
+      number: 53
+      label: LABEL_REPEATED
+      type: TYPE_ENUM
+      type_name: ".proto2_unittest_import.ImportEnum"
+      json_name: "repeatedImportEnum"
+    }
+    field {
+      name: "repeated_cord"
+      number: 55
+      label: LABEL_REPEATED
+      type: TYPE_STRING
+      options {
+        features {
+          [pb.cpp] {
+            string_type: CORD
+          }
+        }
+      }
+      json_name: "repeatedCord"
+    }
+    field {
+      name: "default_int32"
+      number: 61
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      default_value: "41"
+      json_name: "defaultInt32"
+    }
+    field {
+      name: "default_int64"
+      number: 62
+      label: LABEL_OPTIONAL
+      type: TYPE_INT64
+      default_value: "42"
+      json_name: "defaultInt64"
+    }
+    field {
+      name: "default_uint32"
+      number: 63
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT32
+      default_value: "43"
+      json_name: "defaultUint32"
+    }
+    field {
+      name: "default_uint64"
+      number: 64
+      label: LABEL_OPTIONAL
+      type: TYPE_UINT64
+      default_value: "44"
+      json_name: "defaultUint64"
+    }
+    field {
+      name: "default_sint32"
+      number: 65
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT32
+      default_value: "-45"
+      json_name: "defaultSint32"
+    }
+    field {
+      name: "default_sint64"
+      number: 66
+      label: LABEL_OPTIONAL
+      type: TYPE_SINT64
+      default_value: "46"
+      json_name: "defaultSint64"
+    }
+    field {
+      name: "default_fixed32"
+      number: 67
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED32
+      default_value: "47"
+      json_name: "defaultFixed32"
+    }
+    field {
+      name: "default_fixed64"
+      number: 68
+      label: LABEL_OPTIONAL
+      type: TYPE_FIXED64
+      default_value: "48"
+      json_name: "defaultFixed64"
+    }
+    field {
+      name: "default_sfixed32"
+      number: 69
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED32
+      default_value: "49"
+      json_name: "defaultSfixed32"
+    }
+    field {
+      name: "default_sfixed64"
+      number: 70
+      label: LABEL_OPTIONAL
+      type: TYPE_SFIXED64
+      default_value: "-50"
+      json_name: "defaultSfixed64"
+    }
+    field {
+      name: "default_float"
+      number: 71
+      label: LABEL_OPTIONAL
+      type: TYPE_FLOAT
+      default_value: "51.5"
+      json_name: "defaultFloat"
+    }
+    field {
+      name: "default_double"
+      number: 72
+      label: LABEL_OPTIONAL
+      type: TYPE_DOUBLE
+      default_value: "52000"
+      json_name: "defaultDouble"
+    }
+    field {
+      name: "default_bool"
+      number: 73
+      label: LABEL_OPTIONAL
+      type: TYPE_BOOL
+      default_value: "true"
+      json_name: "defaultBool"
+    }
+    field {
+      name: "default_string"
+      number: 74
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      default_value: "hello"
+      json_name: "defaultString"
+    }
+    field {
+      name: "default_bytes"
+      number: 75
+      label: LABEL_OPTIONAL
+      type: TYPE_BYTES
+      default_value: "world"
+      json_name: "defaultBytes"
+    }
+    field {
+      name: "default_nested_enum"
+      number: 81
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".fuzz_unittest.FuzzMostTypes.NestedEnum"
+      default_value: "BAR"
+      json_name: "defaultNestedEnum"
+    }
+    field {
+      name: "default_foreign_enum"
+      number: 82
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".fuzz_unittest.ForeignEnum"
+      default_value: "FOREIGN_BAR"
+      json_name: "defaultForeignEnum"
+    }
+    field {
+      name: "default_import_enum"
+      number: 83
+      label: LABEL_OPTIONAL
+      type: TYPE_ENUM
+      type_name: ".proto2_unittest_import.ImportEnum"
+      default_value: "IMPORT_BAR"
+      json_name: "defaultImportEnum"
+    }
+    field {
+      name: "default_cord"
+      number: 85
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      default_value: "123"
+      options {
+        features {
+          [pb.cpp] {
+            string_type: CORD
+          }
+        }
+      }
+      json_name: "defaultCord"
+    }
+    field {
+      name: "optional_utf8_string"
+      number: 90
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        features {
+          utf8_validation: VERIFY
+        }
+      }
+      json_name: "optionalUtf8String"
+    }
+    field {
+      name: "repeated_utf8_string"
+      number: 91
+      label: LABEL_REPEATED
+      type: TYPE_STRING
+      options {
+        features {
+          utf8_validation: VERIFY
+        }
+      }
+      json_name: "repeatedUtf8String"
+    }
+    field {
+      name: "single"
+      number: 1000
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".fuzz_unittest.TestRequired"
+      json_name: "single"
+    }
+    field {
+      name: "multi"
+      number: 1001
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".fuzz_unittest.TestRequired"
+      json_name: "multi"
+    }
+    field {
+      name: "test"
+      number: 1002
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      default_value: "test"
+      json_name: "test"
+    }
+    field {
+      name: "nested_string"
+      number: 1003
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "nestedString"
+    }
+    nested_type {
+      name: "NestedMessage"
+      field {
+        name: "bb"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "bb"
+      }
+    }
+    nested_type {
+      name: "OptionalGroup"
+      field {
+        name: "a"
+        number: 17
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "a"
+      }
+    }
+    nested_type {
+      name: "RepeatedGroup"
+      field {
+        name: "a"
+        number: 47
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "a"
+      }
+    }
+    enum_type {
+      name: "NestedEnum"
+      value {
+        name: "FOO"
+        number: 1
+      }
+      value {
+        name: "BAR"
+        number: 2
+      }
+      value {
+        name: "BAZ"
+        number: 3
+      }
+      value {
+        name: "NEG"
+        number: -1
+      }
+    }
+  }
+  message_type {
+    name: "ForeignMessage"
+    field {
+      name: "c"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "c"
+    }
+    field {
+      name: "d"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "d"
+    }
+  }
+  message_type {
+    name: "FuzzMostExtensions"
+    extension_range {
+      start: 1
+      end: 536870912
+    }
+  }
+  message_type {
+    name: "TestRequired"
+    field {
+      name: "a"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        features {
+          field_presence: LEGACY_REQUIRED
+        }
+      }
+      json_name: "a"
+    }
+    extension {
+      name: "single"
+      extendee: ".fuzz_unittest.FuzzMostExtensions"
+      number: 1000
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".fuzz_unittest.TestRequired"
+      json_name: "single"
+    }
+    extension {
+      name: "multi"
+      extendee: ".fuzz_unittest.FuzzMostExtensions"
+      number: 1001
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".fuzz_unittest.TestRequired"
+      json_name: "multi"
+    }
+  }
+  message_type {
+    name: "OptionalGroupExtension"
+    field {
+      name: "a"
+      number: 17
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "a"
+    }
+  }
+  message_type {
+    name: "RepeatedGroupExtension"
+    field {
+      name: "a"
+      number: 47
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "a"
+    }
+  }
+  message_type {
+    name: "TestNestedExtension"
+    nested_type {
+      name: "OptionalGroupExtension"
+      field {
+        name: "a"
+        number: 17
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "a"
+      }
+    }
+    extension {
+      name: "test"
+      extendee: ".fuzz_unittest.FuzzMostExtensions"
+      number: 1002
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      default_value: "test"
+      json_name: "test"
+    }
+    extension {
+      name: "nested_string_extension"
+      extendee: ".fuzz_unittest.FuzzMostExtensions"
+      number: 1003
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      json_name: "nestedStringExtension"
+    }
+  }
+  enum_type {
+    name: "ForeignEnum"
+    value {
+      name: "FOREIGN_FOO"
+      number: 4
+    }
+    value {
+      name: "FOREIGN_BAR"
+      number: 5
+    }
+    value {
+      name: "FOREIGN_BAZ"
+      number: 6
+    }
+    value {
+      name: "FOREIGN_BAX"
+      number: 32
+    }
+    value {
+      name: "FOREIGN_LARGE"
+      number: 123456
+    }
+  }
+  extension {
+    name: "optional_int32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 1
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    json_name: "optionalInt32Extension"
+  }
+  extension {
+    name: "optional_int64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 2
+    label: LABEL_OPTIONAL
+    type: TYPE_INT64
+    json_name: "optionalInt64Extension"
+  }
+  extension {
+    name: "optional_uint32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 3
+    label: LABEL_OPTIONAL
+    type: TYPE_UINT32
+    json_name: "optionalUint32Extension"
+  }
+  extension {
+    name: "optional_uint64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 4
+    label: LABEL_OPTIONAL
+    type: TYPE_UINT64
+    json_name: "optionalUint64Extension"
+  }
+  extension {
+    name: "optional_sint32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 5
+    label: LABEL_OPTIONAL
+    type: TYPE_SINT32
+    json_name: "optionalSint32Extension"
+  }
+  extension {
+    name: "optional_sint64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 6
+    label: LABEL_OPTIONAL
+    type: TYPE_SINT64
+    json_name: "optionalSint64Extension"
+  }
+  extension {
+    name: "optional_fixed32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 7
+    label: LABEL_OPTIONAL
+    type: TYPE_FIXED32
+    json_name: "optionalFixed32Extension"
+  }
+  extension {
+    name: "optional_fixed64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 8
+    label: LABEL_OPTIONAL
+    type: TYPE_FIXED64
+    json_name: "optionalFixed64Extension"
+  }
+  extension {
+    name: "optional_sfixed32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 9
+    label: LABEL_OPTIONAL
+    type: TYPE_SFIXED32
+    json_name: "optionalSfixed32Extension"
+  }
+  extension {
+    name: "optional_sfixed64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 10
+    label: LABEL_OPTIONAL
+    type: TYPE_SFIXED64
+    json_name: "optionalSfixed64Extension"
+  }
+  extension {
+    name: "optional_float_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 11
+    label: LABEL_OPTIONAL
+    type: TYPE_FLOAT
+    json_name: "optionalFloatExtension"
+  }
+  extension {
+    name: "optional_double_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 12
+    label: LABEL_OPTIONAL
+    type: TYPE_DOUBLE
+    json_name: "optionalDoubleExtension"
+  }
+  extension {
+    name: "optional_bool_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 13
+    label: LABEL_OPTIONAL
+    type: TYPE_BOOL
+    json_name: "optionalBoolExtension"
+  }
+  extension {
+    name: "optional_string_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 14
+    label: LABEL_OPTIONAL
+    type: TYPE_STRING
+    json_name: "optionalStringExtension"
+  }
+  extension {
+    name: "optional_bytes_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 15
+    label: LABEL_OPTIONAL
+    type: TYPE_BYTES
+    json_name: "optionalBytesExtension"
+  }
+  extension {
+    name: "optional_group_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 16
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".fuzz_unittest.OptionalGroupExtension"
+    options {
+      features {
+        message_encoding: DELIMITED
+      }
+    }
+    json_name: "optionalGroupExtension"
+  }
+  extension {
+    name: "optional_nested_message_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 18
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".fuzz_unittest.FuzzMostTypes.NestedMessage"
+    json_name: "optionalNestedMessageExtension"
+  }
+  extension {
+    name: "optional_foreign_message_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 19
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".fuzz_unittest.ForeignMessage"
+    json_name: "optionalForeignMessageExtension"
+  }
+  extension {
+    name: "optional_import_message_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 20
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest_import.ImportMessage"
+    json_name: "optionalImportMessageExtension"
+  }
+  extension {
+    name: "optional_nested_enum_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 21
+    label: LABEL_OPTIONAL
+    type: TYPE_ENUM
+    type_name: ".fuzz_unittest.FuzzMostTypes.NestedEnum"
+    json_name: "optionalNestedEnumExtension"
+  }
+  extension {
+    name: "optional_foreign_enum_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 22
+    label: LABEL_OPTIONAL
+    type: TYPE_ENUM
+    type_name: ".fuzz_unittest.ForeignEnum"
+    json_name: "optionalForeignEnumExtension"
+  }
+  extension {
+    name: "optional_import_enum_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 23
+    label: LABEL_OPTIONAL
+    type: TYPE_ENUM
+    type_name: ".proto2_unittest_import.ImportEnum"
+    json_name: "optionalImportEnumExtension"
+  }
+  extension {
+    name: "optional_cord_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 25
+    label: LABEL_OPTIONAL
+    type: TYPE_STRING
+    json_name: "optionalCordExtension"
+  }
+  extension {
+    name: "optional_bytes_cord_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 86
+    label: LABEL_OPTIONAL
+    type: TYPE_BYTES
+    json_name: "optionalBytesCordExtension"
+  }
+  extension {
+    name: "optional_public_import_message_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 26
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest_import.PublicImportMessage"
+    json_name: "optionalPublicImportMessageExtension"
+  }
+  extension {
+    name: "optional_lazy_message_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 27
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".fuzz_unittest.FuzzMostTypes.NestedMessage"
+    options {
+      lazy: true
+    }
+    json_name: "optionalLazyMessageExtension"
+  }
+  extension {
+    name: "repeated_int32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 31
+    label: LABEL_REPEATED
+    type: TYPE_INT32
+    json_name: "repeatedInt32Extension"
+  }
+  extension {
+    name: "repeated_int64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 32
+    label: LABEL_REPEATED
+    type: TYPE_INT64
+    json_name: "repeatedInt64Extension"
+  }
+  extension {
+    name: "repeated_uint32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 33
+    label: LABEL_REPEATED
+    type: TYPE_UINT32
+    json_name: "repeatedUint32Extension"
+  }
+  extension {
+    name: "repeated_uint64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 34
+    label: LABEL_REPEATED
+    type: TYPE_UINT64
+    json_name: "repeatedUint64Extension"
+  }
+  extension {
+    name: "repeated_sint32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 35
+    label: LABEL_REPEATED
+    type: TYPE_SINT32
+    json_name: "repeatedSint32Extension"
+  }
+  extension {
+    name: "repeated_sint64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 36
+    label: LABEL_REPEATED
+    type: TYPE_SINT64
+    json_name: "repeatedSint64Extension"
+  }
+  extension {
+    name: "repeated_fixed32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 37
+    label: LABEL_REPEATED
+    type: TYPE_FIXED32
+    json_name: "repeatedFixed32Extension"
+  }
+  extension {
+    name: "repeated_fixed64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 38
+    label: LABEL_REPEATED
+    type: TYPE_FIXED64
+    json_name: "repeatedFixed64Extension"
+  }
+  extension {
+    name: "repeated_sfixed32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 39
+    label: LABEL_REPEATED
+    type: TYPE_SFIXED32
+    json_name: "repeatedSfixed32Extension"
+  }
+  extension {
+    name: "repeated_sfixed64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 40
+    label: LABEL_REPEATED
+    type: TYPE_SFIXED64
+    json_name: "repeatedSfixed64Extension"
+  }
+  extension {
+    name: "repeated_float_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 41
+    label: LABEL_REPEATED
+    type: TYPE_FLOAT
+    json_name: "repeatedFloatExtension"
+  }
+  extension {
+    name: "repeated_double_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 42
+    label: LABEL_REPEATED
+    type: TYPE_DOUBLE
+    json_name: "repeatedDoubleExtension"
+  }
+  extension {
+    name: "repeated_bool_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 43
+    label: LABEL_REPEATED
+    type: TYPE_BOOL
+    json_name: "repeatedBoolExtension"
+  }
+  extension {
+    name: "repeated_string_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 44
+    label: LABEL_REPEATED
+    type: TYPE_STRING
+    json_name: "repeatedStringExtension"
+  }
+  extension {
+    name: "repeated_bytes_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 45
+    label: LABEL_REPEATED
+    type: TYPE_BYTES
+    json_name: "repeatedBytesExtension"
+  }
+  extension {
+    name: "repeated_group_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 46
+    label: LABEL_REPEATED
+    type: TYPE_MESSAGE
+    type_name: ".fuzz_unittest.RepeatedGroupExtension"
+    options {
+      features {
+        message_encoding: DELIMITED
+      }
+    }
+    json_name: "repeatedGroupExtension"
+  }
+  extension {
+    name: "repeated_nested_message_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 48
+    label: LABEL_REPEATED
+    type: TYPE_MESSAGE
+    type_name: ".fuzz_unittest.FuzzMostTypes.NestedMessage"
+    json_name: "repeatedNestedMessageExtension"
+  }
+  extension {
+    name: "repeated_foreign_message_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 49
+    label: LABEL_REPEATED
+    type: TYPE_MESSAGE
+    type_name: ".fuzz_unittest.ForeignMessage"
+    json_name: "repeatedForeignMessageExtension"
+  }
+  extension {
+    name: "repeated_import_message_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 50
+    label: LABEL_REPEATED
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest_import.ImportMessage"
+    json_name: "repeatedImportMessageExtension"
+  }
+  extension {
+    name: "repeated_nested_enum_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 51
+    label: LABEL_REPEATED
+    type: TYPE_ENUM
+    type_name: ".fuzz_unittest.FuzzMostTypes.NestedEnum"
+    json_name: "repeatedNestedEnumExtension"
+  }
+  extension {
+    name: "repeated_foreign_enum_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 52
+    label: LABEL_REPEATED
+    type: TYPE_ENUM
+    type_name: ".fuzz_unittest.ForeignEnum"
+    json_name: "repeatedForeignEnumExtension"
+  }
+  extension {
+    name: "repeated_import_enum_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 53
+    label: LABEL_REPEATED
+    type: TYPE_ENUM
+    type_name: ".proto2_unittest_import.ImportEnum"
+    json_name: "repeatedImportEnumExtension"
+  }
+  extension {
+    name: "repeated_cord_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 55
+    label: LABEL_REPEATED
+    type: TYPE_STRING
+    json_name: "repeatedCordExtension"
+  }
+  extension {
+    name: "default_int32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 61
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    default_value: "41"
+    json_name: "defaultInt32Extension"
+  }
+  extension {
+    name: "default_int64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 62
+    label: LABEL_OPTIONAL
+    type: TYPE_INT64
+    default_value: "42"
+    json_name: "defaultInt64Extension"
+  }
+  extension {
+    name: "default_uint32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 63
+    label: LABEL_OPTIONAL
+    type: TYPE_UINT32
+    default_value: "43"
+    json_name: "defaultUint32Extension"
+  }
+  extension {
+    name: "default_uint64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 64
+    label: LABEL_OPTIONAL
+    type: TYPE_UINT64
+    default_value: "44"
+    json_name: "defaultUint64Extension"
+  }
+  extension {
+    name: "default_sint32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 65
+    label: LABEL_OPTIONAL
+    type: TYPE_SINT32
+    default_value: "-45"
+    json_name: "defaultSint32Extension"
+  }
+  extension {
+    name: "default_sint64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 66
+    label: LABEL_OPTIONAL
+    type: TYPE_SINT64
+    default_value: "46"
+    json_name: "defaultSint64Extension"
+  }
+  extension {
+    name: "default_fixed32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 67
+    label: LABEL_OPTIONAL
+    type: TYPE_FIXED32
+    default_value: "47"
+    json_name: "defaultFixed32Extension"
+  }
+  extension {
+    name: "default_fixed64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 68
+    label: LABEL_OPTIONAL
+    type: TYPE_FIXED64
+    default_value: "48"
+    json_name: "defaultFixed64Extension"
+  }
+  extension {
+    name: "default_sfixed32_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 69
+    label: LABEL_OPTIONAL
+    type: TYPE_SFIXED32
+    default_value: "49"
+    json_name: "defaultSfixed32Extension"
+  }
+  extension {
+    name: "default_sfixed64_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 70
+    label: LABEL_OPTIONAL
+    type: TYPE_SFIXED64
+    default_value: "-50"
+    json_name: "defaultSfixed64Extension"
+  }
+  extension {
+    name: "default_float_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 71
+    label: LABEL_OPTIONAL
+    type: TYPE_FLOAT
+    default_value: "51.5"
+    json_name: "defaultFloatExtension"
+  }
+  extension {
+    name: "default_double_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 72
+    label: LABEL_OPTIONAL
+    type: TYPE_DOUBLE
+    default_value: "52000"
+    json_name: "defaultDoubleExtension"
+  }
+  extension {
+    name: "default_bool_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 73
+    label: LABEL_OPTIONAL
+    type: TYPE_BOOL
+    default_value: "true"
+    json_name: "defaultBoolExtension"
+  }
+  extension {
+    name: "default_string_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 74
+    label: LABEL_OPTIONAL
+    type: TYPE_STRING
+    default_value: "hello"
+    json_name: "defaultStringExtension"
+  }
+  extension {
+    name: "default_bytes_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 75
+    label: LABEL_OPTIONAL
+    type: TYPE_BYTES
+    default_value: "world"
+    json_name: "defaultBytesExtension"
+  }
+  extension {
+    name: "default_nested_enum_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 81
+    label: LABEL_OPTIONAL
+    type: TYPE_ENUM
+    type_name: ".fuzz_unittest.FuzzMostTypes.NestedEnum"
+    default_value: "BAR"
+    json_name: "defaultNestedEnumExtension"
+  }
+  extension {
+    name: "default_foreign_enum_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 82
+    label: LABEL_OPTIONAL
+    type: TYPE_ENUM
+    type_name: ".fuzz_unittest.ForeignEnum"
+    default_value: "FOREIGN_BAR"
+    json_name: "defaultForeignEnumExtension"
+  }
+  extension {
+    name: "default_import_enum_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 83
+    label: LABEL_OPTIONAL
+    type: TYPE_ENUM
+    type_name: ".proto2_unittest_import.ImportEnum"
+    default_value: "IMPORT_BAR"
+    json_name: "defaultImportEnumExtension"
+  }
+  extension {
+    name: "default_cord_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 85
+    label: LABEL_OPTIONAL
+    type: TYPE_STRING
+    default_value: "123"
+    json_name: "defaultCordExtension"
+  }
+  extension {
+    name: "optional_utf8_string_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 90
+    label: LABEL_OPTIONAL
+    type: TYPE_STRING
+    options {
+      features {
+        utf8_validation: VERIFY
+      }
+    }
+    json_name: "optionalUtf8StringExtension"
+  }
+  extension {
+    name: "repeated_utf8_string_extension"
+    extendee: ".fuzz_unittest.FuzzMostExtensions"
+    number: 91
+    label: LABEL_REPEATED
+    type: TYPE_STRING
+    options {
+      features {
+        utf8_validation: VERIFY
+      }
+    }
+    json_name: "repeatedUtf8StringExtension"
+  }
+  options {
+    optimize_for: SPEED
+    features {
+      enum_type: CLOSED
+      repeated_field_encoding: EXPANDED
+      utf8_validation: NONE
+    }
+  }
+  syntax: "editions"
+  edition: EDITION_2024
+}

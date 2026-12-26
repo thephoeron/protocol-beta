@@ -1,0 +1,1015 @@
+file {
+  name: "google/protobuf/unittest_well_known_types.proto"
+  package: "proto2_unittest"
+  dependency: "google/protobuf/any.proto"
+  dependency: "google/protobuf/api.proto"
+  dependency: "google/protobuf/duration.proto"
+  dependency: "google/protobuf/empty.proto"
+  dependency: "google/protobuf/field_mask.proto"
+  dependency: "google/protobuf/source_context.proto"
+  dependency: "google/protobuf/struct.proto"
+  dependency: "google/protobuf/timestamp.proto"
+  dependency: "google/protobuf/type.proto"
+  dependency: "google/protobuf/wrappers.proto"
+  message_type {
+    name: "TestWellKnownTypes"
+    field {
+      name: "any_field"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Any"
+      json_name: "anyField"
+    }
+    field {
+      name: "api_field"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Api"
+      json_name: "apiField"
+    }
+    field {
+      name: "duration_field"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Duration"
+      json_name: "durationField"
+    }
+    field {
+      name: "empty_field"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Empty"
+      json_name: "emptyField"
+    }
+    field {
+      name: "field_mask_field"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.FieldMask"
+      json_name: "fieldMaskField"
+    }
+    field {
+      name: "source_context_field"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.SourceContext"
+      json_name: "sourceContextField"
+    }
+    field {
+      name: "struct_field"
+      number: 7
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Struct"
+      json_name: "structField"
+    }
+    field {
+      name: "timestamp_field"
+      number: 8
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Timestamp"
+      json_name: "timestampField"
+    }
+    field {
+      name: "type_field"
+      number: 9
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Type"
+      json_name: "typeField"
+    }
+    field {
+      name: "double_field"
+      number: 10
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.DoubleValue"
+      json_name: "doubleField"
+    }
+    field {
+      name: "float_field"
+      number: 11
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.FloatValue"
+      json_name: "floatField"
+    }
+    field {
+      name: "int64_field"
+      number: 12
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Int64Value"
+      json_name: "int64Field"
+    }
+    field {
+      name: "uint64_field"
+      number: 13
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.UInt64Value"
+      json_name: "uint64Field"
+    }
+    field {
+      name: "int32_field"
+      number: 14
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Int32Value"
+      json_name: "int32Field"
+    }
+    field {
+      name: "uint32_field"
+      number: 15
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.UInt32Value"
+      json_name: "uint32Field"
+    }
+    field {
+      name: "bool_field"
+      number: 16
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.BoolValue"
+      json_name: "boolField"
+    }
+    field {
+      name: "string_field"
+      number: 17
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.StringValue"
+      json_name: "stringField"
+    }
+    field {
+      name: "bytes_field"
+      number: 18
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.BytesValue"
+      json_name: "bytesField"
+    }
+    field {
+      name: "value_field"
+      number: 19
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Value"
+      json_name: "valueField"
+    }
+  }
+  message_type {
+    name: "RepeatedWellKnownTypes"
+    field {
+      name: "any_field"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Any"
+      json_name: "anyField"
+    }
+    field {
+      name: "api_field"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Api"
+      json_name: "apiField"
+    }
+    field {
+      name: "duration_field"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Duration"
+      json_name: "durationField"
+    }
+    field {
+      name: "empty_field"
+      number: 4
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Empty"
+      json_name: "emptyField"
+    }
+    field {
+      name: "field_mask_field"
+      number: 5
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.FieldMask"
+      json_name: "fieldMaskField"
+    }
+    field {
+      name: "source_context_field"
+      number: 6
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.SourceContext"
+      json_name: "sourceContextField"
+    }
+    field {
+      name: "struct_field"
+      number: 7
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Struct"
+      json_name: "structField"
+    }
+    field {
+      name: "timestamp_field"
+      number: 8
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Timestamp"
+      json_name: "timestampField"
+    }
+    field {
+      name: "type_field"
+      number: 9
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Type"
+      json_name: "typeField"
+    }
+    field {
+      name: "double_field"
+      number: 10
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.DoubleValue"
+      json_name: "doubleField"
+    }
+    field {
+      name: "float_field"
+      number: 11
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.FloatValue"
+      json_name: "floatField"
+    }
+    field {
+      name: "int64_field"
+      number: 12
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Int64Value"
+      json_name: "int64Field"
+    }
+    field {
+      name: "uint64_field"
+      number: 13
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.UInt64Value"
+      json_name: "uint64Field"
+    }
+    field {
+      name: "int32_field"
+      number: 14
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Int32Value"
+      json_name: "int32Field"
+    }
+    field {
+      name: "uint32_field"
+      number: 15
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.UInt32Value"
+      json_name: "uint32Field"
+    }
+    field {
+      name: "bool_field"
+      number: 16
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.BoolValue"
+      json_name: "boolField"
+    }
+    field {
+      name: "string_field"
+      number: 17
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.StringValue"
+      json_name: "stringField"
+    }
+    field {
+      name: "bytes_field"
+      number: 18
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.BytesValue"
+      json_name: "bytesField"
+    }
+  }
+  message_type {
+    name: "OneofWellKnownTypes"
+    field {
+      name: "any_field"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Any"
+      oneof_index: 0
+      json_name: "anyField"
+    }
+    field {
+      name: "api_field"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Api"
+      oneof_index: 0
+      json_name: "apiField"
+    }
+    field {
+      name: "duration_field"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Duration"
+      oneof_index: 0
+      json_name: "durationField"
+    }
+    field {
+      name: "empty_field"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Empty"
+      oneof_index: 0
+      json_name: "emptyField"
+    }
+    field {
+      name: "field_mask_field"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.FieldMask"
+      oneof_index: 0
+      json_name: "fieldMaskField"
+    }
+    field {
+      name: "source_context_field"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.SourceContext"
+      oneof_index: 0
+      json_name: "sourceContextField"
+    }
+    field {
+      name: "struct_field"
+      number: 7
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Struct"
+      oneof_index: 0
+      json_name: "structField"
+    }
+    field {
+      name: "timestamp_field"
+      number: 8
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Timestamp"
+      oneof_index: 0
+      json_name: "timestampField"
+    }
+    field {
+      name: "type_field"
+      number: 9
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Type"
+      oneof_index: 0
+      json_name: "typeField"
+    }
+    field {
+      name: "double_field"
+      number: 10
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.DoubleValue"
+      oneof_index: 0
+      json_name: "doubleField"
+    }
+    field {
+      name: "float_field"
+      number: 11
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.FloatValue"
+      oneof_index: 0
+      json_name: "floatField"
+    }
+    field {
+      name: "int64_field"
+      number: 12
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Int64Value"
+      oneof_index: 0
+      json_name: "int64Field"
+    }
+    field {
+      name: "uint64_field"
+      number: 13
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.UInt64Value"
+      oneof_index: 0
+      json_name: "uint64Field"
+    }
+    field {
+      name: "int32_field"
+      number: 14
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.Int32Value"
+      oneof_index: 0
+      json_name: "int32Field"
+    }
+    field {
+      name: "uint32_field"
+      number: 15
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.UInt32Value"
+      oneof_index: 0
+      json_name: "uint32Field"
+    }
+    field {
+      name: "bool_field"
+      number: 16
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.BoolValue"
+      oneof_index: 0
+      json_name: "boolField"
+    }
+    field {
+      name: "string_field"
+      number: 17
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.StringValue"
+      oneof_index: 0
+      json_name: "stringField"
+    }
+    field {
+      name: "bytes_field"
+      number: 18
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".google.protobuf.BytesValue"
+      oneof_index: 0
+      json_name: "bytesField"
+    }
+    oneof_decl {
+      name: "oneof_field"
+    }
+  }
+  message_type {
+    name: "MapWellKnownTypes"
+    field {
+      name: "any_field"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.AnyFieldEntry"
+      json_name: "anyField"
+    }
+    field {
+      name: "api_field"
+      number: 2
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.ApiFieldEntry"
+      json_name: "apiField"
+    }
+    field {
+      name: "duration_field"
+      number: 3
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.DurationFieldEntry"
+      json_name: "durationField"
+    }
+    field {
+      name: "empty_field"
+      number: 4
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.EmptyFieldEntry"
+      json_name: "emptyField"
+    }
+    field {
+      name: "field_mask_field"
+      number: 5
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.FieldMaskFieldEntry"
+      json_name: "fieldMaskField"
+    }
+    field {
+      name: "source_context_field"
+      number: 6
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.SourceContextFieldEntry"
+      json_name: "sourceContextField"
+    }
+    field {
+      name: "struct_field"
+      number: 7
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.StructFieldEntry"
+      json_name: "structField"
+    }
+    field {
+      name: "timestamp_field"
+      number: 8
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.TimestampFieldEntry"
+      json_name: "timestampField"
+    }
+    field {
+      name: "type_field"
+      number: 9
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.TypeFieldEntry"
+      json_name: "typeField"
+    }
+    field {
+      name: "double_field"
+      number: 10
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.DoubleFieldEntry"
+      json_name: "doubleField"
+    }
+    field {
+      name: "float_field"
+      number: 11
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.FloatFieldEntry"
+      json_name: "floatField"
+    }
+    field {
+      name: "int64_field"
+      number: 12
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.Int64FieldEntry"
+      json_name: "int64Field"
+    }
+    field {
+      name: "uint64_field"
+      number: 13
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.Uint64FieldEntry"
+      json_name: "uint64Field"
+    }
+    field {
+      name: "int32_field"
+      number: 14
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.Int32FieldEntry"
+      json_name: "int32Field"
+    }
+    field {
+      name: "uint32_field"
+      number: 15
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.Uint32FieldEntry"
+      json_name: "uint32Field"
+    }
+    field {
+      name: "bool_field"
+      number: 16
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.BoolFieldEntry"
+      json_name: "boolField"
+    }
+    field {
+      name: "string_field"
+      number: 17
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.StringFieldEntry"
+      json_name: "stringField"
+    }
+    field {
+      name: "bytes_field"
+      number: 18
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.MapWellKnownTypes.BytesFieldEntry"
+      json_name: "bytesField"
+    }
+    nested_type {
+      name: "AnyFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.Any"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "ApiFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.Api"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "DurationFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.Duration"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "EmptyFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.Empty"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "FieldMaskFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.FieldMask"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "SourceContextFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.SourceContext"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "StructFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.Struct"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "TimestampFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.Timestamp"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "TypeFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.Type"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "DoubleFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.DoubleValue"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "FloatFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.FloatValue"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "Int64FieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.Int64Value"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "Uint64FieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.UInt64Value"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "Int32FieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.Int32Value"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "Uint32FieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.UInt32Value"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "BoolFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.BoolValue"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "StringFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.StringValue"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+    nested_type {
+      name: "BytesFieldEntry"
+      field {
+        name: "key"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "key"
+      }
+      field {
+        name: "value"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_MESSAGE
+        type_name: ".google.protobuf.BytesValue"
+        json_name: "value"
+      }
+      options {
+        map_entry: true
+      }
+    }
+  }
+  options {
+    java_package: "com.google.protobuf.test"
+    java_multiple_files: true
+    csharp_namespace: "Google.Protobuf.TestProtos"
+  }
+  syntax: "proto3"
+}

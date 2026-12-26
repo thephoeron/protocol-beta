@@ -1,0 +1,240 @@
+file {
+  name: "google/protobuf/unittest_delimited.proto"
+  package: "editions_unittest"
+  dependency: "google/protobuf/unittest_delimited_import.proto"
+  message_type {
+    name: "LengthPrefixed"
+    field {
+      name: "a"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "a"
+    }
+    field {
+      name: "b"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "b"
+    }
+  }
+  message_type {
+    name: "NotGroupLikeScope"
+    field {
+      name: "a"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "a"
+    }
+    field {
+      name: "b"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "b"
+    }
+  }
+  message_type {
+    name: "GroupLikeFileScope"
+    field {
+      name: "a"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "a"
+    }
+    field {
+      name: "b"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "b"
+    }
+  }
+  message_type {
+    name: "TestDelimited"
+    field {
+      name: "lengthprefixed"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".editions_unittest.TestDelimited.LengthPrefixed"
+      json_name: "lengthprefixed"
+    }
+    field {
+      name: "nested"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".editions_unittest.TestDelimited"
+      options {
+        features {
+          message_encoding: DELIMITED
+        }
+      }
+      json_name: "nested"
+    }
+    field {
+      name: "grouplike"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".editions_unittest.TestDelimited.GroupLike"
+      options {
+        features {
+          message_encoding: DELIMITED
+        }
+      }
+      json_name: "grouplike"
+    }
+    field {
+      name: "notgrouplike"
+      number: 4
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".editions_unittest.TestDelimited.GroupLike"
+      options {
+        features {
+          message_encoding: DELIMITED
+        }
+      }
+      json_name: "notgrouplike"
+    }
+    field {
+      name: "notgrouplikescope"
+      number: 5
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".editions_unittest.NotGroupLikeScope"
+      options {
+        features {
+          message_encoding: DELIMITED
+        }
+      }
+      json_name: "notgrouplikescope"
+    }
+    field {
+      name: "messageimport"
+      number: 6
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".editions_unittest.MessageImport"
+      options {
+        features {
+          message_encoding: DELIMITED
+        }
+      }
+      json_name: "messageimport"
+    }
+    nested_type {
+      name: "LengthPrefixed"
+      field {
+        name: "a"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "a"
+      }
+      field {
+        name: "b"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "b"
+      }
+    }
+    nested_type {
+      name: "GroupLike"
+      field {
+        name: "a"
+        number: 1
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "a"
+      }
+      field {
+        name: "b"
+        number: 2
+        label: LABEL_OPTIONAL
+        type: TYPE_INT32
+        json_name: "b"
+      }
+    }
+    extension_range {
+      start: 1000
+      end: 536870912
+    }
+  }
+  extension {
+    name: "lengthprefixed"
+    extendee: ".editions_unittest.TestDelimited"
+    number: 1004
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".editions_unittest.LengthPrefixed"
+    json_name: "lengthprefixed"
+  }
+  extension {
+    name: "grouplikefilescope"
+    extendee: ".editions_unittest.TestDelimited"
+    number: 1000
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".editions_unittest.GroupLikeFileScope"
+    options {
+      features {
+        message_encoding: DELIMITED
+      }
+    }
+    json_name: "grouplikefilescope"
+  }
+  extension {
+    name: "not_group_like_scope"
+    extendee: ".editions_unittest.TestDelimited"
+    number: 1001
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".editions_unittest.NotGroupLikeScope"
+    options {
+      features {
+        message_encoding: DELIMITED
+      }
+    }
+    json_name: "notGroupLikeScope"
+  }
+  extension {
+    name: "grouplike"
+    extendee: ".editions_unittest.TestDelimited"
+    number: 1002
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".editions_unittest.TestDelimited.GroupLike"
+    options {
+      features {
+        message_encoding: DELIMITED
+      }
+    }
+    json_name: "grouplike"
+  }
+  extension {
+    name: "messageimport"
+    extendee: ".editions_unittest.TestDelimited"
+    number: 1003
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".editions_unittest.MessageImport"
+    options {
+      features {
+        message_encoding: DELIMITED
+      }
+    }
+    json_name: "messageimport"
+  }
+  options {
+    java_outer_classname: "UnittestDelimited"
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+}

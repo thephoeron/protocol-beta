@@ -1,0 +1,26 @@
+file {
+  name: "google/protobuf/late_loaded_option.proto"
+  package: "proto2_unittest"
+  dependency: "google/protobuf/descriptor.proto"
+  message_type {
+    name: "LateLoadedOption"
+    field {
+      name: "value"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "value"
+    }
+    extension {
+      name: "ext"
+      extendee: ".google.protobuf.MessageOptions"
+      number: 95126892
+      label: LABEL_OPTIONAL
+      type: TYPE_MESSAGE
+      type_name: ".proto2_unittest.LateLoadedOption"
+      json_name: "ext"
+    }
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+}

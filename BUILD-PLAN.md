@@ -9,10 +9,14 @@ hierarchy three levels deep:
    that feature's issue. A feature with only one task stays a single issue,
    with no sub-issue.
 
-Each milestone starts only after Colin approves it, and is built on a draft
-pull request opened at its start. The survey of prior art is done; see
-[SURVEY.md](SURVEY.md). This plan covers v0.1. "After v0.1" lists what comes
-later, and a full code review follows the last of those releases.
+Colin asked on 2026-12-26 for the whole plan to be built: 0.1.0, 0.2.0 and
+0.3.0, one milestone after another, with no stop for approval in between. The
+work happens on one draft pull request at a time. Each milestone ends with its
+tests, documentation, changelog entry and version as its last commit, so that
+it can be merged there, and each release ends the same way, ready for Colin to
+tag. Each release is reviewed before it is offered, and a full code review
+follows the last one (M12). The survey of prior art is done; see
+[SURVEY.md](SURVEY.md).
 
 Every feature's tests use cl-falsify and follow the same evidence standard as
 Colin's other public libraries: every exported symbol tested, branch coverage
@@ -27,7 +31,14 @@ CR LF and LF the same way.
 | M2, schema compiler | M1, because the design rests on its metaclass check |
 | M3, messages | M2 |
 | M4, the rest of the binary format | M3 |
-| M5, documentation and first release | M4 |
+| M5, documentation and release 0.1.0 | M4 |
+| M6, well-known types | M5 |
+| M7, ProtoJSON | M6 |
+| M8, the text format and release 0.2.0 | M7 |
+| M9, Edition 2026 | M8 |
+| M10, streams | M9 |
+| M11, speed and release 0.3.0 | M10 |
+| M12, full code review | M11 |
 
 [cl-caveat](https://github.com/thephoeron/cl-caveat) can start on Biscuit's
 wire format after M3.
@@ -40,23 +51,41 @@ wire format after M3.
   for now. One can be added later without breaking code that uses the full
   name.
 
-## Open decisions
+The rest were settled when Colin asked for the plan to be built, as the pitch
+and this plan proposed them:
 
-These are Colin's to make, and each can still change. Where the pitch made a
-proposal, this plan goes by it, because the pitch was approved as written.
-None of them was answered separately.
+- **D1, what "native" and "portable" mean:** native is pure Common Lisp with
+  no `protoc`, C++ or CFFI, and portable is SBCL, CCL, ECL, ABCL, CLISP,
+  CMUCL and LispWorks. Clasp was on this list until babel became a
+  dependency, since babel can't decode text beyond ASCII there.
+- **D3, no definer macro:** schemas come from `.proto` files or a plain
+  `defclass`.
+- **D4, Google's C++ conformance runner in one CI job:** the library itself
+  never touches it.
+- **D5, JSON and the text format in 0.2.0:** the first release is binary only.
 
-- **D1, what "native" and "portable" mean** (before M1): this plan reads
-  native as pure Common Lisp with no `protoc`, C++ or CFFI, and portable as
-  SBCL, CCL, ECL, ABCL, Clasp, CLISP, CMUCL and LispWorks.
-- **D3, no definer macro** (before M3): schemas come from `.proto` files or a
-  plain `defclass`. The alternative is an s-expression form for schemas as
-  well.
-- **D4, Google's C++ conformance runner in one CI job** (before M4): the
-  library itself never touches it. Without it, only the saved requests and
-  answers of F4.8 could be replayed, and they would have to be made elsewhere.
-- **D5, JSON and the text format in v0.2** (before M5): the first release is
-  binary only.
+And one was settled while the plan was being built:
+
+- **C2, libraries for common formats** (settled 2026-12-26): UTF-8 is read and
+  written by babel, base 64 by cl-base64 and JSON by shasht, with small checks
+  around the calls. The author had put a JSON parser of its own into this plan
+  after the approval, and had written UTF-8 and base 64 code as well, without
+  asking. Colin decided that existing libraries should do all three. The parser
+  of the text format and the printing of floats stay in this library.
+
+## Choices made in this plan
+
+The pitch only named what 0.2.0 and 0.3.0 hold, so the author made these
+choices when turning them into milestones. Colin can change any of them until
+its milestone starts. None changes the interface of 0.1.0. C2 is settled; see
+above.
+
+| Choice | Why | Alternative |
+|---|---|---|
+| **C1.** The well-known types stay ordinary message classes, with functions that convert them to and from Lisp values (M6). | A decoded `Timestamp` behaves like every other message, and nothing is lost: Lisp's universal time has no nanoseconds. | Decode them straight to Lisp values, which is shorter to use but hides what was on the wire. |
+| **C3.** The JSON and text functions return strings and take strings, with stream versions in 0.3.0 (M7, M8, M10). | The conformance suite works on whole payloads, and streams are 0.3.0's subject. | Streams from the start. |
+| **C4.** Decoding from a stream reads a length-prefixed message, or a whole stream up to the size limit, into memory first (M10). | One decoder, with one set of checks for strangers' input. Memory stays bounded by the limit. | A second decoder that works on the stream directly, which saves the copy and doubles what has to be trusted. |
+| **C5.** Speed work changes no safety setting: no `(safety 0)` anywhere (M11). | Safe decoding is what this library is for. | An opt-in fast mode for trusted input. |
 
 ## M1. Wire layer and portability check
 
@@ -74,8 +103,8 @@ None of them was answered separately.
 
 - Set up the test system on cl-falsify, a test runner that exits non-zero on
   failure, and the sb-cover branch-coverage script.
-- Add a GitHub Actions workflow on Linux for the seven Lisps Colin's other
-  libraries use (SBCL, CCL, ECL, ABCL, Clasp, CLISP, CMUCL), with only SBCL
+- Add a GitHub Actions workflow on Linux for the Lisps Colin's other libraries
+  use (SBCL, CCL, ECL, ABCL, CLISP, CMUCL, and Clasp until M4), with only SBCL
   required to pass and every result visible.
 - List each implementation, version and result in the README.
 
@@ -84,7 +113,7 @@ None of them was answered separately.
 - A trial metaclass that takes field facts as slot options in a plain
   `defclass`, reads defaults through `slot-unbound`, and also works for
   classes made at run time.
-- Run it on the seven Lisps in CI.
+- Run it on the Lisps in CI.
 - Write a script that runs the same check on LispWorks, for Colin to run,
   since CI has no LispWorks.
 - Record the result for each Lisp. If one can't be made to work, stop and
@@ -108,10 +137,10 @@ None of them was answered separately.
 
 ### F1.6 Text
 
-- Strict UTF-8 encoding and decoding, refusing overlong forms and encoded
-  surrogates.
-- Surrogate pairs on Lisps whose characters stop at 16 bits, tested with
-  characters above U+FFFF.
+- Strict UTF-8 by way of babel, refusing overlong forms and surrogates, both
+  ways.
+- An error for characters above U+FFFF on Lisps whose characters stop at 16
+  bits, where babel would return a wrong one.
 
 ### F1.7 Bounds and limits
 
@@ -213,7 +242,7 @@ None of them was answered separately.
 ### F3.8 Biscuit's samples
 
 - All 41 of Biscuit's sample tokens decode and re-encode octet for octet on
-  the seven CI Lisps, with the deliberate garbage block in sample 004 refused.
+  the CI Lisps, with the deliberate garbage block in sample 004 refused.
 - Check cl-caveat's list of needs against the library as built, and settle
   any gap here first.
 
@@ -237,6 +266,8 @@ None of them was answered separately.
 
 - Declare, read, set and clear extension fields.
 - Keep an extension the program doesn't know as an unknown field.
+- Read and write MessageSet, proto2's older encoding of extensions. The pitch left
+  it out, but some required binary tests of the conformance suite use it.
 
 ### F4.5 Merging
 
@@ -259,10 +290,10 @@ None of them was answered separately.
 ### F4.8 Replay on every Lisp
 
 - Save the runner's requests and expected answers as files.
-- Replay them on all seven Lisps in CI, and in the LispWorks script, with no
+- Replay them on every Lisp in CI, and in the LispWorks script, with no
   C++.
 
-## M5. Documentation and first release
+## M5. Documentation and release 0.1.0
 
 ### F5.1 Generated source
 
@@ -282,15 +313,151 @@ None of them was answered separately.
 
 ### F5.3 Release readiness
 
+- Review the whole of the code against the plan, the style guide and the
+  hostile-input requirements, and fix what the review finds.
 - Confirm full branch coverage, or list each branch not reached with the
   reason.
 - Set the release version to 0.1.0 by SemVer. Colin makes the tag.
 
-## After v0.1
+## M6. Well-known types
 
-Each of these gets its own plan for approval.
+### F6.1 The types
 
-- **v0.2:** the well-known types, ProtoJSON and the text format, held to the
-  same conformance suite.
-- **v0.3:** Edition 2026, decoding from streams, and speed work guided by
-  measurements.
+- Ship Google's `.proto` files for the well-known types, with their BSD
+  notice, and the classes generated from them, so that nothing has to be
+  downloaded or compiled first.
+- Resolve an import of `google/protobuf/...` to them without a search path.
+
+### F6.2 Times and durations
+
+- Convert `Timestamp` to and from universal time with nanoseconds, and
+  `Duration` to and from seconds with nanoseconds.
+- Refuse values outside the ranges Google documents.
+
+### F6.3 Any
+
+- Pack a message into an `Any` and unpack it, by type name.
+- Report a type that isn't known, without failing the message around it.
+
+### F6.4 Struct, wrappers and field masks
+
+- Convert `Struct`, `Value` and `ListValue` to and from Lisp values, keeping
+  null, false and the empty list apart.
+- Convert the wrapper types to and from their values.
+- Read and write a `FieldMask`'s paths.
+
+## M7. ProtoJSON
+
+### F7.1 JSON reader and writer
+
+- Read JSON with shasht under limits on size and depth, keeping integers and
+  floats exact, and refusing repeated names, trailing commas, comments and
+  invalid text.
+- Write JSON with shasht, with the shortest digits that read back as the same
+  float.
+- Read and write base 64 with cl-base64.
+
+### F7.2 Messages as JSON
+
+- Every field type, maps, enums, `oneof`, null, and both spellings of a
+  field's name, as Google's ProtoJSON format says.
+- Options: ignore unknown fields, write fields with default values, write
+  enums as numbers, and keep the schema's field names.
+
+### F7.3 The well-known types as JSON
+
+- The special forms of `Any`, `Timestamp`, `Duration`, `FieldMask`,
+  `Struct`, `Value`, `ListValue`, the wrappers and `Empty`.
+
+### F7.4 Conformance
+
+- Answer the runner's JSON tests, in CI and from the saved requests.
+- Publish the failure list. No required JSON test may be on it.
+
+## M8. The text format and release 0.2.0
+
+### F8.1 Reading text
+
+- Read Google's text format: nested messages, lists, extensions, the expanded
+  form of `Any`, every number and string form, and comments, under the same
+  limits.
+- Report errors with line and column.
+
+### F8.2 Writing text
+
+- Write a message as text that reads back as an equal message.
+- Write unknown fields by number when asked.
+
+### F8.3 Conformance
+
+- Answer the runner's text tests, in CI and from the saved requests.
+- Publish the failure list. No required text test may be on it.
+
+### F8.4 Release readiness
+
+- API reference and guides for the new functions, and the results in the
+  README.
+- Review what 0.2.0 adds, and confirm its branch coverage.
+- Set the release version to 0.2.0 by SemVer. Colin makes the tag.
+
+## M9. Edition 2026
+
+### F9.1 Features
+
+- Resolve the features Edition 2026 introduces or changes: the limits on
+  schemas, the naming style and the default visibility.
+
+### F9.2 Checks
+
+- Enforce the visibility rules, the naming style and the limits that the
+  edition turns on, with the same results as a pinned `protoc` on Google's
+  Edition 2026 files.
+
+### F9.3 Conformance
+
+- Raise the runner's highest edition as far as its pinned release goes, and
+  publish the result.
+
+## M10. Streams
+
+### F10.1 Binary streams
+
+- Read a message from a binary stream, up to its end or a given length, and
+  write one to a stream.
+- Read and write streams of length-prefixed messages, telling a clean end from
+  one inside a message.
+
+### F10.2 Limits on streams
+
+- Apply the size limit to what the stream declares and to what it delivers,
+  growing memory only as octets arrive.
+
+### F10.3 Character streams
+
+- Read and write JSON and the text format from and to character streams.
+
+## M11. Speed and release 0.3.0
+
+### F11.1 Measurements
+
+- A benchmark that runs on every Lisp, on Google's test messages and
+  Biscuit's samples, with its numbers recorded before any change.
+- A comparison with cl-protobufs on SBCL, reported whichever way it comes out.
+
+### F11.2 Improvements
+
+- Improve what the measurements show to be slowest, keeping every check and
+  limit, and record the numbers after each change.
+
+### F11.3 Release readiness
+
+- Review what 0.3.0 adds, and confirm its branch coverage.
+- Set the release version to 0.3.0 by SemVer. Colin makes the tag.
+
+## M12. Full code review
+
+### F12.1 The review
+
+- Review the whole library again, file by file, against this plan, the pitch,
+  the style guide and the hostile-input requirements.
+- Fix what it finds, in a patch release if 0.3.0 is already tagged.

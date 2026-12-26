@@ -1,0 +1,605 @@
+;;; The deliberate breaks: (description file old-text new-text test...).
+;;; OLD-TEXT has to occur exactly once in src/FILE.lisp.
+(("a varint may run past the end of its message" "reader"
+  "(when (>= position end)" "(when (>= position (length octets))"
+  within-a-message)
+ ("a 65th bit is dropped quietly" "reader"
+  "(and (= shift 63) (> octet 1))" "(and (= shift 63) (> octet 127))"
+  bad-varints)
+ ("an 11th octet is read" "reader"
+  "(and (= shift 63) (> octet 1))" "(and (= shift 63) (< 1 octet 128))"
+  bad-varints)
+ ("field number 0 is accepted" "reader"
+  "(<= 1 number +max-field-number+)" "(<= 0 number +max-field-number+)"
+  bad-tags)
+ ("the largest field number is refused" "reader"
+  "(<= 1 number +max-field-number+)" "(<= 1 number (ash 1 20))"
+  tags)
+ ("a bad tag is reported after its octets" "reader"
+  "(setf (reader-position reader) start)
+      (fail reader 'invalid-tag))
+    (values" "(fail reader 'invalid-tag))
+    (values"
+  bad-tags)
+ ("a length isn't checked" "reader"
+  "(require-octets reader length)
+    length" "length"
+  lengths-are-checked-first)
+ ("a length one too large passes" "reader"
+  "(when (> count (- (reader-end reader) (reader-position reader)))"
+  "(when (> count (- (reader-end reader) (reader-position reader) -1))"
+  lengths-are-checked-first)
+ ("fixed-width integers are read big-endian" "reader"
+  "(aref octets (+ position index)) (* 8 index)" "(aref octets (+ position index)) (* 8 (- size index 1))"
+  fixed-widths)
+ ("the reader stays put after a fixed-width integer" "reader"
+  "(incf (reader-position reader) size)" "nil"
+  lengths-that-fit)
+ ("the reader stays put after octets" "reader"
+  "(prog1 (subseq (reader-octets reader) start (+ start length))
+      (incf (reader-position reader) length))" "(subseq (reader-octets reader) start (+ start length))"
+  lengths-that-fit)
+ ("the outer end isn't restored" "reader"
+  "(setf (reader-end reader) end)" "end"
+  within-a-message)
+ ("nesting isn't counted" "reader"
+  "(decf (reader-depth-left reader))" "nil"
+  depth-limit)
+ ("leaving a level counts another" "reader"
+  "(incf (reader-depth-left reader))" "nil"
+  siblings-share-a-depth)
+ ("the size limit is off by one" "reader"
+  "(> (- end start) max-size)" "(>= (- end start) max-size)"
+  size-limit)
+ ("a group ends at any end tag" "reader"
+  "((= inner-number number)" "(t"
+  skipping)
+ ("zigzag forgets the sign" "reader"
+  "(- (logand value 1))" "(logand value 1)"
+  signed-integers-round-trip zigzag-known-answers)
+ ("signed integers stay unsigned" "reader"
+  "(if (logbitp 63 value)" "(if (logbitp 62 value)"
+  signed-integers-at-the-edges)
+ ("varints carry eight bits an octet" "writer"
+  "(byte 7 (* 7 index))" "(byte 7 (* 8 index))"
+  varint-known-answers varints-round-trip)
+ ("growing the buffer loses what was written" "writer"
+  "(replace new old :start1 start :start2 (writer-start writer))" "nil"
+  writer-grows)
+ ("the writer has no size limit" "writer"
+  "(> size (writer-max-size writer))" "(> size (* 2 (writer-max-size writer)))"
+  writer-limits)
+ ("a nested value's length counts what came before" "writer"
+  "(- (writer-size writer) before)" "(writer-size writer)"
+  measured-writing)
+ ("zigzag is off by one for negative integers" "writer"
+  "(1- (* -2 value))" "(* -2 value)"
+  zigzag-known-answers signed-integers-round-trip)
+ ("half a surrogate pair is written" "writer"
+  "(when surrogate" "(when nil"
+  surrogates)
+ ("only the first half of a pair is a surrogate" "text"
+  "(<= #xD800 (char-code char) #xDFFF)" "(<= #xD800 (char-code char) #xDBFF)"
+  surrogates)
+ ("the last surrogate isn't one" "text"
+  "(<= #xD800 (char-code char) #xDFFF)" "(<= #xD800 (char-code char) #xDFFE)"
+  surrogates)
+ ("invalid UTF-8 is replaced" "text"
+  ":encoding :utf-8 :errorp t)
+" ":encoding :utf-8 :errorp nil)
+"
+  invalid-text random-octets-as-text)
+ ("all of the vector is text" "text"
+  "octets :start start :end end" "octets :start start"
+  text-inside-a-vector)
+ ("a character that a Lisp doesn't have is read" "text"
+  "(and narrow (wide-character-p octets start end))" "nil"
+  characters-a-lisp-does-not-have)
+ ("U+FFFF is above U+FFFF" "text"
+  "#xF0)" "#xEF)"
+  characters-a-lisp-does-not-have)
+ ("what comes before the text counts" "text"
+  "(wide-character-p octets start end)) (values" "(wide-character-p octets 0 end)) (values"
+  characters-a-lisp-does-not-have)
+ ("text starts with a byte order mark" "text"
+  ":use-bom nil" ":use-bom t"
+  known-text text-round-trips)
+ ("ties round up" "floats"
+  "(digits (round " "(digits (ceiling "
+  rounding)
+ ("the largest exponent is one too large" "floats"
+  "(1- (ash 1 (format-exponent-bits format)))" "(ash 1 (format-exponent-bits format))"
+  too-large-for-the-format)
+ ("negative zero loses its sign" "floats"
+  "(minusp (float-sign value))" "nil"
+  special-floats)
+ ("fields come in the order they are written" "metaclass"
+  "(sort (coerce fields 'simple-vector) #'< :key #'field-number)" "(coerce fields 'simple-vector)"
+  slot-options-are-kept)
+ ("a class's own field doesn't hide the one it inherits" "metaclass"
+  "(not (gethash name by-name))" "name"
+  unset-fields-read-as-defaults)
+ ("setting a member leaves its siblings" "metaclass"
+  "(slot-makunbound message (field-name other))" "nil"
+  oneof-members-exclude-each-other classes-made-at-run-time)
+ ("setting a member clears every other field" "metaclass"
+  "(eq (field-oneof other) (field-oneof field))" "t"
+  oneof-members-exclude-each-other)
+ ("a redefined class keeps its old layout" "metaclass"
+  "(setf (cached-layout class) nil)" "nil"
+  redefinition)
+ ("subclasses of a redefined class keep theirs" "metaclass"
+  "(mapc #'forget-layout (c2mop:class-direct-subclasses class))" "nil"
+  redefinition)
+ ("a default is shared" "metaclass"
+  "((typep default 'vector) (copy-seq default))" "((typep default 'vector) default)"
+  defaults-are-not-shared)
+ ("an ordinary slot reads as a field" "metaclass"
+  "(if (null field)
+        (call-next-method)" "(if (null field)
+        nil"
+  unbound-ordinary-slots)
+ ("a string runs over the end of its line" "tokenizer"
+  "(or (member char '(nil #\\Newline))" "(or (null char)"
+  schemas-are-judged-as-protoc-does)
+ ("a string before CR LF ends one column later" "tokenizer"
+  "(and (char= char (code-char 13)) (eql (look scanner 1) #\\Newline))" "nil"
+  line-ends-do-not-matter)
+ ("a carriage return stays in a comment" "tokenizer"
+  "(remove 13 (subseq (scanner-octets scanner) start end))" "(subseq (scanner-octets scanner) start end)"
+  line-ends-do-not-matter)
+ ("a huge exponent is worked out" "tokenizer"
+  "((> size 400) :infinity)" "((> size 400) 0)"
+  tokens-have-their-values)
+ ("a number may be followed by a letter" "tokenizer"
+  "(or (identifier-character-p next) (char= next #\\.))" "(char= next #\\.)"
+  schemas-are-judged-as-protoc-does)
+ ("a number has no limit" "tokenizer"
+  "(when (> (+ (length whole) (length fraction)) +max-number-length+)" "(when nil"
+  bad-tokens-are-refused)
+ ("half a surrogate pair is a character" "tokenizer"
+  "(or (<= #xD800 code #xDFFF) (> code #x10FFFF))" "(> code #x10FFFF)"
+  bad-tokens-are-refused)
+ ("columns count from 0" "tokenizer"
+  "(1+ (- (scanner-position scanner) (scanner-line-start scanner)))" "(- (scanner-position scanner) (scanner-line-start scanner))"
+  positions-count-octets)
+ ("a detached comment is used" "tokenizer"
+  "(setf comment nil)))
+                 (advance" "nil))
+                 (advance"
+  comments-find-their-declaration)
+ ("a comment on the next line is always the next token's" "tokenizer"
+  "(= line (1+ last-line))" "nil"
+  comments-find-their-declaration)
+ ("messages nest without a limit" "parser"
+  "(when (>= (incf (parser-depth parser)) +max-schema-depth+)" "(when (progn (incf (parser-depth parser)) nil)"
+  schemas-have-limits)
+ ("option values nest without a limit" "parser"
+  "(when (> (incf (parser-depth parser)) +default-max-depth+)" "(when (progn (incf (parser-depth parser)) nil)"
+  schemas-have-limits)
+ ("a package may have any number of parts" "parser"
+  "+max-package-depth+))
+" "1000))
+"
+  schemas-have-limits)
+ ("the least int32 is refused" "parser"
+  "(unless (<= minimum value maximum)
+        (fail-at" "(unless (< minimum value maximum)
+        (fail-at"
+  schemas-are-judged-as-protoc-does)
+ ("an empty oneof is accepted" "parser"
+  "(when (eq (message-descriptor-fields message) others)" "(when nil"
+  schemas-are-judged-as-protoc-does)
+ ("a type can't be called map" "parser"
+  "(and (at-p parser \"map\") (before-angle-p parser))" "(at-p parser \"map\")"
+  schemas-are-judged-as-protoc-does)
+ ("a minus sign is dropped from infinity" "parser"
+  "((eq value :infinity) :-infinity)" "((eq value :infinity) :infinity)"
+  defaults-have-their-values)
+ ("the outermost name wins" "linker"
+  "((or (not types-only-p) (message-descriptor-p entry) (enum-descriptor-p entry))
+                   (return entry))" "((or (not types-only-p) (message-descriptor-p entry) (enum-descriptor-p entry))
+                   (return (or (find-visible schema first files) entry)))"
+  names-resolve-innermost-first)
+ ("a name is sought further out when its first part is found" "linker"
+  "(return (find-visible schema (qualify scope name) files))" "(let ((found (find-visible schema (qualify scope name) files))) (when found (return found)))"
+  schemas-are-judged-as-protoc-does)
+ ("everything loaded is visible" "linker"
+  "(file-descriptor-visible-files (descriptor-file descriptor)) t)" "(all-files schema) t)"
+  imports-make-names-visible)
+ ("a plain import is public" "linker"
+  "(when (eq (import-kind import) :public)" "(when t"
+  imports-make-names-visible)
+ ("two extensions share a number" "linker"
+  "(setf (gethash key (schema-extensions schema)) field)" "nil"
+  schemas-are-judged-as-protoc-does)
+ ("a path may go up" "linker"
+  "'(\"\" \".\" \"..\")" "'(\"\" \".\")"
+  missing-files-are-named)
+ ("a cycle of imports isn't seen" "linker"
+  "((member name (loader-pending loader) :test #'string=)" "(nil"
+  cycles-are-refused)
+ ("imports nest without a limit" "linker"
+  "((>= (length (loader-pending loader)) +default-max-depth+)" "(nil"
+  imports-nest-to-a-limit)
+ ("a source has no limit" "linker"
+  "(when (> (length octets) (loader-max-size loader))" "(when nil"
+  schemas-have-limits)
+ ("a file has no limit" "linker"
+  "(when (> size max-size)" "(when nil"
+  schemas-have-limits)
+ ("a full name has no limit" "linker"
+  "(when (> (length name) +max-name-length+)" "(when nil"
+  schemas-have-limits)
+ ("what is bundled comes first" "linker"
+  "(let ((source (assoc name (loader-sources loader) :test #'string=)))
+    (cond " "(let ((source (assoc name (loader-sources loader) :test #'string=)))
+    (cond ((bundled-source name))
+          "
+  sources-come-first)
+ ("options come in reverse" "options"
+  "(let ((ordered (reverse values)))" "(let ((ordered (copy-list values)))"
+  descriptors-match-protoc)
+ ("a number too large for a float stays a double's" "options"
+  "(if (eq type :double)" "(if t"
+  descriptors-match-protoc)
+ ("an option may be set twice" "options"
+  "(fail-linking descriptor (option-token option) \"Option \\\"~A\\\" is set twice.\"
+                                    (written-name option))" "values"
+  schemas-are-judged-as-protoc-does)
+ ("a oneof's features don't reach its fields" "options"
+  "(descriptor-features (field-descriptor-oneof descriptor))" "'()"
+  members-of-oneofs-have-features)
+ ("an enum in proto3 is closed" "options"
+  "(getf (descriptor-features descriptor) name)" "(if (eq name :enum-type) :closed (getf (descriptor-features descriptor) name))"
+  schemas-are-judged-as-protoc-does)
+ ("a language's features count as the library's" "options"
+  "(and key (not (field-descriptor-extendee field)))" "key"
+  features-of-languages-are-their-own)
+ ("strings can be packed" "options"
+  "'(:string :bytes :message :group)" "'(:bytes :message :group)"
+  schemas-are-judged-as-protoc-does)
+ ("a range may touch the next" "checks"
+  "(<= (start item) (end previous))" "(< (start item) (end previous))"
+  schemas-are-judged-as-protoc-does)
+ ("Protocol Buffers' own numbers are free" "checks"
+  "((<= 19000 number 19999)" "((<= 19001 number 19999)"
+  schemas-are-judged-as-protoc-does)
+ ("a map's keys may be enums" "checks"
+  "'(:float :double :bytes :message :group :enum)" "'(:float :double :bytes :message :group)"
+  schemas-are-judged-as-protoc-does)
+ ("proto3 allows a closed enum" "checks"
+  "(closed-enum-p (field-descriptor-reference field)))
+           (fail" "nil)
+           (fail"
+  schemas-are-judged-as-protoc-does)
+ ("proto3 extends any message" "checks"
+  "(not (option-extension-p field))" "nil"
+  proto3-extends-only-options)
+ ("names in JSON may clash" "checks"
+  "(or (eq (feature message :json-format) :allow)" "(or nil"
+  schemas-are-judged-as-protoc-does)
+ ("allow_alias needs no alias" "checks"
+  "(when (and set-p (not found))" "(when nil"
+  schemas-are-judged-as-protoc-does)
+ ("an alias takes the later keyword" "enums"
+  "(unless (gethash number keywords)
+               (setf" "(progn
+               (setf"
+  enums-are-defined)
+ ("a closed enum keeps numbers it doesn't have" "enums"
+  "(if (enum-closed-p enum) nil number)" "number"
+  unknown-enum-numbers)
+ ("a closed enum's unknown numbers are written" "enums"
+  "(or (not (enum-closed-p enum)) (gethash value (enum-keywords enum)))" "t"
+  enum-values-are-written)
+ ("an enum is replaced, not changed" "enums"
+  "(or (find-enum name) (make-enum :name name))" "(make-enum :name name)"
+  enums-are-redefined)
+ ("two fields may share a number" "metaclass"
+  "(let ((other (gethash (getf options :number) numbers)))" "(let ((other nil))"
+  shared-numbers-are-refused)
+ ("an inherited field may share a number" "metaclass"
+  "(when other
+                   (refuse" "(when nil
+                   (refuse"
+  shared-numbers-are-refused)
+ ("a field may have an initform" "metaclass"
+  "((getf options :initfunction)" "(nil"
+  wrong-options-are-refused)
+ ("a map's keys may be floats" "metaclass"
+  "'(:float :double :bytes)" "'(:bytes)"
+  wrong-options-are-refused)
+ ("an unset repeated field is a new vector each time" "metaclass"
+  "(:repeated (setf (field-value message field) (make-values)))" "(:repeated (make-values))"
+  repeated-fields-grow)
+ ("a zero with implicit presence is written" "fields"
+  "((field-implicit-p field) (not (default-value-p field value)))" "((field-implicit-p field) t)"
+  explicit-zero-is-written)
+ ("a negative zero is left out" "fields"
+  "(eql 0 (if (eq (field-type field) :float) (single-bits value) (double-bits value)))"
+  "(realp value) (zerop value)"
+  explicit-zero-is-written)
+ ("a wrong value in a repeated field is dropped" "fields"
+  "(not (and (typep value 'sequence) (zerop (length value))))" "(and (typep value 'sequence) (plusp (length value)))"
+  wrong-values-are-refused)
+ ("unknown fields can be set to anything" "fields"
+  "(loop until (reader-done-p reader)
+            do (multiple-value-call #'skip-value reader (read-tag reader)))" "nil"
+  unknown-fields-can-be-set)
+ ("an unknown field loses its tag" "decoder"
+  "(save-unknown decoder message (reader-octets reader) start (reader-position reader))"
+  "(save-unknown decoder message (reader-octets reader) (1+ start) (reader-position reader))"
+  unknown-fields-are-kept)
+ ("unknown fields are copied after every piece of a message" "decoder"
+  "(when first-p" "(when t"
+  time-grows-with-the-size)
+ ("unknown fields in several pieces are left in a vector that grows" "decoder"
+  "(mapc #'finish-unknown (decoder-growing decoder))" "nil"
+  unknown-fields-merge)
+ ("a directory is taken for a file" "linker"
+  "(and found (pathname-name found) found)" "found"
+  missing-files-are-named)
+ ("earlier unknown fields are lost when messages merge" "decoder"
+  "(or buffer #())" "#()"
+  unknown-fields-merge)
+ ("an unknown field is reported after it" "decoder"
+  "(:error (setf (reader-position reader) start)" "(:error nil"
+  unknown-fields-as-the-caller-says)
+ ("strict UTF-8 is ignored" "decoder"
+  "(or verify-p (decoder-strict-utf-8-p decoder))" "verify-p"
+  strings-that-are-not-utf-8)
+ ("a field's own check of UTF-8 is ignored" "decoder"
+  "(or verify-p (decoder-strict-utf-8-p decoder))" "(decoder-strict-utf-8-p decoder)"
+  strings-that-are-not-utf-8)
+ ("32-bit numbers aren't cut" "decoder"
+  "(:uint32 (varint-32))" "(:uint32 (read-varint reader))"
+  numbers-are-cut-to-their-type)
+ ("a group doesn't count as nesting" "decoder"
+  "((field-delimited-p field)
+           (descend reader)" "((field-delimited-p field)
+           (incf (reader-depth-left reader) 0)"
+  decoding-has-limits)
+ ("a group ends with any number" "decoder"
+  "(when (eql number group)" "(when group"
+  groups-have-ends)
+ ("a group may be cut short" "decoder"
+  "(if group
+            (fail reader 'truncated-input)
+            (return))" "(return)"
+  groups-have-ends)
+ ("packed numbers are unknown to an unpacked field" "decoder"
+  "((and (= wire-type +length-delimited+) (packable-field-p field))" "((and (field-packed-p field) (= wire-type +length-delimited+) (packable-field-p field))"
+  both-forms-are-read)
+ ("packed values run past their length" "decoder"
+  "(setf (reader-end reader) (+ (reader-position reader) length))
+    (loop" "(setf (reader-end reader) (min end (+ (reader-position reader) length 1)))
+    (loop"
+  both-forms-are-read)
+ ("the first member of a oneof stays set" "decoder"
+  "(when (field-oneof field)
+                   (clear-oneof-siblings message (field-name field)))" "nil"
+  oneof-on-the-wire)
+ ("messages replace instead of merging" "decoder"
+  "(if old
+        (read-submessage" "(if nil
+        (read-submessage"
+  last-value-wins)
+ ("an entry with a bad key is dropped" "decoder"
+  "(and known-p (not (typep key 'octets)))" "known-p"
+  entries-that-do-not-fit)
+ ("required fields inside a map aren't checked" "decoder"
+  "(:map (loop for element being the hash-values of value
+                      do (funcall function element)))" "(:map nil)"
+  required-fields)
+ ("integers aren't checked" "encoder"
+  "(unless (typep value (if signed-p `(signed-byte ,bits) `(unsigned-byte ,bits)))" "(unless (integerp value)"
+  wrong-values-are-refused)
+ ("any value is a boolean" "encoder"
+  "(unless (member value '(t nil))" "(unless t"
+  wrong-values-are-refused)
+ ("a message of another class is written" "encoder"
+  "(unless (typep value (field-referent field))" "(unless (typep value 'message)"
+  wrong-values-are-refused)
+ ("repeated values are written backwards" "encoder"
+  "(aref vector index)" "(aref vector (- (length vector) index 1))"
+  known-encodings)
+ ("entries keep the order of the table" "encoder"
+  "(lambda (first second) (key-before-p second first))" "(constantly nil)"
+  keys-are-sorted)
+ ("keys are sorted downwards" "encoder"
+  "(lambda (first second) (key-before-p second first))" "(lambda (first second) (key-before-p first second))"
+  keys-are-sorted)
+ ("two members of a oneof are written" "encoder"
+  "(when (member oneof oneofs)" "(when nil"
+  two-members-are-refused)
+ ("a missing required field is written as nothing" "encoder"
+  "(and check-p (eq (field-label field) :required))" "nil"
+  required-fields)
+ ("a group nests without a limit" "encoder"
+  "(call-nested writer (lambda (writer) (write-message writer value check-p)))" "(write-message writer value check-p)"
+  encoding-has-limits)
+ ("acronyms are split" "names"
+  "(and (< (1+ index) (length word)) (lower-case-p (char word (1+ index))))" "t"
+  names-become-lisp-names)
+ ("a symbol of Common Lisp is redefined" "names"
+  "(when (eq (symbol-package symbol) (find-package '#:common-lisp))" "(when nil"
+  common-lisp-is-left-alone)
+ ("two names become one quietly" "names"
+  "          do (when other
+" "          do (when nil
+"
+  clashing-names-are-refused)
+ ("proto2's text is verified" "classes"
+  "(not (eq (feature field :utf8-validation) :verify))" "nil"
+  options-follow-the-schema)
+ ("what is imported for options is loaded" "classes"
+  "(unless (eq (import-kind import) :option)" "(unless nil"
+  imports-are-loaded)
+ ;; Extensions, MessageSets and merging
+ ("a list in an option may hold a list" "parser"
+  "(and message-value-p (not element-p) (skip-p parser #\\[))" "(and message-value-p (skip-p parser #\\[))"
+  schemas-are-judged-as-protoc-does)
+ ("a tag of six octets is accepted" "reader"
+  "(<= (- (reader-position reader) start) 5)" "(<= (- (reader-position reader) start) 6)"
+  bad-tags)
+ ("a tag of five octets is refused" "reader"
+  "(<= (- (reader-position reader) start) 5)" "(<= (- (reader-position reader) start) 4)"
+  bad-tags)
+ ("an extension of a subclass doesn't hide an inherited one" "metaclass"
+  "(unless (gethash (field-name extension) extensions)" "(progn"
+  subclasses-have-extensions)
+ ("a MessageSet may have fields" "metaclass"
+  "(when (and fields (some #'class-message-set ancestors))" "(when nil"
+  bad-extensions-are-refused)
+ ("a class below a MessageSet isn't one" "metaclass"
+  ":message-set-p (some #'class-message-set ancestors)" ":message-set-p (class-message-set class)"
+  subclasses-have-extensions)
+ ("the class option of a MessageSet is always true" "metaclass"
+  "(if (consp option) (first option) option)" "option"
+  subclasses-have-extensions)
+ ("an extension keeps its value when it is unset" "metaclass"
+  "(remhash (field-name field) (message-extensions message))" "nil"
+  extensions-have-values)
+ ("a redefined extension stays as it was" "fields"
+  "(append (remove name old :key #'field-name)
+                  (list" "(append old (list"
+  unknown-extensions-are-kept)
+ ("a class forgets nothing when it gets an extension" "fields"
+  "    (forget-layout class)
+    (handler-bind" "    (handler-bind"
+  unknown-extensions-are-kept)
+ ("a refused extension stays" "fields"
+  "(setf (class-extensions class) old)" "nil"
+  bad-extensions-are-refused)
+ ("a required extension is accepted" "fields"
+  "(when (eq (getf options :label) :required)" "(when nil"
+  bad-extensions-are-refused)
+ ("an extension of a MessageSet may hold anything" "fields"
+  "(when (and set-p (not (and (eq (getf options :label :optional) :optional)" "(when (and nil (not (and (eq (getf options :label :optional) :optional)"
+  bad-extensions-are-refused)
+ ("an extension of a MessageSet has one number too many" "fields"
+  "(- (ash 1 31) 2)" "(- (ash 1 31) 1)"
+  bad-extensions-are-refused)
+ ("a schema's extensions of a MessageSet may hold anything" "checks"
+  "(and (singular-p field) (eq (field-descriptor-type field) :message))" "t"
+  schemas-are-judged-as-protoc-does)
+ ("extensions inside messages are left out" "classes"
+  "(mapc function (message-descriptor-extensions message))" "nil"
+  extensions-come-from-schemas)
+ ("extensions outside messages are left out" "classes"
+  "(mapc function (file-descriptor-extensions file))" "nil"
+  extensions-come-from-schemas)
+ ("a clash of extensions has no place in the schema" "classes"
+  "(invalid-field-definition (condition)
+                          (fail-linking extension" "(invalid-field-definition (condition)
+                          (fail-linking nil"
+  clashing-extensions-are-refused)
+ ("an item of a MessageSet has its message as field 4" "encoder"
+  "(write-tag writer 3 +length-delimited+)" "(write-tag writer 4 +length-delimited+)"
+  extensions-come-from-schemas)
+ ("the last number of an item counts" "decoder"
+  "(= wire-type +varint+) (null type-id))" "(= wire-type +varint+))"
+  message-sets-are-read)
+ ("the last message of an item counts" "decoder"
+  "(= wire-type +length-delimited+) (null start))" "(= wire-type +length-delimited+))"
+  message-sets-are-read)
+ ("an item may end with any number" "decoder"
+  "(cond ((and (= number 1) (= wire-type +group-end+))" "(cond ((= wire-type +group-end+)"
+  broken-items-are-refused)
+ ("a second item replaces the first" "decoder"
+  "(or (and (field-bound-p message field) (field-value message field))
+                                (make-instance (field-referent field)))" "(make-instance (field-referent field))"
+  message-sets-are-read)
+ ("the message of an item may run on" "decoder"
+  "(call-within reader (- value-end value-start)" "(call-within reader (- (reader-end reader) value-start)"
+  broken-items-are-refused)
+ ("merging shares messages" "merge"
+  "(merge-message (make-instance (message-class-of value)) value)" "value"
+  merged-messages-share-nothing)
+ ("merging shares text" "merge"
+  "(copy-seq value)" "value"
+  merged-messages-share-nothing)
+ ("merging replaces messages" "merge"
+  "(cond (old (merge-message old value))" "(cond (nil (merge-message old value))"
+  merging-follows-the-rules)
+ ("merging leaves the other members of a oneof" "merge"
+  "(when (field-oneof field)" "(when nil"
+  merging-follows-the-rules)
+ ("merging copies fields that aren't set" "merge"
+  "(when (set-p source field)" "(when (field-bound-p source field)"
+  merging-follows-the-rules)
+ ("merging drops unknown fields" "merge"
+  "(when octets" "(when nil"
+  merging-follows-the-rules)
+ ("messages of different classes merge" "merge"
+  "(unless (eq (message-class-of source) class)" "(unless t"
+  merging-follows-the-rules)
+ ;; Schemas as source
+ ("a default isn't checked" "metaclass"
+  "(null (ignore-errors (list (scalar-default field-type default))))" "nil"
+  wrong-options-are-refused)
+ ("a default stays as it was given" "metaclass"
+  "(scalar-default field-type default)
+                             default)" "default default)"
+  defaults-are-values)
+ ("a stranger's package is used" "names"
+  "((or chosen-p (member name *schema-packages* :test #'string=)) package)" "(t package)"
+  source-makes-packages-with-care)
+ ("a chosen package is refused" "names"
+  "((or chosen-p (member name *schema-packages* :test #'string=)) package)" "((member name *schema-packages* :test #'string=) package)"
+  source-makes-packages-with-care)
+ ("names in a package aren't exported" "names"
+  "(when (eq (symbol-package symbol) package)
+      (export symbol package))" "nil"
+  source-makes-packages-with-care schemas-become-classes)
+ ("a slot loses its documentation" "source"
+  "(getf slot :documentation)" "nil"
+  source-is-readable)
+ ("an enum loses its documentation" "source"
+  "'ensure-enum name numbered closed documentation" "'ensure-enum name numbered closed nil"
+  source-is-readable)
+ ("a closed enum becomes open" "source"
+  "'ensure-enum name numbered closed documentation" "'ensure-enum name numbered nil documentation"
+  source-defines-the-same)
+ ("a name in an extension is evaluated" "source"
+  "(unless (constantp value)" "(unless t"
+  source-defines-the-same)
+ ("source is written without its extensions" "source"
+  "(setf extensions (nreverse extensions))" "(setf extensions '())"
+  source-defines-the-same)
+ ("a MessageSet is written as an ordinary message" "source"
+  "'message-class message-set documentation" "'message-class nil documentation"
+  source-defines-the-same)
+ ("a string in source isn't escaped" "source"
+  "(string (prin1 value stream))" "(string (format stream \"\\\"~A\\\"\" value))"
+  source-is-readable)
+ ("NaN is written as a float" "source"
+  "(if (eq kind :finite)" "(if t"
+  source-defines-the-same)
+ ("what is defined elsewhere is defined again" "classes"
+  "(member (descriptor-name file) without :test #'string=)" "nil"
+  source-can-leave-out-imports)
+ ;; Schemas in systems
+ ("a component defines what one before it does" "asdf"
+  "(copy-list (first (last-names schema)))" "nil"
+  systems-have-schemas)
+ ("what a module depends on is forgotten" "asdf"
+  "(loop for part = component then (asdf:component-parent part)
+            while part" "(loop for part = component then nil
+            while part"
+  systems-have-schemas)
+ ("a change to an imported schema goes unnoticed" "asdf"
+  "(import-paths component (second (last-names component)))" "nil"
+  systems-have-schemas)
+ ("the first directory is the only one" "asdf"
+  "                   :directories (roots component)" "                   :directories (list (first (roots component)))"
+  systems-have-schemas)
+ ("packages chosen for a schema are ignored" "asdf"
+  ":packages (schema-file-packages component)" ":packages nil"
+  systems-have-schemas)
+ ("a custom option passes for Google's of that name" "options"
+  "(if (field-descriptor-extendee field)
+      (format nil \"(~A)\" (descriptor-full-name field))" "(if nil
+      (format nil \"(~A)\" (descriptor-full-name field))"
+  schemas-are-judged-as-protoc-does))

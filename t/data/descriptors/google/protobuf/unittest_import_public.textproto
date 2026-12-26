@@ -1,0 +1,17 @@
+file {
+  name: "google/protobuf/unittest_import_public.proto"
+  package: "proto2_unittest_import"
+  message_type {
+    name: "PublicImportMessage"
+    field {
+      name: "e"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "e"
+    }
+  }
+  options {
+    java_package: "com.google.protobuf.test"
+  }
+}

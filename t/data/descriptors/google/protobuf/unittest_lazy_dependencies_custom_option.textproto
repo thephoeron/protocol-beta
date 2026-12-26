@@ -1,0 +1,38 @@
+file {
+  name: "google/protobuf/unittest_lazy_dependencies_custom_option.proto"
+  package: "proto2_unittest.lazy_imports"
+  dependency: "google/protobuf/descriptor.proto"
+  dependency: "google/protobuf/unittest_lazy_dependencies_enum.proto"
+  message_type {
+    name: "LazyMessage"
+    field {
+      name: "a"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "a"
+    }
+  }
+  extension {
+    name: "lazy_enum_option"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 138596335
+    label: LABEL_OPTIONAL
+    type: TYPE_ENUM
+    type_name: ".proto2_unittest.lazy_imports.LazyEnum"
+    default_value: "LAZY_ENUM_1"
+    json_name: "lazyEnumOption"
+  }
+  options {
+    java_outer_classname: "UnittestLazyImportsCustomOptionProto"
+    optimize_for: SPEED
+    cc_generic_services: true
+    java_generic_services: true
+    py_generic_services: true
+    features {
+      default_symbol_visibility: EXPORT_TOP_LEVEL
+    }
+  }
+  syntax: "editions"
+  edition: EDITION_2026
+}

@@ -1,0 +1,3 @@
+// Not the real one: it shows which file is found first.
+message First { }
+message Second { }

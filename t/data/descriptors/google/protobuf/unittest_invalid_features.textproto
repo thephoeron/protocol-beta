@@ -1,0 +1,32 @@
+file {
+  name: "google/protobuf/unittest_invalid_features.proto"
+  package: "pb"
+  dependency: "google/protobuf/descriptor.proto"
+  message_type {
+    name: "TestInvalidFeatures"
+    field {
+      name: "repeated_feature"
+      number: 1
+      label: LABEL_REPEATED
+      type: TYPE_INT32
+      options {
+        retention: RETENTION_RUNTIME
+        targets: TARGET_TYPE_FIELD
+        edition_defaults {
+          value: "3"
+          edition: EDITION_2023
+        }
+      }
+      json_name: "repeatedFeature"
+    }
+  }
+  extension {
+    name: "test_invalid"
+    extendee: ".google.protobuf.FeatureSet"
+    number: 9996
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".pb.TestInvalidFeatures"
+    json_name: "testInvalid"
+  }
+}

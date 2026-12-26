@@ -1,0 +1,332 @@
+file {
+  name: "google/protobuf/unittest_retention.proto"
+  package: "proto2_unittest"
+  dependency: "google/protobuf/descriptor.proto"
+  message_type {
+    name: "OptionsMessage"
+    field {
+      name: "plain_field"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      json_name: "plainField"
+    }
+    field {
+      name: "runtime_retention_field"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        retention: RETENTION_RUNTIME
+      }
+      json_name: "runtimeRetentionField"
+    }
+    field {
+      name: "source_retention_field"
+      number: 3
+      label: LABEL_OPTIONAL
+      type: TYPE_INT32
+      options {
+        retention: RETENTION_SOURCE
+      }
+      json_name: "sourceRetentionField"
+    }
+  }
+  message_type {
+    name: "Extendee"
+    extension_range {
+      start: 1
+      end: 2
+    }
+    extension_range {
+      start: 2
+      end: 3
+    }
+  }
+  message_type {
+    name: "TopLevelMessage"
+    field {
+      name: "f"
+      number: 1
+      label: LABEL_OPTIONAL
+      type: TYPE_FLOAT
+      options {
+        [proto2_unittest.field_option] {
+          plain_field: 1
+          runtime_retention_field: 2
+          source_retention_field: 3
+        }
+      }
+      json_name: "f"
+    }
+    field {
+      name: "i"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_INT64
+      oneof_index: 0
+      json_name: "i"
+    }
+    nested_type {
+      name: "NestedMessage"
+      options {
+        [proto2_unittest.message_option] {
+          plain_field: 1
+          runtime_retention_field: 2
+          source_retention_field: 3
+        }
+      }
+    }
+    enum_type {
+      name: "NestedEnum"
+      value {
+        name: "NESTED_UNKNOWN"
+        number: 0
+      }
+      options {
+        [proto2_unittest.enum_option] {
+          plain_field: 1
+          runtime_retention_field: 2
+          source_retention_field: 3
+        }
+      }
+    }
+    extension_range {
+      start: 10
+      end: 101
+      options {
+        [proto2_unittest.extension_range_option] {
+          plain_field: 1
+          runtime_retention_field: 2
+          source_retention_field: 3
+        }
+      }
+    }
+    extension {
+      name: "s"
+      extendee: ".proto2_unittest.Extendee"
+      number: 2
+      label: LABEL_OPTIONAL
+      type: TYPE_STRING
+      options {
+        [proto2_unittest.field_option] {
+          plain_field: 1
+          runtime_retention_field: 2
+          source_retention_field: 3
+        }
+      }
+      json_name: "s"
+    }
+    options {
+      [proto2_unittest.message_option] {
+        plain_field: 1
+        runtime_retention_field: 2
+        source_retention_field: 3
+      }
+    }
+    oneof_decl {
+      name: "o"
+      options {
+        [proto2_unittest.oneof_option] {
+          plain_field: 1
+          runtime_retention_field: 2
+          source_retention_field: 3
+        }
+      }
+    }
+  }
+  enum_type {
+    name: "TopLevelEnum"
+    value {
+      name: "TOP_LEVEL_UNKNOWN"
+      number: 0
+      options {
+        [proto2_unittest.enum_entry_option] {
+          plain_field: 1
+          runtime_retention_field: 2
+          source_retention_field: 3
+        }
+      }
+    }
+    options {
+      [proto2_unittest.enum_option] {
+        plain_field: 1
+        runtime_retention_field: 2
+        source_retention_field: 3
+      }
+    }
+  }
+  service {
+    name: "Service"
+    method {
+      name: "DoStuff"
+      input_type: ".proto2_unittest.TopLevelMessage"
+      output_type: ".proto2_unittest.TopLevelMessage"
+      options {
+        [proto2_unittest.method_option] {
+          plain_field: 1
+          runtime_retention_field: 2
+          source_retention_field: 3
+        }
+      }
+    }
+    options {
+      [proto2_unittest.service_option] {
+        plain_field: 1
+        runtime_retention_field: 2
+        source_retention_field: 3
+      }
+    }
+  }
+  extension {
+    name: "plain_option"
+    extendee: ".google.protobuf.FileOptions"
+    number: 505092806
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    json_name: "plainOption"
+  }
+  extension {
+    name: "runtime_retention_option"
+    extendee: ".google.protobuf.FileOptions"
+    number: 505039132
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    options {
+      retention: RETENTION_RUNTIME
+    }
+    json_name: "runtimeRetentionOption"
+  }
+  extension {
+    name: "source_retention_option"
+    extendee: ".google.protobuf.FileOptions"
+    number: 504878676
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    options {
+      retention: RETENTION_SOURCE
+    }
+    json_name: "sourceRetentionOption"
+  }
+  extension {
+    name: "file_option"
+    extendee: ".google.protobuf.FileOptions"
+    number: 504871168
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.OptionsMessage"
+    json_name: "fileOption"
+  }
+  extension {
+    name: "repeated_options"
+    extendee: ".google.protobuf.FileOptions"
+    number: 504823570
+    label: LABEL_REPEATED
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.OptionsMessage"
+    json_name: "repeatedOptions"
+  }
+  extension {
+    name: "extension_range_option"
+    extendee: ".google.protobuf.ExtensionRangeOptions"
+    number: 504822148
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.OptionsMessage"
+    json_name: "extensionRangeOption"
+  }
+  extension {
+    name: "message_option"
+    extendee: ".google.protobuf.MessageOptions"
+    number: 504820819
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.OptionsMessage"
+    json_name: "messageOption"
+  }
+  extension {
+    name: "field_option"
+    extendee: ".google.protobuf.FieldOptions"
+    number: 504589219
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.OptionsMessage"
+    json_name: "fieldOption"
+  }
+  extension {
+    name: "oneof_option"
+    extendee: ".google.protobuf.OneofOptions"
+    number: 504479153
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.OptionsMessage"
+    json_name: "oneofOption"
+  }
+  extension {
+    name: "enum_option"
+    extendee: ".google.protobuf.EnumOptions"
+    number: 504451567
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.OptionsMessage"
+    json_name: "enumOption"
+  }
+  extension {
+    name: "enum_entry_option"
+    extendee: ".google.protobuf.EnumValueOptions"
+    number: 504450522
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.OptionsMessage"
+    json_name: "enumEntryOption"
+  }
+  extension {
+    name: "service_option"
+    extendee: ".google.protobuf.ServiceOptions"
+    number: 504387709
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.OptionsMessage"
+    json_name: "serviceOption"
+  }
+  extension {
+    name: "method_option"
+    extendee: ".google.protobuf.MethodOptions"
+    number: 504349420
+    label: LABEL_OPTIONAL
+    type: TYPE_MESSAGE
+    type_name: ".proto2_unittest.OptionsMessage"
+    json_name: "methodOption"
+  }
+  extension {
+    name: "i"
+    extendee: ".proto2_unittest.Extendee"
+    number: 1
+    label: LABEL_OPTIONAL
+    type: TYPE_INT32
+    options {
+      [proto2_unittest.field_option] {
+        plain_field: 1
+        runtime_retention_field: 2
+        source_retention_field: 3
+      }
+    }
+    json_name: "i"
+  }
+  options {
+    csharp_namespace: "ProtobufUnittest"
+    [proto2_unittest.repeated_options] {
+      plain_field: 1
+      runtime_retention_field: 2
+      source_retention_field: 3
+    }
+    [proto2_unittest.file_option] {
+      plain_field: 1
+      runtime_retention_field: 2
+      source_retention_field: 3
+    }
+    [proto2_unittest.source_retention_option]: 3
+    [proto2_unittest.runtime_retention_option]: 2
+    [proto2_unittest.plain_option]: 1
+  }
+}
