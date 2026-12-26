@@ -1173,14 +1173,11 @@
  ("a namespace may be exported" "editions"
   "(not (exported-p message))" "t"
   schemas-are-judged-as-protoc-does)
- ("a namespace may have two ranges" "editions"
-  "(= (length ranges) 1)" "ranges"
-  schemas-are-judged-as-protoc-does)
  ("a namespace may leave numbers" "editions"
-  "(= (range-descriptor-end (first ranges)) +max-field-number+)" "t"
+  "(= (range-descriptor-end range) +max-field-number+)" "t"
   schemas-are-judged-as-protoc-does)
  ("a namespace may be nested" "editions"
-  "(and (not (nested-p message))" "(and t"
+  "(not (nested-p message))" "t"
   schemas-are-judged-as-protoc-does)
  ("a message in a namespace may be exported" "editions"
   "(and (enum-descriptor-p descriptor)

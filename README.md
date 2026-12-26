@@ -77,7 +77,7 @@ also need [cl-falsify](https://github.com/thephoeron/cl-falsify).
 ## What it is for
 
 - **Portability:** SBCL, CCL, ECL, ABCL, Clasp, CLISP, CMUCL and LispWorks.
-- **Measured correctness:** all 6,695 tests of Google's conformance suite that
+- **Measured correctness:** all 6,727 tests of Google's conformance suite that
   apply pass on SBCL, and every other Lisp gives the same answers. See
   [docs/tests.md](docs/tests.md#googles-conformance-suite).
 - **Safe decoding by default:** checked bounds, and limits on size and depth. Any

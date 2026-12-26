@@ -36,8 +36,8 @@ with the recommended tests enforced as well as the required ones:
 
 | Tests | Passed | Skipped | Failed |
 |---|---|---|---|
-| Binary input and output | 2864 | 2 | 0 |
-| With JSON on either side | 2922 | 2 | 0 |
+| Binary input and output | 2865 | 2 | 0 |
+| With JSON on either side | 2953 | 2 | 0 |
 | With the text format on either side | 909 | 0 | 0 |
 
 The four skipped tests are of a message in Google's unstable edition, which isn't for

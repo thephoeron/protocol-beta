@@ -337,6 +337,7 @@
 (("edition = '2026'; local message A { export enum C { C_A = 0; } reserved 1 to max; }"))
 (("edition = '2026'; export message A { export enum C { C_A = 0; } reserved 1 to max; }") 1 50 "can't be exported")
 (("edition = '2026'; message A { export enum C { C_A = 0; } reserved 1 to 3, 4 to max; }") 1 43 "can't be exported")
+(("edition = '2026'; message A { export message C { } reserved 1 to max; }") 1 46 "can't be exported")
 (("edition = '2026'; message A { export enum C { C_A = 0; } reserved 2 to max; }") 1 43 "can't be exported")
 (("edition = '2026'; message A { export enum C { C_A = 0; } reserved 1 to 100; }") 1 43 "can't be exported")
 (("edition = '2026'; message A { message B { export enum C { C_A = 0; } reserved 1 to max; } }") 1 55 "can't be exported")

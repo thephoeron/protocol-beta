@@ -119,9 +119,13 @@ the DECODE-ERROR."
 (protocol-beta:ensure-enum 'json-kind '((:none 0) (:big-one 1) (:one 1) (:less -5))
                            :names '(("bigOne" :big-one) ("BIG" :big-one)))
 (protocol-beta:ensure-enum 'json-closed '((:first 1) (:second 2)) :closed t)
-(protocol-beta:ensure-enum 'json-renamed '((:none 0) (:big-one 1) (:one 1) (:quoted 2) (:six 6) (:same 7))
-                           :json-names '(("" :none) ("big one" :big-one) ("big one" :one)
-                                         ("a\"b" :quoted) ("6" :six) ("second" :six)))
+(defun define-json-renamed ()
+  "Define the enum JSON-RENAMED, whose values have names of their own in JSON."
+  (protocol-beta:ensure-enum
+   'json-renamed '((:none 0) (:big-one 1) (:one 1) (:quoted 2) (:six 6) (:same 7))
+   :json-names '(("" :none) ("big one" :big-one) ("big one" :one)
+                 ("a\"b" :quoted) ("6" :six) ("second" :six))))
+(define-json-renamed)
 
 (defclass json-sample (protocol-beta:message)
   ((small :initarg :small :number 1 :field-type :int32)
@@ -239,6 +243,8 @@ the DECODE-ERROR."
 
 (deftest json-has-its-own-enum-names
     (:suite json :claim "JSON writes the names that an enum has only there and reads those and the others, and text keeps to the others")
+  ;; Fields keep the enum when it is defined again.
+  (define-json-renamed)
   (let* ((renamed-values '(:none :big-one :one :quoted :six :same 6 8))
          (message (make-instance 'json-sample :renamed renamed-values))
          (json "{\"renamed\":[\"\",\"big one\",\"big one\",\"a\\\"b\",\"6\",\"SAME\",\"6\",8]}"))
@@ -246,6 +252,8 @@ the DECODE-ERROR."
     (expect-equal "{\"renamed\":[0,1,1,2,6,7,6,8]}" (protocol-beta:encode-json message :numeric-enums t))
     (expect (same-message-p (protocol-beta:decode-json 'json-sample json)
                             (protocol-beta:decode-message 'json-sample (protocol-beta:encode-message message))))
+    (expect-equal '(:none :big-one :big-one)
+                  (coerce (subseq (slot-value (protocol-beta:decode-json 'json-sample json) 'renamed) 0 3) 'list))
     (expect-equal "renamed: BIG_ONE renamed: ONE"
                   (string-right-trim " " (protocol-beta:encode-text
                                          (make-instance 'json-sample :renamed '(:big-one :one))

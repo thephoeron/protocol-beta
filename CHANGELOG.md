@@ -17,6 +17,7 @@ A milestone on the way to 0.3.0: Edition 2026.
   message or enum declares.
 - Names of enum values for JSON alone, from the option `(pb.enumvalue.json)` or the
   argument `json-names` of `ensure-enum`.
+- All 6,727 tests of Google's conformance suite for editions up to 2026 pass.
 
 ### Changed
 

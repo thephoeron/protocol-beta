@@ -142,12 +142,12 @@ for MEMBER-NAMES."
 (defun namespace-p (message)
   "True if MESSAGE only holds enums: it is local, at the top of its file, and reserves every
 number."
-  (let ((ranges (message-descriptor-reserved-ranges message)))
-    (and (not (nested-p message))
+  (let ((range (first (message-descriptor-reserved-ranges message))))
+    (and range
+         (not (nested-p message))
          (not (exported-p message))
-         (= (length ranges) 1)
-         (= (range-descriptor-start (first ranges)) 1)
-         (= (range-descriptor-end (first ranges)) +max-field-number+))))
+         (= (range-descriptor-start range) 1)
+         (= (range-descriptor-end range) +max-field-number+))))
 
 (defun check-visibility (descriptor)
   "Refuse DESCRIPTOR if it uses a type that is local to another file, or is exported from
