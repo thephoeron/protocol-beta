@@ -4,7 +4,29 @@ All notable changes to PROTOCOL-BETA are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0.0 the
 API may still change with a minor version. The 0.0.x versions are the
-milestones on the way to 0.1.0.
+milestones on the way to 0.1.0, and the 0.1.x ones those on the way to 0.2.0.
+
+## [0.1.1] - 2026-12-26
+
+A milestone on the way to 0.2.0: Google's well-known types.
+
+### Added
+
+- The classes of Google's well-known types, in the package `google.protobuf`.
+- `lisp-value` and `wrap-value`, which turn a timestamp, duration, `Struct`, `Value`,
+  `ListValue`, `FieldMask` or wrapper into a Lisp value and back.
+- `pack-any`, `unpack-any` and `any-type-name`.
+- `message-type-name` and `find-message-type`: a message class knows the full name
+  that its schema gives it.
+- The names that a schema gives fields and enum values, for JSON and the text format:
+  the slot options `:schema-name` and `:json-name`, the class option `:schema-name`,
+  and the arguments `schema-name` and `names` of `ensure-enum`.
+- The conditions `invalid-value` and `unknown-type`.
+
+### Changed
+
+- `load-schema` and `schema-source` no longer define the well-known types that a
+  schema imports, since the library has them.
 
 ## [0.1.0] - 2026-12-26
 

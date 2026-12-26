@@ -146,6 +146,38 @@ The value that can't be encoded.
 
 A list of the names of the fields that were being written, outermost first.
 
+## `invalid-value`
+
+**Kind:** condition type, a subtype of `protocol-beta-error`.
+
+One of Google's [well-known types](well-known.md) can't hold a value, or a message
+of one holds something that is no valid value of its type.
+
+### `invalid-value-value`
+
+**Kind:** reader function of `invalid-value`.
+
+The value that can't be held, or the message that holds it.
+
+### `invalid-value-reason`
+
+**Kind:** reader function of `invalid-value`.
+
+What is wrong, as a phrase.
+
+## `unknown-type`
+
+**Kind:** condition type, a subtype of `protocol-beta-error`.
+
+The message in an [`Any`](well-known.md#any) is of a type for which there is no
+class.
+
+### `unknown-type-name`
+
+**Kind:** reader function of `unknown-type`.
+
+The full name of the type, or `nil` if the `Any` doesn't say.
+
 ## `invalid-field-definition`
 
 **Kind:** condition type, a subtype of `protocol-beta-error`.

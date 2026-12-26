@@ -7,7 +7,8 @@
 
 ;;; Enums.  A value of an enum is a keyword; one that the enum doesn't name is an
 ;;; integer, if the enum is open.  An enum has no class: its symbol carries the
-;;; ENUM on its property list, and is defined as a type as well.
+;;; ENUM on its property list, and is defined as a type as well.  JSON and the text
+;;; format use the names that the schema gives the values.
 
 (defstruct (enum (:copier nil) (:predicate nil))
   "An enum: the keywords and numbers of its values."
@@ -15,7 +16,10 @@
   (numbered '() :type list)
   (closed-p nil)
   (numbers (make-hash-table :test 'eq) :type hash-table)
-  (keywords (make-hash-table) :type hash-table))
+  (keywords (make-hash-table) :type hash-table)
+  (schema-name nil :type (or null string))
+  (names (make-hash-table :test 'eq) :type hash-table)
+  (named (make-hash-table :test 'equal) :type hash-table))
 
 (defmethod print-object ((enum enum) stream)
   "Show the name of ENUM."
@@ -48,24 +52,65 @@ them as its values."
           (refuse "it has the value ~S twice" (first value)))
         (setf (gethash (first value) seen) t)))))
 
-(defun ensure-enum (name numbered &key closed documentation)
+(defun name-p (name)
+  "True if NAME can be a name in a schema."
+  (and (stringp name) (plusp (length name))))
+
+(defun default-value-name (keyword)
+  "What a schema most likely calls the value of an enum that is KEYWORD in Lisp."
+  (substitute #\_ #\- (symbol-name keyword)))
+
+(defun check-enum-names (name numbered names schema-name)
+  "Refuse NAMES and SCHEMA-NAME, for the enum NAME with the values NUMBERED, unless
+they are what ENSURE-ENUM takes."
+  (flet ((refuse (control &rest arguments)
+           (error 'invalid-field-definition :class-name name
+                                            :reason (apply #'format nil control arguments))))
+    (unless (or (null schema-name) (name-p schema-name))
+      (refuse "~S is not a name in a schema" schema-name))
+    (dolist (entry names)
+      (unless (and (typep entry '(cons string (cons keyword null)))
+                   (name-p (first entry))
+                   (assoc (second entry) numbered))
+        (refuse "~S is not a list of a name in the schema and one of its keywords" entry)))))
+
+(defun ensure-enum (name numbered &key closed documentation schema-name names)
   "Define or redefine the enum NAME, a symbol, and return NAME.  NUMBERED is a list
 of its values, each a list of a keyword and its number, and the first one is the
 default.  Of two keywords with one number, the first is what that number reads
-as.  A CLOSED enum has no other values.  NAME becomes a type too."
+as.  A CLOSED enum has no other values.  NAME becomes a type too.
+
+SCHEMA-NAME is the full name of the enum in its schema.  NAMES is a list of what
+the schema calls its values, each a list of a string and the keyword.  A keyword
+that isn't in it has its own name there, with underscores; one with several is
+written as the first."
   (check-enum-values name numbered)
+  (check-enum-names name numbered names schema-name)
   (let ((enum (or (find-enum name) (make-enum :name name)))
         (numbers (make-hash-table :test 'eq))
-        (keywords (make-hash-table)))
+        (keywords (make-hash-table))
+        (value-names (make-hash-table :test 'eq))
+        (named (make-hash-table :test 'equal)))
+    (loop for (value-name keyword) in names
+          do (setf (gethash value-name named) keyword)
+             (unless (gethash keyword value-names)
+               (setf (gethash keyword value-names) value-name)))
     (loop for (keyword number) in numbered
           do (setf (gethash keyword numbers) number)
              (unless (gethash number keywords)
-               (setf (gethash number keywords) keyword)))
+               (setf (gethash number keywords) keyword))
+             (unless (gethash keyword value-names)
+               (let ((value-name (default-value-name keyword)))
+                 (setf (gethash keyword value-names) value-name
+                       (gethash value-name named) keyword))))
     ;; Fields keep the object, so a redefinition has to change it in place.
     (setf (enum-numbered enum) (copy-tree numbered)
           (enum-closed-p enum) closed
           (enum-numbers enum) numbers
           (enum-keywords enum) keywords
+          (enum-schema-name enum) schema-name
+          (enum-names enum) value-names
+          (enum-named enum) named
           (get name 'enum) enum)
     ;; A type has no functional interface.
     (eval `(deftype ,name ()

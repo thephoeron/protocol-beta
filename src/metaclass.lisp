@@ -19,6 +19,9 @@
 ;;;   :PACKED        whether repeated numbers are written packed; T by default
 ;;;   :DELIMITED     whether a message is written as a group; NIL by default
 ;;;   :VERIFY-UTF-8  whether a string has to be UTF-8; T by default
+;;;   :SCHEMA-NAME   what the schema calls the field; by default the slot's name
+;;;                  in lower case with underscores
+;;;   :JSON-NAME     its name in JSON; by default the schema's in lowerCamelCase
 ;;;
 ;;; An unset field is an unbound slot.  Reading it gives the default and leaves
 ;;; it unset.  Only direct slot definitions carry the options: the fields of a
@@ -31,7 +34,9 @@
    (extensions :initform '() :accessor class-extensions
                :documentation "The FIELDs that ENSURE-EXTENSION gave this class.")
    (message-set :initform nil :accessor class-message-set
-                :documentation "What the class option :MESSAGE-SET says."))
+                :documentation "What the class option :MESSAGE-SET says.")
+   (schema-name :initform nil :accessor class-schema-name
+                :documentation "What the class option :SCHEMA-NAME says."))
   (:documentation "The metaclass of message classes."))
 
 (defmethod c2mop:validate-superclass ((class message-class) (superclass standard-class))
@@ -47,14 +52,17 @@
    (field-presence :initarg :presence :documentation ":EXPLICIT or :IMPLICIT.")
    (field-packed :initarg :packed :documentation "Whether numbers are written packed.")
    (field-delimited :initarg :delimited :documentation "Whether a message is written as a group.")
-   (field-verify :initarg :verify-utf-8 :documentation "Whether strings have to be UTF-8."))
+   (field-verify :initarg :verify-utf-8 :documentation "Whether strings have to be UTF-8.")
+   (field-schema-name :initarg :schema-name :documentation "What the schema calls the field.")
+   (field-json-name :initarg :json-name :documentation "The field's name in JSON."))
   (:documentation "A direct slot definition that describes a field.  An option that
 wasn't given leaves its slot unbound."))
 
 (defparameter *field-options*
   '((:number . field-number) (:field-type . field-type) (:label . field-label)
     (:default . field-default) (:oneof . field-oneof) (:presence . field-presence)
-    (:packed . field-packed) (:delimited . field-delimited) (:verify-utf-8 . field-verify))
+    (:packed . field-packed) (:delimited . field-delimited) (:verify-utf-8 . field-verify)
+    (:schema-name . field-schema-name) (:json-name . field-json-name))
   "The slot options that describe a field, and the slots of FIELD-SLOT they fill.")
 
 #+abcl
@@ -110,11 +118,32 @@ name a message class or an enum."
            (value-type-p (third type)))
       (value-type-p type)))
 
+;;; Names in the schema, which JSON and the text format use
+
+(defun camel-case (name)
+  "NAME without its underscores, each letter after one and the first in upper case."
+  (with-output-to-string (out)
+    (let ((up t))
+      (loop for char across name
+            do (cond ((char= char #\_) (setf up t))
+                     (t (write-char (if up (char-upcase char) char) out)
+                        (setf up nil)))))))
+
+(defun default-json-name (name)
+  "NAME without its underscores, and each letter after one in upper case."
+  (let ((camel (camel-case (concatenate 'string "a" name))))
+    (subseq camel 1)))
+
+(defun default-schema-name (name)
+  "What a schema most likely calls the field that is NAME, a symbol or its name, in Lisp."
+  (substitute #\_ #\- (string-downcase name)))
+
 (defun field-problem (options &optional (maximum +max-field-number+))
   "What is wrong with OPTIONS, the property list of a field's slot, or NIL.  MAXIMUM
 is the largest number it can have."
   (destructuring-bind (&key (number nil number-p) (field-type nil field-type-p) (label :optional)
                          (default nil default-p) oneof (presence :explicit)
+                         (schema-name "a") (json-name "a")
                        &allow-other-keys)
       options
     (let ((plural-p (or (eq label :repeated) (map-type-p field-type))))
@@ -130,6 +159,8 @@ is the largest number it can have."
             ((not (member presence '(:explicit :implicit)))
              (format nil "~S is not a kind of presence" presence))
             ((not (symbolp oneof)) (format nil "~S is not the name of a oneof" oneof))
+            ((not (name-p schema-name)) (format nil "~S is not a name in a schema" schema-name))
+            ((not (stringp json-name)) (format nil "~S is not a name in JSON" json-name))
             ((and default-p plural-p) "a repeated field or a map can't have a default")
             ((and default-p (scalar-type-p field-type)
                   (null (ignore-errors (list (scalar-default field-type default)))))
@@ -175,6 +206,8 @@ as the VALUE-FIELD."
   (packed-p t :read-only t)
   (delimited-p nil :read-only t)
   (verify-p t :read-only t)
+  (schema-name "" :type string :read-only t)
+  (json-name "" :type string :read-only t)
   (extension-p nil :read-only t)
   (value-field nil :read-only t)
   (kind nil :type symbol)
@@ -183,16 +216,22 @@ as the VALUE-FIELD."
 (defstruct (layout (:copier nil) (:predicate nil))
   "The fields and extensions of a message class, in order of field number.  BY-NAME
 has only the fields, and EXTENSIONS the rest by name: a field and an extension
-may have the same one.  With MESSAGE-SET-P, messages have the old MessageSet encoding."
+may have the same one.  JSON-NAMES has the fields by both their names in JSON and
+in the schema, and SCHEMA-NAMES the fields and extensions by the latter.  With
+MESSAGE-SET-P, messages have the old MessageSet encoding."
   (fields #() :type simple-vector :read-only t)
   (by-name (make-hash-table :test 'eq) :type hash-table :read-only t)
   (by-number (make-hash-table) :type hash-table :read-only t)
   (extensions (make-hash-table :test 'eq) :type hash-table :read-only t)
+  (json-names (make-hash-table :test 'equal) :type hash-table :read-only t)
+  (schema-names (make-hash-table :test 'equal) :type hash-table :read-only t)
   (message-set-p nil :read-only t))
 
 (defun options-field (name extension-p
                       &key number field-type (label :optional) (default nil default-p) oneof
-                        (presence :explicit) (packed t) delimited (verify-utf-8 t))
+                        (presence :explicit) (packed t) delimited (verify-utf-8 t)
+                        (schema-name (default-schema-name name))
+                        (json-name (default-json-name schema-name)))
   "The FIELD called NAME that the options of a slot or an extension describe."
   (let ((map-p (map-type-p field-type)))
     (make-field :name name
@@ -211,6 +250,8 @@ may have the same one.  With MESSAGE-SET-P, messages have the old MessageSet enc
                 :value-field (and map-p (make-field :name name :number 2 :type (third field-type)
                                                     :verify-p verify-utf-8))
                 :verify-p verify-utf-8
+                :schema-name schema-name
+                :json-name json-name
                 :extension-p extension-p)))
 
 (defun slot-field (slot)
@@ -244,6 +285,8 @@ Signals INVALID-FIELD-DEFINITION if the type isn't defined."
   (let ((by-name (make-hash-table :test 'eq))
         (by-number (make-hash-table))
         (extensions (make-hash-table :test 'eq))
+        (json-names (make-hash-table :test 'equal))
+        (schema-names (make-hash-table :test 'equal))
         (fields '())
         (ancestors (remove-if-not (lambda (ancestor) (typep ancestor 'message-class))
                                   (c2mop:class-precedence-list class))))
@@ -268,8 +311,17 @@ Signals INVALID-FIELD-DEFINITION if the type isn't defined."
         (dolist (extension (class-extensions ancestor))
           (unless (gethash (field-name extension) extensions)
             (add (field-name extension) extension extensions)))))
+    (dolist (field fields)
+      (setf (gethash (field-schema-name field) schema-names) field)
+      (unless (field-extension-p field)
+        (setf (gethash (field-schema-name field) json-names) field)))
+    ;; A name that was meant for JSON wins.
+    (dolist (field fields)
+      (unless (field-extension-p field)
+        (setf (gethash (field-json-name field) json-names) field)))
     (make-layout :fields (sort (coerce fields 'simple-vector) #'< :key #'field-number)
                  :by-name by-name :by-number by-number :extensions extensions
+                 :json-names json-names :schema-names schema-names
                  :message-set-p (some #'class-message-set ancestors))))
 
 (defun class-layout (class)
@@ -351,27 +403,51 @@ instances of CLASS after it has set the slot, if it has no method that does."
       (dolist (writer (c2mop:slot-definition-writers slot))
         (add-after-writer writer class (c2mop:slot-definition-name slot))))))
 
-(defmethod initialize-instance :before ((class message-class) &key name direct-slots)
+(defmethod initialize-instance :before ((class message-class) &key name direct-slots schema-name)
   "Refuse slots that don't describe valid fields before there is a class."
+  (check-schema-name name schema-name)
   (check-slots name direct-slots))
 
-(defun set-message-set (class option)
-  "Note whether CLASS has the MessageSet encoding.  OPTION is what the class option
-:MESSAGE-SET was given: DEFCLASS makes a list of it."
-  (setf (class-message-set class) (if (consp option) (first option) option)))
+;;; Message types by the names that schemas give them, for what names a type as it
+;;; goes: an Any, or an extension in the text format.
 
-(defmethod initialize-instance :after ((class message-class) &key message-set)
+(defvar *message-types* (make-hash-table :test 'equal)
+  "The message classes that have a :SCHEMA-NAME, by that name.")
+
+(defun set-class-options (class message-set schema-name)
+  "Note what the class options :MESSAGE-SET and :SCHEMA-NAME were given for CLASS:
+DEFCLASS makes a list of either."
+  (flet ((value (option) (if (consp option) (first option) option)))
+    (let ((name (value schema-name))
+          (old (class-schema-name class)))
+      (when (and old (eq (gethash old *message-types*) class))
+        (remhash old *message-types*))
+      (setf (class-message-set class) (value message-set)
+            (class-schema-name class) name)
+      (when name
+        (setf (gethash name *message-types*) class)))))
+
+(defun check-schema-name (class-name option)
+  "Refuse OPTION, what the class CLASS-NAME was given as its :SCHEMA-NAME, unless it
+is a string."
+  (let ((name (if (consp option) (first option) option)))
+    (unless (or (null name) (name-p name))
+      (error 'invalid-field-definition :class-name class-name
+                                       :reason (format nil "~S is not a name in a schema" name)))))
+
+(defmethod initialize-instance :after ((class message-class) &key message-set schema-name)
   "Prepare the writers of a new message class."
-  (set-message-set class message-set)
+  (set-class-options class message-set schema-name)
   (install-oneof-writers class))
 
-(defmethod reinitialize-instance :before ((class message-class) &key direct-slots)
+(defmethod reinitialize-instance :before ((class message-class) &key direct-slots schema-name)
   "Refuse slots that don't describe valid fields, and leave the class as it was."
+  (check-schema-name (class-name class) schema-name)
   (check-slots (class-name class) direct-slots))
 
-(defmethod reinitialize-instance :after ((class message-class) &key message-set)
+(defmethod reinitialize-instance :after ((class message-class) &key message-set schema-name)
   "Forget what was computed for a redefined message class, and prepare it again."
-  (set-message-set class message-set)
+  (set-class-options class message-set schema-name)
   (forget-layout class)
   (install-oneof-writers class))
 

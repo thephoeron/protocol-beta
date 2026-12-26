@@ -18,6 +18,14 @@
                                                (split-lines comment))))))
         (if (string= text "") nil text)))))
 
+(defparameter *shipped-files*
+  '("google/protobuf/any.proto" "google/protobuf/api.proto" "google/protobuf/duration.proto"
+    "google/protobuf/empty.proto" "google/protobuf/field_mask.proto"
+    "google/protobuf/source_context.proto" "google/protobuf/struct.proto"
+    "google/protobuf/timestamp.proto" "google/protobuf/type.proto"
+    "google/protobuf/wrappers.proto")
+  "The files of Google's well-known types, whose classes come with the library.")
+
 ;;; Enums
 
 (defun value-keyword (value)
@@ -40,7 +48,19 @@
           (mapcar (lambda (value) (list (value-keyword value) (enum-value-descriptor-number value)))
                   enum-values)
           :closed (closed-enum-p enum)
-          :documentation (documentation-text enum))))
+          :documentation (documentation-text enum)
+          :schema-name (descriptor-full-name enum)
+          :names (value-names enum))))
+
+(defun value-names (enum)
+  "The :NAMES with which ENSURE-ENUM makes ENUM: those that it wouldn't guess."
+  (let ((names (make-hash-table :test 'eq)))
+    (dolist (value (enum-descriptor-enum-values enum))
+      (push (descriptor-name value) (gethash (value-keyword value) names)))
+    (loop for value in (enum-descriptor-enum-values enum)
+          for keyword = (value-keyword value)
+          unless (equal (gethash keyword names) (list (default-value-name keyword)))
+            collect (list (descriptor-name value) keyword))))
 
 ;;; Messages
 
@@ -66,7 +86,8 @@ value is left out."
   (let ((map-p (map-field-p field))
         (presence (presence field))
         (oneof (field-descriptor-oneof field))
-        (type (field-descriptor-type field)))
+        (type (field-descriptor-type field))
+        (extension-p (field-descriptor-extendee field)))
     (append (list :number (field-descriptor-number field)
                   :field-type (lisp-field-type naming field))
             (cond (map-p '())
@@ -87,7 +108,15 @@ value is left out."
                                                      (field-descriptor-reference field))
                                             :key #'field-descriptor-type)))
                        (not (eq (feature field :utf8-validation) :verify)))
-              '(:verify-utf-8 nil)))))
+              '(:verify-utf-8 nil))
+            (cond (extension-p
+                   (list :schema-name (descriptor-full-name field)))
+                  ((string/= (descriptor-name field)
+                             (default-schema-name (lisp-name (descriptor-name field))))
+                   (list :schema-name (descriptor-name field))))
+            (unless (or extension-p
+                        (string= (json-name field) (default-json-name (descriptor-name field))))
+              (list :json-name (json-name field))))))
 
 (defun slot-definition (naming field)
   "The canonical slot specification for FIELD."
@@ -108,7 +137,8 @@ value is left out."
          (documentation (documentation-text message)))
     (check-distinct fields (mapcar (lambda (slot) (getf slot :name)) slots))
     (append (list (type-symbol naming message)
-                  :direct-slots slots)
+                  :direct-slots slots
+                  :schema-name (descriptor-full-name message))
             (when (message-set-p message)
               '(:message-set t))
             (when documentation
@@ -182,6 +212,16 @@ are in WITHOUT and what only they import."
       (visit file))
     (nreverse names)))
 
+(defun shipped-p (naming file)
+  "True if the library itself defines what FILE declares."
+  (and (member (descriptor-name file) *shipped-files* :test #'string=)
+       (string= (file-package-name file) "google.protobuf")
+       (eq (file-package file (naming-packages naming)) (find-package '#:google.protobuf))))
+
+(defun files-to-define (naming files)
+  "Those of FILES that the library itself doesn't define already."
+  (remove-if (lambda (file) (shipped-p naming file)) files))
+
 (defun type-definitions (naming files)
   "The definitions, as ENUM-DEFINITION and CLASS-DEFINITION return them, of the enums
 and of the messages that FILES declare."
@@ -196,7 +236,9 @@ and of the messages that FILES declare."
     (values (nreverse enums) (nreverse classes))))
 
 (defun define-types (naming files)
-  "Define the enums, classes and extensions that FILES declare."
+  "Define the enums, classes and extensions that FILES declare, but for those that
+come with the library."
+  (setf files (files-to-define naming files))
   (multiple-value-bind (enums classes) (type-definitions naming files)
     ;; Enums first: a symbol that names neither yet is taken for a class.
     (dolist (definition enums)
@@ -234,8 +276,9 @@ FILE is a string, the name that another file would import it by, or a pathname.
 Files are looked for among SOURCES, lists of a name and a string or a vector of
 octets, then in DIRECTORIES, then among the ones that come with the library.
 Each package of the schema becomes a Lisp package; PACKAGES, lists of the name of
-one and a Lisp package, says which to use instead.  MAX-SIZE is the most octets
-to read from a file.  Signals a SCHEMA-ERROR, and defines no class, if a file is
+one and a Lisp package, says which to use instead.  Google's well-known types are
+defined already, in the package GOOGLE.PROTOBUF, and stay as they are.  MAX-SIZE is
+the most octets to read from a file.  Signals a SCHEMA-ERROR, and defines no class, if a file is
 missing or isn't valid, or if two names would be the same in Lisp."
   (let ((file (compile-file-schema file directories sources max-size))
         (naming (make-naming packages)))

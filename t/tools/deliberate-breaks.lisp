@@ -55,8 +55,12 @@
            (first (cl-falsify:report-results (cl-falsify:run name :print nil))))
           '(:falsified :flaky)))
 
-(defun caught-p (file old new tests)
-  "True if each of TESTS is falsified once OLD is NEW in src/FILE."
+(defparameter *processes* 4
+  "How many breaks to try at a time.")
+
+(defun start-break (file old new tests)
+  "Start a process that says whether each of TESTS is falsified once OLD is NEW in
+src/FILE, and return its number."
   (let ((definition (broken-definition file old new))
         (process (sb-posix:fork)))
     (if (zerop process)
@@ -69,17 +73,31 @@
                       (format nil "(cl:in-package ~S) ~A" (file-package-name file) definition)))
                (setf caught (every #'falsified-p tests)))))
           (sb-ext:exit :code (if caught 0 1) :abort t))
-        (zerop (sb-posix:wexitstatus (nth-value 1 (sb-posix:waitpid process 0)))))))
+        process)))
+
+(defun caught-p (process)
+  "True if PROCESS, from START-BREAK, ends by saying that every test failed."
+  (zerop (sb-posix:wexitstatus (nth-value 1 (sb-posix:waitpid process 0)))))
 
 (let ((missed 0)
-      (breaks (uiop:read-file-form "t/tools/breaks.sexp")))
-  (loop for (description file old new . tests) in breaks
-        do (handler-case (unless (caught-p file old new tests)
-                           (incf missed)
-                           (format t "~&NOT CAUGHT  ~A~%" description))
-             (error (condition)
+      (breaks (uiop:read-file-form "t/tools/breaks.sexp"))
+      (running '()))
+  (flet ((finish-one ()
+           (destructuring-bind (description . process) (pop running)
+             (unless (caught-p process)
                (incf missed)
-               (format t "~&CAN'T BREAK  ~A: ~A~%" description condition))))
+               (format t "~&NOT CAUGHT  ~A~%" description)))))
+    (loop for (description file old new . tests) in breaks
+          do (when (= (length running) *processes*)
+               (finish-one))
+             (handler-case (setf running
+                                 (append running
+                                         (list (cons description (start-break file old new tests)))))
+               (error (condition)
+                 (incf missed)
+                 (format t "~&CAN'T BREAK  ~A: ~A~%" description condition))))
+    (loop while running
+          do (finish-one)))
   (let ((clean (cl-falsify:report-passed-p (cl-falsify:run 'all :print nil))))
     (format t "~&~D of ~D breaks caught; the unbroken suite ~:[fails~;passes~].~%"
             (- (length breaks) missed) (length breaks) clean)

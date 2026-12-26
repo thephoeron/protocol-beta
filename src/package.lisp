@@ -27,6 +27,11 @@
            #:unknown-field-number
            #:missing-field
            #:missing-field-name
+           #:invalid-value
+           #:invalid-value-value
+           #:invalid-value-reason
+           #:unknown-type
+           #:unknown-type-name
            ;; Floats a Lisp may not be able to represent
            #:classify-float
            ;; Messages
@@ -44,6 +49,14 @@
            #:extension-set-p
            #:clear-extension
            #:merge-message
+           #:message-type-name
+           #:find-message-type
+           ;; Well-known types
+           #:lisp-value
+           #:wrap-value
+           #:pack-any
+           #:unpack-any
+           #:any-type-name
            ;; Enums
            #:ensure-enum
            #:enum-values

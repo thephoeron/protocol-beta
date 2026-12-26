@@ -127,6 +127,30 @@ the enum doesn't have, where the caller asked for these to be errors."))
              (write-path (encode-error-path condition) stream)
              (format stream ": ~A." (encode-error-reason condition)))))
 
+;;; Well-known types
+
+(define-condition invalid-value (protocol-beta-error)
+  ((value :initarg :value :reader invalid-value-value
+          :documentation "The value, or the message that holds it.")
+   (reason :initarg :reason :reader invalid-value-reason
+           :documentation "What is wrong, as a phrase."))
+  (:documentation "A value that a well-known type can't hold, or a message of one that holds no
+valid value.")
+  (:report (lambda (condition stream)
+             (let ((*print-length* 8)
+                   (*print-level* 2)
+                   (*print-circle* nil))
+               (format stream "~S is not valid: ~A." (invalid-value-value condition)
+                       (invalid-value-reason condition))))))
+
+(define-condition unknown-type (protocol-beta-error)
+  ((name :initarg :name :reader unknown-type-name
+         :documentation "The full name of the type, or NIL if there wasn't one."))
+  (:documentation "An Any that holds a message of a type for which there is no class.")
+  (:report (lambda (condition stream)
+             (format stream "There is no message class for the type ~S."
+                     (unknown-type-name condition)))))
+
 ;;; Definitions
 
 (define-condition invalid-field-definition (protocol-beta-error)

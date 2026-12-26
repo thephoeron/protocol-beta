@@ -88,6 +88,11 @@ options. Left out, they mean what Edition 2023 means by default.
 | `:packed` | whether repeated numbers are written packed; `t` by default. Both forms are always read |
 | `:delimited` | whether a message is written as a group; `nil` by default |
 | `:verify-utf-8` | whether a string has to be UTF-8; `t` by default |
+| `:schema-name` | what the schema calls the field; by default the slot's name in lower case, with underscores for hyphens |
+| `:json-name` | the field's name in JSON; by default the schema's in lowerCamelCase |
+
+The class option `(:schema-name "shop.Order")` gives the full name that the schema
+has for the class. An [`Any`](well-known.md#any) finds the class by it.
 
 The class option `(:message-set t)` makes a class, and those below it, a
 MessageSet: it has no fields, only [extensions](#extensions) that hold a message
@@ -253,11 +258,12 @@ one message may have the same name.
 
 **Kind:** function.
 
-**Syntax:** `ensure-extension name class &key number field-type label default packed delimited verify-utf-8` → `name`
+**Syntax:** `ensure-extension name class &key number field-type label default packed delimited verify-utf-8 schema-name json-name` → `name`
 
 Defines or redefines the extension `name` of `class`, a message class or its
 name. `load-schema` does this for each `extend` in a schema. The options are those
-of a [slot](#message-class). Signals
+of a [slot](#message-class), but the `schema-name` of an extension is a full one, like
+`"shop.gift_note"`. Signals
 [`invalid-field-definition`](conditions.md#invalid-field-definition) if they are
 wrong, or if a field or another extension of the class has the number.
 

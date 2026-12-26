@@ -44,19 +44,19 @@
 
 (defun write-class (definition stream)
   "Write the DEFCLASS form for DEFINITION, from CLASS-DEFINITION."
-  (destructuring-bind (name &key direct-slots message-set documentation) definition
+  (destructuring-bind (name &key direct-slots message-set schema-name documentation) definition
     (format stream "~2%(defclass ~S (~S)~%  (" name 'message)
     (loop for (slot . more) on direct-slots
           do (write-slot slot stream)
              (when more (format stream "~%   ")))
-    (format stream ")~%  (:metaclass ~S)~@[~%  (:message-set ~S)~]~@[~%  (:documentation ~S)~])"
-            'message-class message-set documentation)))
+    (format stream ")~%  (:metaclass ~S)~@[~%  (:message-set ~S)~]~%  (:schema-name ~S)~@[~%  (:documentation ~S)~])"
+            'message-class message-set schema-name documentation)))
 
 (defun write-enum (definition stream)
   "Write the form that makes an enum of DEFINITION, from ENUM-DEFINITION."
-  (destructuring-bind (name numbered &key closed documentation) definition
-    (format stream "~2%(~S '~S~%  '(~{~S~^~%    ~})~@[~%  :closed ~S~]~@[~%  :documentation ~S~])"
-            'ensure-enum name numbered closed documentation)))
+  (destructuring-bind (name numbered &key closed documentation schema-name names) definition
+    (format stream "~2%(~S '~S~%  '(~{~S~^~%    ~})~@[~%  :closed ~S~]~%  :schema-name ~S~@[~%  :names '~S~]~@[~%  :documentation ~S~])"
+            'ensure-enum name numbered closed schema-name names documentation)))
 
 (defun write-extension (definition stream)
   "Write the form that makes an extension of DEFINITION, from EXTENSION-DEFINITION."
@@ -128,12 +128,13 @@ symbols in DEFINITIONS."
                                 (max-size +default-max-schema-size+) without)
   "The source, a string, of a Lisp file that defines what LOAD-SCHEMA defines for the
 same arguments.  What the files whose names are in WITHOUT define is left out;
-the source needs it to be there.  Two more values are lists of names of files: those
+the source needs it to be there, as Google's well-known types are.  Two more values are lists of names of files: those
 whose definitions are in the source, and all that were read."
   (let* ((file (compile-file-schema file directories sources max-size))
-         (defined (imported-files file without))
+         (naming (make-naming packages))
+         (defined (files-to-define naming (imported-files file without)))
          (source (with-output-to-string (stream)
                    (with-standard-io-syntax
                      (let ((*print-readably* nil) (*print-case* :downcase))
-                       (write-source (make-naming packages) file defined stream))))))
+                       (write-source naming file defined stream))))))
     (values source (mapcar #'descriptor-name defined) (read-files file))))

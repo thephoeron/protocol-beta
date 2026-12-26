@@ -16,6 +16,17 @@ TYPE-ERROR if it is none."
         found
         (error 'type-error :datum class :expected-type 'message-class))))
 
+(defun find-message-type (name)
+  "The message class that a schema calls NAME, a full name such as
+\"google.protobuf.Any\", or NIL if there is none."
+  (check-type name string)
+  (values (gethash name *message-types*)))
+
+(defun message-type-name (class)
+  "What its schema calls CLASS, which is a message class, its name or a message: a full
+name such as \"google.protobuf.Any\".  NIL if the class was defined without one."
+  (class-schema-name (if (typep class 'message) (message-class-of class) (find-message-class class))))
+
 (defun require-field (message name)
   "The FIELD of MESSAGE called NAME.  Signals a TYPE-ERROR if there is none."
   (require-named name (layout-by-name (class-layout (message-class-of message)))))
@@ -103,12 +114,14 @@ Signals a DECODE-ERROR if OCTETS aren't fields."
 ;;; Extensions
 
 (defun ensure-extension (name class &rest options
-                         &key number field-type label default packed delimited verify-utf-8)
+                         &key number field-type label default packed delimited verify-utf-8
+                           schema-name json-name)
   "Define or redefine the extension NAME, a symbol, of the message class CLASS, or
 of the class it names, and return NAME.  The options mean what they do for a
-slot.  Signals INVALID-FIELD-DEFINITION if they don't describe a valid field, or
+slot, but the schema's name for an extension is a full one.  Signals INVALID-FIELD-DEFINITION if they don't describe a valid field, or
 if CLASS has another field with that number."
-  (declare (ignore number field-type label default packed delimited verify-utf-8))
+  (declare (ignore number field-type label default packed delimited verify-utf-8 schema-name
+                   json-name))
   (check-type name (and symbol (not null)))
   (let* ((class (find-message-class class))
          (old (class-extensions class))

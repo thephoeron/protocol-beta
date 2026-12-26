@@ -24,6 +24,9 @@ import it. Files are looked for in three places, in this order:
    a pathname.
 3. The files that come with the library, those of `google/protobuf/`.
 
+Google's [well-known types](well-known.md) have their classes already, and aren't
+defined again unless `packages` gives `google.protobuf` another Lisp package.
+
 ```lisp
 (load-schema "shop.proto"
              :sources '(("shop.proto" "
@@ -93,7 +96,8 @@ Returns the text of a Lisp file that defines what `load-schema` would define for
 same arguments: `defclass` forms, and calls of `ensure-enum`, `ensure-extension`
 and `ensure-schema-package`. What the schemas named in `without`, a list of the
 names they are imported by, define is left out, and has to be there before the
-file is loaded. The other two values are lists of such names too: the schemas
+file is loaded. So is what Google's [well-known types](well-known.md) define, which
+the library has. The other two values are lists of such names too: the schemas
 whose definitions are in the source, and all that were read.
 
 ```lisp
@@ -113,7 +117,8 @@ whose definitions are in the source, and all that were read.
 (defclass note:note (protocol-beta:message)
   ((note:text :accessor note:text :initarg :text
     :number 1 :field-type :string :presence :implicit))
-  (:metaclass protocol-beta:message-class))
+  (:metaclass protocol-beta:message-class)
+  (:schema-name \"Note\"))
 "
 ```
 

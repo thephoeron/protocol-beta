@@ -312,15 +312,6 @@ DESCRIPTOR."
       (fail-parsing parser "\"~A\" is not a message type." name))
     name))
 
-(defun camel-case (name)
-  "NAME without its underscores, each letter after one and the first in upper case."
-  (with-output-to-string (out)
-    (let ((up t))
-      (loop for char across name
-            do (cond ((char= char #\_) (setf up t))
-                     (t (write-char (if up (char-upcase char) char) out)
-                        (setf up nil)))))))
-
 (defun parse-map-field (parser field parent)
   "Step over the types of a map, and make the message type of its entries."
   (when (or (field-descriptor-label field) (field-descriptor-extendee-name field)

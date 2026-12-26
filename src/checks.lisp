@@ -102,11 +102,6 @@ a number.  Two values of an enum may; CHECK-ALIASES sees to those."
   (or (field-descriptor-json-name field)
       (default-json-name (descriptor-name field))))
 
-(defun default-json-name (name)
-  "NAME without its underscores, and each letter after one in upper case."
-  (let ((camel (camel-case (concatenate 'string "a" name))))
-    (subseq camel 1)))
-
 (defun check-json-names (message)
   "Refuse two fields of MESSAGE that have the same name in JSON.  proto2 allows
 it for names that aren't chosen with json_name."

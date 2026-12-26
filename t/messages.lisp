@@ -250,7 +250,8 @@ values, and the same unknown fields."
   ;; number too small for a double is zero there.
   (dolist (text '("29 01 00 00 00 00 00 f0 7f" "29 00 00 00 00 00 00 f8 ff"))
     (expect-equal 9 (length (encoded (decoded 'implicit text))) :description text))
-  (expect-equal '() (encoded (make-instance 'implicit :twice (expt 10 -400)))))
+  (expect-equal '() (encoded (make-instance 'implicit :twice (expt 10 -400))))
+  (expect-signals protocol-beta:encode-error (encoded (make-instance 'implicit :twice "0"))))
 
 (deftest fields-are-set-and-cleared
     (:suite messages :claim "FIELD-SET-P says whether a field would be written, and CLEAR-FIELD unsets it")

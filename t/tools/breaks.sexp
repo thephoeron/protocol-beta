@@ -439,7 +439,7 @@
   ":message-set-p (some #'class-message-set ancestors)" ":message-set-p (class-message-set class)"
   subclasses-have-extensions)
  ("the class option of a MessageSet is always true" "metaclass"
-  "(if (consp option) (first option) option)" "option"
+  "(value (option) (if (consp option) (first option) option))" "(value (option) option)"
   subclasses-have-extensions)
  ("an extension keeps its value when it is unset" "metaclass"
   "(remhash (field-name field) (message-extensions message))" "nil"
@@ -540,10 +540,12 @@
   "(getf slot :documentation)" "nil"
   source-is-readable)
  ("an enum loses its documentation" "source"
-  "'ensure-enum name numbered closed documentation" "'ensure-enum name numbered closed nil"
+  "'ensure-enum name numbered closed schema-name names documentation"
+  "'ensure-enum name numbered closed schema-name names nil"
   source-is-readable)
  ("a closed enum becomes open" "source"
-  "'ensure-enum name numbered closed documentation" "'ensure-enum name numbered nil documentation"
+  "'ensure-enum name numbered closed schema-name names documentation"
+  "'ensure-enum name numbered nil schema-name names documentation"
   source-defines-the-same)
  ("a name in an extension is evaluated" "source"
   "(unless (constantp value)" "(unless t"
@@ -552,7 +554,8 @@
   "(setf extensions (nreverse extensions))" "(setf extensions '())"
   source-defines-the-same)
  ("a MessageSet is written as an ordinary message" "source"
-  "'message-class message-set documentation" "'message-class nil documentation"
+  "'message-class message-set schema-name documentation"
+  "'message-class nil schema-name documentation"
   source-defines-the-same)
  ("a string in source isn't escaped" "source"
   "(string (prin1 value stream))" "(string (format stream \"\\\"~A\\\"\" value))"
@@ -580,4 +583,82 @@
   systems-have-schemas)
  ("packages chosen for a schema are ignored" "asdf"
   ":packages (schema-file-packages component)" ":packages nil"
-  systems-have-schemas))
+  systems-have-schemas)
+ ("a class keeps a name that it had before" "metaclass"
+  "(remhash old *message-types*)" "nil"
+  schema-names-find-classes)
+ ("a class isn't found by its name" "metaclass"
+  "(setf (gethash name *message-types*) class)" "nil"
+  schema-names-find-classes)
+ ("any schema name of a class is taken" "metaclass"
+  "(or (null name) (name-p name))" "t"
+  schema-names-find-classes)
+ ("a field's own name in JSON is lost" "classes"
+  "(list :json-name (json-name field))" "'()"
+  source-is-readable)
+ ("a field's name in the schema is lost" "classes"
+  "(list :schema-name (descriptor-name field))" "'()"
+  source-is-readable)
+ ("an enum value's name in the schema is lost" "classes"
+  "unless (equal (gethash keyword names) (list (default-value-name keyword)))" "unless t"
+  source-is-readable)
+ ("the library's own classes are defined again" "classes"
+  "(remove-if (lambda (file) (shipped-p naming file)) files)" "files"
+  systems-have-schemas)
+ ("the library's own classes stand in for a package that was chosen" "classes"
+  "(eq (file-package file (naming-packages naming)) (find-package '#:google.protobuf))" "t"
+  shipped-classes-stay)
+ ("a Timestamp counts from another day" "well-known"
+  "(- time +unix-epoch+)" "(- time 2208902400)"
+  timestamps-are-universal-times)
+ ("a Timestamp may be before the year 1" "well-known"
+  "(integer ,+minimum-timestamp+ ,+maximum-timestamp+)" "(integer * ,+maximum-timestamp+)"
+  timestamps-are-universal-times)
+ ("a Timestamp may be after 9999" "well-known"
+  "(integer ,+minimum-timestamp+ ,+maximum-timestamp+)" "(integer ,+minimum-timestamp+ *)"
+  timestamps-are-universal-times)
+ ("a Timestamp may have a whole second of nanoseconds" "well-known"
+  "(integer 0 (,+nanoseconds+))" "(integer 0 ,+nanoseconds+)"
+  timestamps-are-universal-times)
+ ("a Duration may be of any length" "well-known"
+  "(integer ,(- +maximum-duration+) ,+maximum-duration+)" "integer"
+  durations-have-limits)
+ ("a Duration may have a whole second of nanoseconds" "well-known"
+  "(< (abs nanoseconds) +nanoseconds+)" "(<= (abs nanoseconds) +nanoseconds+)"
+  durations-have-limits)
+ ("the parts of a Duration may have two signs" "well-known"
+  "(minusp (* seconds nanoseconds))" "nil"
+  durations-have-limits)
+ ("a Duration's nanoseconds are cut off" "well-known"
+  "(round (* (rational duration) +nanoseconds+))" "(truncate (* (rational duration) +nanoseconds+))"
+  durations-have-limits)
+ ("infinity is made a Duration" "well-known"
+  "(eq (classify-float duration) :finite)" "t"
+  durations-have-limits)
+ ("an empty Value means null" "well-known"
+  "((nil) (refuse-value message \"a Value has to hold something\"))
+      (1 :null)" "((nil 1) :null)"
+  values-are-told-apart)
+ ("a Struct's keys may be numbers" "well-known"
+  "(unless (stringp key)" "(unless t"
+  values-are-told-apart)
+ ("a string is made a ListValue" "well-known"
+  "(and (vectorp values) (not (stringp values)))" "(vectorp values)"
+  values-are-told-apart)
+ ("a wrapper takes octets for a string" "well-known"
+  "(scalar-default type value t)" "(scalar-default type value)"
+  wrappers-hold-values)
+ ("a path of a FieldMask may be anything" "well-known"
+  "(and (listp paths) (every #'stringp paths))" "(listp paths)"
+  field-masks-are-paths)
+ ("a type URL needs no slash" "well-known"
+  "(and slash (< (1+ slash) (length url)) (subseq url (1+ slash)))"
+  "(let ((slash (or slash -1))) (and (< (1+ slash) (length url)) (subseq url (1+ slash))))"
+  unknown-types-stay-packed)
+ ("a type URL's name starts after its first slash" "well-known"
+  "(position #\\/ url :from-end t)" "(position #\\/ url)"
+  unknown-types-stay-packed)
+ ("UNPACK-ANY ignores its options" "well-known"
+  "(apply #'decode-message (any-class any) (numbered-value any 2) options)"
+  "(progn options (decode-message (any-class any) (numbered-value any 2)))"
+  any-holds-a-message))

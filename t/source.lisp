@@ -71,15 +71,30 @@ the files so far would count for the rest of the run otherwise."
         (protocol-beta::field-packed-p field)
         (protocol-beta::field-delimited-p field)
         (protocol-beta::field-verify-p field)
+        (protocol-beta::field-schema-name field)
+        (protocol-beta::field-json-name field)
         (protocol-beta::field-extension-p field)
         (let ((value-field (protocol-beta::field-value-field field)))
           (and value-field (field-facts value-field)))))
+
+(defun enum-facts (enum)
+  "The names that the schema of ENUM gives it and its values."
+  (list (protocol-beta::enum-schema-name enum)
+        (sort (loop for keyword being the hash-keys of (protocol-beta::enum-names enum)
+                      using (hash-value name)
+                    collect (list keyword name))
+              #'string< :key #'second)
+        (sort (loop for name being the hash-keys of (protocol-beta::enum-named enum)
+                      using (hash-value keyword)
+                    collect (list keyword name))
+              #'string< :key #'second)))
 
 (defun type-facts (name)
   "Everything about the class or enum called NAME that its schema says."
   (let ((class (find-class name nil)))
     (if (typep class 'protocol-beta:message-class)
         (list (documentation class t)
+              (protocol-beta:message-type-name class)
               (protocol-beta::message-set-class-p class)
               (loop for field across (protocol-beta::layout-fields (protocol-beta::class-layout class))
                     collect (field-facts field))
@@ -91,6 +106,7 @@ the files so far would count for the rest of the run otherwise."
                               (if (equal text "") nil text))))
         (list (documentation name 'type)
               (protocol-beta:enum-values name)
+              (enum-facts (protocol-beta::find-enum name))
               (typep 12345 name)))))
 
 (defun renamed (packages)
@@ -129,6 +145,8 @@ Lisp package than LOAD-SCHEMA would."
           "  '((:none 0)"
           "    (:gift-box 1))"
           "  :closed t"
+          "  :schema-name \"pb_test.source.Line.Wrapping\""
+          "  :names '((\"GiftBox\" :gift-box))"
           "  :documentation \"How it is \\\"wrapped\\\".\")"
           ""
           "(defclass pb-test.source:line (protocol-beta:message)"
@@ -136,18 +154,19 @@ Lisp package than LOAD-SCHEMA would."
           "    :number 1 :field-type :string :label :required :verify-utf-8 nil"
           "    :documentation \"What it is.\")"
           "   (pb-test.source:how-many :accessor pb-test.source:how-many :initarg :how-many"
-          "    :number 2 :field-type :double :default 1.5d0 :oneof pb-test.source:key)"
+          "    :number 2 :field-type :double :default 1.5d0 :oneof pb-test.source:key :schema-name \"howMany\")"
           "   (pb-test.source:sizes :accessor pb-test.source:sizes :initarg :sizes"
           "    :number 3 :field-type (:map :int32 pb-test.source:line))"
           "   (pb-test.source:wrapping :accessor pb-test.source:wrapping :initarg :wrapping"
           "    :number 4 :field-type pb-test.source:line.wrapping :default :gift-box)"
           "   (pb-test.source:mark :accessor pb-test.source:mark :initarg :mark"
-          "    :number 6 :field-type :string :default \"\\\"\\\\\" :verify-utf-8 nil))"
+          "    :number 6 :field-type :string :default \"\\\"\\\\\" :verify-utf-8 nil :json-name \"@mark\"))"
           "  (:metaclass protocol-beta:message-class)"
+          "  (:schema-name \"pb_test.source.Line\")"
           "  (:documentation \"A line of an order.\"))"
           ""
           "(protocol-beta:ensure-extension 'pb-test.source:note 'pb-test.source:line"
-          "  :number 5 :field-type :bytes :default #(97 0))")
+          "  :number 5 :field-type :bytes :default #(97 0) :schema-name \"pb_test.source.note\")")
    (values (protocol-beta:schema-source "test.proto" :sources (list (list "test.proto" "
 package pb_test.source;
 // A line of an order.
@@ -157,9 +176,9 @@ message Line {
   oneof key { double howMany = 2 [default = 1.5]; }
   map<int32, Line> sizes = 3;
   // How it is \"wrapped\".
-  enum Wrapping { NONE = 0; GIFT_BOX = 1; }
-  optional Wrapping wrapping = 4 [default = GIFT_BOX];
-  optional string mark = 6 [default = '\"\\\\'];
+  enum Wrapping { NONE = 0; GiftBox = 1; }
+  optional Wrapping wrapping = 4 [default = GiftBox];
+  optional string mark = 6 [default = '\"\\\\', json_name = '@mark'];
   extensions 5;
 }
 extend Line { optional bytes note = 5 [default = 'a\\0']; }
@@ -233,7 +252,8 @@ extend Line { optional bytes note = 5 [default = 'a\\0']; }
   :components ((:file \"packages\")
                (:module \"proto\"
                 :depends-on (\"packages\")
-                :components ((\"protocol-beta/asdf:schema-file\" \"acme/money\")
+                :components ((\"protocol-beta/asdf:schema-file\" \"acme/money\"
+                              :directories (\"proto/\" \"more/\"))
                              (\"protocol-beta/asdf:schema-file\" \"shop\"
                               :depends-on (\"acme/money\")
                               :directories (\"proto/\" \"more/\")
@@ -255,18 +275,21 @@ message Order { repeated shop.Line lines = 1; }
     ("proto/acme/money.proto" "
 syntax = 'proto3';
 package pb_test.acme;
+import 'unit.proto';
 import 'google/protobuf/timestamp.proto';
 // Größe
-message Money { int64 units = 1; google.protobuf.Timestamp at = 2; }
+message Money { int64 units = 1; google.protobuf.Timestamp at = 2; Unit unit = 4; }
 ")
+    ("more/unit.proto" "syntax = 'proto3'; package pb_test.acme; message Unit { int32 size = 1; }")
     ("more/size.proto" "syntax = 'proto3'; package pb_test.size; message Size { int32 height = 1; }")
     ("proto/shop.proto" "
 syntax = 'proto3';
 package pb_test.shop;
 import 'acme/money.proto';
+import 'unit.proto';
 import 'google/protobuf/timestamp.proto';
 import 'size.proto';
-message Line { acme.Money price = 1; size.Size size = 2; google.protobuf.Timestamp at = 3; }
+message Line { acme.Money price = 1; size.Size size = 2; google.protobuf.Timestamp at = 3; acme.Unit unit = 4; }
 ")
     ("proto/shop.lisp" "
 (in-package #:pb-test-shop)
@@ -306,10 +329,11 @@ component, and a Lisp file with the name of a schema.")
        (let ((money (source "proto" "acme/money")) (shop (source "proto" "shop"))
              (api (source "api" "api")))
          (expect-equal 1 (count-of "(defclass" api))
-         (expect (search "(defclass google.protobuf:timestamp" money))
+         (expect (search "(defclass pb-test.acme:unit" money))
+         (expect (not (search "(defclass google.protobuf:timestamp" money)))
          (expect (search "(defclass pb-test.acme:money" money))
          (expect (search "(defclass pb-test.size:size" shop))
-         (expect (not (search "(defclass google.protobuf:timestamp" shop)))
+         (expect (not (search "(defclass pb-test.acme:unit" shop)))
          (expect (not (search "(defclass pb-test.acme:money" shop))))
        ;; A change to a component, then one to a file that is only imported
        (loop for (name text slot package) in '(("proto/acme/money.proto" "syntax = 'proto3'; package pb_test.acme; message Money { int64 units = 1; int32 cents = 3; }"

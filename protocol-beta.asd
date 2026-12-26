@@ -45,7 +45,9 @@
                (:file "checks")
                (:file "names")
                (:file "classes")
-               (:file "source"))
+               (:file "source")
+               (:file "well-known-types")
+               (:file "well-known"))
   :in-order-to ((test-op (test-op "protocol-beta/test"))))
 
 (defsystem "protocol-beta/asdf"
@@ -82,6 +84,7 @@
                (:file "extensions")
                (:file "conformance")
                (:file "source")
+               (:file "well-known")
                (:file "docs"))
   :perform (test-op (op c)
              (symbol-call '#:cl-falsify '#:test-system
