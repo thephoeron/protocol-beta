@@ -17,17 +17,16 @@
                                                           (layout-fields (class-layout class))))))))
 
 (defun default-value-p (field value)
-  "True if VALUE is the one that FIELD, with implicit presence, leaves out.  A
-negative zero is not: it isn't the same bits as zero."
-  (case (field-kind field)
-    (:enum (eql 0 (value-number (field-referent field) value)))
-    (:message nil)
-    (t (case (field-type field)
-         ((:string :bytes) (and (typep value 'vector) (zerop (length value))))
-         (:bool (null value))
-         ((:float :double) (and (realp value) (zerop value)
-                                (eql 0 (double-bits value))))
-         (t (eql value 0))))))
+  "True if VALUE is the one that FIELD, which has implicit presence and holds no
+message, leaves out.  A negative zero is not: it isn't the same bits as zero."
+  (if (eq (field-kind field) :enum)
+      (eql 0 (value-number (field-referent field) value))
+      (case (field-type field)
+        ((:string :bytes) (and (typep value 'vector) (zerop (length value))))
+        (:bool (null value))
+        ((:float :double) (and (realp value) (zerop value)
+                               (eql 0 (double-bits value))))
+        (t (eql value 0)))))
 
 (defun present-p (field value)
   "True if VALUE, what the slot of FIELD holds, is something to write."

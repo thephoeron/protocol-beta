@@ -106,11 +106,11 @@ names of its types."
 (deftest comments-become-documentation
     (:suite classes :claim "Comments in a schema document the class, its slots and the enum")
   (destructuring-bind (enum class)
-      (load-text (format nil "package pb_test.docs;~%// What M is.~%//   In two lines.~%message M {~%  optional int32 a = 1; // What a is.~%  optional int32 b = 2;~%}~%/* What E is. */ enum E { X = 0; }~%"))
+      (load-text (format nil "package pb_test.docs;~%// What M is.~%//   In two lines.~%message M {~%  optional int32 a = 1; // What a is.~%  optional int32 b = 2;~%  //~%  optional int32 c = 3;~%}~%/* What E is. */ enum E { X = 0; }~%"))
     (expect-equal (format nil "What M is.~%In two lines.") (documentation class 'type))
     (expect-equal "What E is." (documentation enum 'type))
     ;; CMUCL gives an empty string for a slot without documentation.
-    (expect-equal '("What a is." "")
+    (expect-equal '("What a is." "" "")
                   (mapcar (lambda (slot) (or (documentation slot t) ""))
                           (c2mop:class-direct-slots (find-class class))))))
 
@@ -158,6 +158,23 @@ names of its types."
                 (load-problem "package other_cl; message List { }"
                               :packages '(("other_cl" #:pb-test.uses-cl)))))
 
+(deftest inherited-symbols-are-used
+    (:suite classes :claim "A symbol that a chosen package inherits names what has its name, and isn't exported")
+  (let ((above (own-package '#:pb-test.above)))
+    (export (intern "SHARED" above) above)
+    (own-package '#:pb-test.below '#:pb-test.above)
+    (expect-equal (list (intern "SHARED" above))
+                  (load-text "package below; message Shared { }"
+                             :packages '(("below" #:pb-test.below))))
+    (expect-equal :inherited (nth-value 1 (find-symbol "SHARED" '#:pb-test.below)))))
+
+(deftest sources-are-text-or-octets
+    (:suite classes :claim "The contents of a source are a string or a vector of octets")
+  (expect-equal 1 (length (protocol-beta:load-schema
+                           "octets.proto" :sources (list (list "octets.proto" (utf-8 "message M { }"))))))
+  (expect-signals type-error
+      (protocol-beta:load-schema "octets.proto" :sources '(("octets.proto" #(message))))))
+
 (deftest files-are-loaded-by-path
     (:suite classes :claim "A pathname is loaded from its directory, and a name is looked for in the current one")
   (let ((path (data-file "own/google/protobuf/any.proto")) (packages '(("any" #:pb-test.any))))
@@ -203,6 +220,7 @@ OPTIONS signals, or NIL."
                ("own use" :number 19500 :field-type :int32) ("needs a :FIELD-TYPE" :number 1)
                ("not a field type" :number 1 :field-type :integer) ("not a field type" :number 1 :field-type nil)
                ("not a field type" :number 1 :field-type (:map :float :int32))
+               ("not a field type" :number 1 :field-type (:map shade :int32))
                ("not a field type" :number 1 :field-type (:map :int32))
                ("not a field type" :number 1 :field-type (:map :int32 (:map :int32 :int32)))
                ("not a field type" :number 1 :field-type (:map :int32 :integer))

@@ -109,7 +109,7 @@
   "(sort (coerce fields 'simple-vector) #'< :key #'field-number)" "(coerce fields 'simple-vector)"
   slot-options-are-kept)
  ("a class's own field doesn't hide the one it inherits" "metaclass"
-  "(not (gethash name layout))" "name"
+  "(not (gethash name by-name))" "name"
   unset-fields-read-as-defaults)
  ("setting a member leaves its siblings" "metaclass"
   "(slot-makunbound message (field-name other))" "nil"
@@ -124,10 +124,12 @@
   "(mapc #'forget-layout (c2mop:class-direct-subclasses class))" "nil"
   redefinition)
  ("a default is shared" "metaclass"
-  "(copy-seq (field-default field))" "(field-default field)"
+  "((typep default 'vector) (copy-seq default))" "((typep default 'vector) default)"
   defaults-are-not-shared)
  ("an ordinary slot reads as a field" "metaclass"
-  "((null field) (call-next-method))" "((null field) nil)"
+  "(if (null field)
+        (call-next-method)" "(if (null field)
+        nil"
   unbound-ordinary-slots)
  ("a string runs over the end of its line" "tokenizer"
   "(or (member char '(nil #\\Newline))" "(or (null char)"
@@ -271,4 +273,151 @@
   schemas-are-judged-as-protoc-does)
  ("allow_alias needs no alias" "checks"
   "(when (and set-p (not found))" "(when nil"
-  schemas-are-judged-as-protoc-does))
+  schemas-are-judged-as-protoc-does)
+ ("an alias takes the later keyword" "enums"
+  "(unless (gethash number keywords)
+               (setf" "(progn
+               (setf"
+  enums-are-defined)
+ ("a closed enum keeps numbers it doesn't have" "enums"
+  "(if (enum-closed-p enum) nil number)" "number"
+  unknown-enum-numbers)
+ ("a closed enum's unknown numbers are written" "enums"
+  "(or (not (enum-closed-p enum)) (gethash value (enum-keywords enum)))" "t"
+  enum-values-are-written)
+ ("an enum is replaced, not changed" "enums"
+  "(or (find-enum name) (make-enum :name name))" "(make-enum :name name)"
+  enums-are-redefined)
+ ("two fields may share a number" "metaclass"
+  "(assoc (getf options :number) numbers)" "nil"
+  shared-numbers-are-refused)
+ ("an inherited field may share a number" "metaclass"
+  "                (when other
+                  (error" "                (when nil
+                  (error"
+  shared-numbers-are-refused)
+ ("a field may have an initform" "metaclass"
+  "((getf options :initfunction)" "(nil"
+  wrong-options-are-refused)
+ ("a map's keys may be floats" "metaclass"
+  "'(:float :double :bytes)" "'(:bytes)"
+  wrong-options-are-refused)
+ ("an unset repeated field is a new vector each time" "metaclass"
+  "(:repeated (setf (slot-value message slot-name) (make-values)))" "(:repeated (make-values))"
+  repeated-fields-grow)
+ ("a zero with implicit presence is written" "fields"
+  "((field-implicit-p field) (not (default-value-p field value)))" "((field-implicit-p field) t)"
+  explicit-zero-is-written)
+ ("a negative zero is left out" "fields"
+  "(eql 0 (double-bits value))" "t"
+  explicit-zero-is-written)
+ ("a wrong value in a repeated field is dropped" "fields"
+  "(not (and (typep value 'sequence) (zerop (length value))))" "(and (typep value 'sequence) (plusp (length value)))"
+  wrong-values-are-refused)
+ ("unknown fields can be set to anything" "fields"
+  "(loop until (reader-done-p reader)
+            do (multiple-value-call #'skip-value reader (read-tag reader)))" "nil"
+  unknown-fields-can-be-set)
+ ("an unknown field loses its tag" "decoder"
+  "(:keep (append-unknown message (reader-octets reader) start (reader-position reader)))"
+  "(:keep (append-unknown message (reader-octets reader) (1+ start) (reader-position reader)))"
+  unknown-fields-are-kept)
+ ("earlier unknown fields are lost when messages merge" "decoder"
+  "(or buffer #())" "#()"
+  unknown-fields-merge)
+ ("an unknown field is reported after it" "decoder"
+  "(:error (setf (reader-position reader) start)" "(:error nil"
+  unknown-fields-as-the-caller-says)
+ ("strict UTF-8 is ignored" "decoder"
+  "(or verify-p (decoder-strict-utf-8-p decoder))" "verify-p"
+  strings-that-are-not-utf-8)
+ ("a field's own check of UTF-8 is ignored" "decoder"
+  "(or verify-p (decoder-strict-utf-8-p decoder))" "(decoder-strict-utf-8-p decoder)"
+  strings-that-are-not-utf-8)
+ ("32-bit numbers aren't cut" "decoder"
+  "(:uint32 (varint-32))" "(:uint32 (read-varint reader))"
+  numbers-are-cut-to-their-type)
+ ("a group doesn't count as nesting" "decoder"
+  "((field-delimited-p field)
+           (descend reader)" "((field-delimited-p field)
+           (incf (reader-depth-left reader) 0)"
+  decoding-has-limits)
+ ("a group ends with any number" "decoder"
+  "(when (eql number group)" "(when group"
+  groups-have-ends)
+ ("a group may be cut short" "decoder"
+  "(if group
+            (fail reader 'truncated-input)
+            (return))" "(return)"
+  groups-have-ends)
+ ("packed numbers are unknown to an unpacked field" "decoder"
+  "((and (= wire-type +length-delimited+) (packable-field-p field))" "((and (field-packed-p field) (= wire-type +length-delimited+) (packable-field-p field))"
+  both-forms-are-read)
+ ("packed values run past their length" "decoder"
+  "(setf (reader-end reader) (+ (reader-position reader) length))
+    (loop" "(setf (reader-end reader) (min end (+ (reader-position reader) length 1)))
+    (loop"
+  both-forms-are-read)
+ ("the first member of a oneof stays set" "decoder"
+  "(when (field-oneof field)
+                   (clear-oneof-siblings message name))" "nil"
+  oneof-on-the-wire)
+ ("messages replace instead of merging" "decoder"
+  "(if old
+        (read-submessage" "(if nil
+        (read-submessage"
+  last-value-wins)
+ ("an entry with a bad key is dropped" "decoder"
+  "(and known-p (not (typep key 'octets)))" "known-p"
+  entries-that-do-not-fit)
+ ("required fields inside a map aren't checked" "decoder"
+  "(:map (loop for element being the hash-values of value
+                      do (funcall function element)))" "(:map nil)"
+  required-fields)
+ ("integers aren't checked" "encoder"
+  "(unless (typep value (if signed-p `(signed-byte ,bits) `(unsigned-byte ,bits)))" "(unless (integerp value)"
+  wrong-values-are-refused)
+ ("any value is a boolean" "encoder"
+  "(unless (member value '(t nil))" "(unless t"
+  wrong-values-are-refused)
+ ("a message of another class is written" "encoder"
+  "(unless (typep value (field-referent field))" "(unless (typep value 'message)"
+  wrong-values-are-refused)
+ ("repeated values are written backwards" "encoder"
+  "(aref vector index)" "(aref vector (- (length vector) index 1))"
+  known-encodings)
+ ("entries keep the order of the table" "encoder"
+  "(lambda (first second) (key-before-p second first))" "(constantly nil)"
+  keys-are-sorted)
+ ("keys are sorted downwards" "encoder"
+  "(lambda (first second) (key-before-p second first))" "(lambda (first second) (key-before-p first second))"
+  keys-are-sorted)
+ ("two members of a oneof are written" "encoder"
+  "(when (member oneof oneofs)" "(when nil"
+  two-members-are-refused)
+ ("a missing required field is written as nothing" "encoder"
+  "(and check-p (eq (field-label field) :required))" "nil"
+  required-fields)
+ ("a group nests without a limit" "encoder"
+  "(call-nested writer (lambda (writer) (write-message writer value check-p)))" "(write-message writer value check-p)"
+  encoding-has-limits)
+ ("acronyms are split" "names"
+  "(and (< (1+ index) (length word)) (lower-case-p (char word (1+ index))))" "t"
+  names-become-lisp-names)
+ ("a Lisp package is taken over" "names"
+  "(or given (member lisp-name *schema-packages* :test #'string=))" "t"
+  packages-are-chosen)
+ ("a symbol of Common Lisp is redefined" "names"
+  "(when (eq (symbol-package symbol) (find-package '#:common-lisp))" "(when nil"
+  common-lisp-is-left-alone)
+ ("two names become one quietly" "names"
+  "          do (when other
+" "          do (when nil
+"
+  clashing-names-are-refused)
+ ("proto2's text is verified" "classes"
+  "(not (eq (feature field :utf8-validation) :verify))" "nil"
+  options-follow-the-schema)
+ ("what is imported for options is loaded" "classes"
+  "(unless (eq (import-kind import) :option)" "(unless nil"
+  imports-are-loaded))

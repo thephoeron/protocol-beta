@@ -6,6 +6,28 @@ All notable changes to PROTOCOL-BETA are listed here. The format follows
 API may still change with a minor version. The 0.0.x versions are the
 milestones on the way to 0.1.0.
 
+## [0.0.3] - 2026-12-26
+
+### Added
+
+- `load-schema`, which makes classes and enums from a `.proto` file while a
+  program runs, with documentation from its comments.
+- `encode-message` and `decode-message`, with limits on size and nesting and
+  options that make unknown fields, text that isn't UTF-8 and missing required
+  fields errors.
+- `field-set-p`, `clear-field`, `oneof-case` and `unknown-fields`.
+- `ensure-enum`, `enum-values`, `enum-number` and `enum-keyword`.
+- Slot options for presence, packing, groups, maps and UTF-8.
+- The conditions `unknown-field` and `missing-field`.
+- Biscuit's 41 sample tokens as tests: each comes back octet for octet.
+- `t/tools/compare-messages-with-protoc.lisp`, which compares the octets of
+  random messages with `protoc`'s.
+
+### Changed
+
+- A slot whose options don't describe a valid field is refused when its class is
+  defined.
+
 ## [0.0.2] - 2026-12-26
 
 ### Added

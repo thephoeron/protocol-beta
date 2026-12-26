@@ -109,12 +109,12 @@ decoder does with one that isn't UTF-8, unless VERIFY-P."
             (t (write-all #'write-tagged))))))
 
 (defun key-before-p (first second)
-  "True if FIRST comes before SECOND among the keys of a map: numbers by size,
+  "True if FIRST comes before SECOND, another of the keys of a map: numbers by size,
 strings by the numbers of their characters, and false before true."
   (cond ((and (realp first) (realp second)) (< first second))
         ((and (stringp first) (stringp second))
          (octets-before-p (string-octets first) (string-octets second)))
-        (t (and (null first) (not (null second))))))
+        (t (null first))))
 
 (defun string-octets (string)
   "STRING as UTF-8."

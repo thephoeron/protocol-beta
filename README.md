@@ -42,16 +42,16 @@ The test suite runs on each of these in GitHub Actions, on Linux:
 
 | Implementation | Version | Result |
 |---|---|---|
-| SBCL | 2.6.11 (sbcl.org binary release) | passes: 82 tests |
-| Clozure CL | 1.14 (binary release) | passes: 82 tests |
-| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: 82 tests |
-| ABCL | 1.10.0 (abcl.org binary release, on Java 25) | passes: 82 tests |
-| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: 82 tests |
-| CLISP | 2.49.93+ (Ubuntu's package) | passes: 82 tests |
-| CMUCL | 21f (common-lisp.net binary release) | passes: 82 tests |
+| SBCL | 2.6.11 (sbcl.org binary release) | passes: 140 tests |
+| Clozure CL | 1.14 (binary release) | passes: 140 tests |
+| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: 140 tests |
+| ABCL | 1.10.0 (abcl.org binary release, on Java 25) | passes: 140 tests |
+| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: 140 tests |
+| CLISP | 2.49.93+ (Ubuntu's package) | passes: 140 tests |
+| CMUCL | 21f (common-lisp.net binary release) | passes: 140 tests |
 | LispWorks | 8.1.2 (64-bit, on Windows, run by hand) | 51 of 52 tests of version 0.0.1 passed; the fix for the last one hasn't been run there yet |
 
-Results are for version 0.0.2, except LispWorks, which ran 0.0.1. The test that failed on LispWorks asks for a
+Results are for version 0.0.3, except LispWorks, which ran 0.0.1. The test that failed on LispWorks asks for a
 float of a number far out of range, where LispWorks returns an infinity instead
 of signalling; no message can take that path there. Only SBCL's result decides whether a CI run
 passes; each of the others shows its own. GCL is not tested, because Quicklisp
@@ -73,3 +73,7 @@ MIT. See [LICENSE](LICENSE).
 The files in `proto/` and `t/data/google/` are Google's, and those in
 `t/data/descriptors/` were made from them by `protoc`. They are under Google's
 BSD licence, in [proto/LICENSE](proto/LICENSE).
+
+The schema and sample tokens in `t/data/biscuit/` are the Biscuit project's, at
+commit `b0f8521`, under the Apache License 2.0 in
+[t/data/biscuit/LICENSE](t/data/biscuit/LICENSE).

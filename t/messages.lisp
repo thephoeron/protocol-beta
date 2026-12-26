@@ -394,6 +394,8 @@ values, and the same unknown fields."
   (expect-equal '(2 2 7 nil)
                 (list (protocol-beta:enum-number 'shade :black) (protocol-beta:enum-number 'shade :dark)
                       (protocol-beta:enum-number 'shade 7) (protocol-beta:enum-number 'shade :huge)))
+  (protocol-beta:ensure-enum 'aliased '((:first 1) (:second 1)))
+  (expect-equal :first (protocol-beta:enum-keyword 'aliased 1))
   (expect-equal '(:dark nil)
                 (list (protocol-beta:enum-keyword 'shade 2) (protocol-beta:enum-keyword 'shade 7)))
   (expect-equal '(t t nil) (mapcar (lambda (value) (and (typep value 'shade) t)) '(:dark 7 :huge)))
@@ -545,8 +547,9 @@ values, and the same unknown fields."
                                        :loosely (table (string (code-char #xFF5E)) "4" "b" "3" "ab" "2" "a" "1"
                                                        (protocol-beta::decode-utf-8 (octets #xF0 #x90 #x80 #x80) 0 4)
                                                        "5")))))
-  (expect-equal (coerce (hex "1a 04 08 00 10 01 1a 04 08 01 10 02") 'list)
-                (encoded (make-instance 'maps :by-flag (table t :dark nil :light)))))
+  (dolist (table (list (table t :dark nil :light) (table nil :light t :dark)))
+    (expect-equal (coerce (hex "1a 04 08 00 10 01 1a 04 08 01 10 02") 'list)
+                  (encoded (make-instance 'maps :by-flag table)))))
 
 ;;; Groups
 
@@ -641,6 +644,7 @@ values, and the same unknown fields."
   (dolist (message (list (make-instance 'many :numbers 5) (make-instance 'many :numbers '(1 nil))))
     (expect-equal '(numbers) (encoding-problem message)))
   (expect-equal '(texts) (encoding-problem (make-instance 'many :texts "abc")))
+  (expect-equal '(raw) (encoding-problem (make-instance 'implicit :raw 5)))
   (expect-equal '(by-number) (encoding-problem (make-instance 'maps :by-number '((1 "a")))))
   (dolist (table (list (table 1 2) (table "a" "b") (table 2147483648 "a")))
     (expect-equal '(by-number) (encoding-problem (make-instance 'maps :by-number table)))))

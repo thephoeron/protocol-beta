@@ -217,10 +217,6 @@ Signals INVALID-FIELD-DEFINITION if the type isn't defined."
                         :reason (format nil "~S is not the name of a message class or an enum"
                                         type)))))))
 
-(defun singular-field-p (field)
-  "True if FIELD holds one value, not a vector or a map."
-  (not (member (field-label field) '(:repeated :map))))
-
 (defun compute-layout (class)
   "The LAYOUT of the message class CLASS, inherited fields included."
   (c2mop:ensure-finalized class)
@@ -252,10 +248,6 @@ Signals INVALID-FIELD-DEFINITION if the type isn't defined."
 (defun find-field (class name)
   "The FIELD of the message class CLASS in slot NAME, or NIL."
   (values (gethash name (layout-by-name (class-layout class)))))
-
-(defun find-field-numbered (class number)
-  "The FIELD of the message class CLASS with the field NUMBER, or NIL."
-  (values (gethash number (layout-by-number (class-layout class)))))
 
 (defun forget-layout (class)
   "Forget the computed LAYOUT of CLASS and of every class below it."
