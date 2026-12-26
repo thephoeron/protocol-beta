@@ -1,0 +1,124 @@
+;;;; src/conditions.lisp
+
+;;;; Copyright (c) 2026 the protocol-beta authors: Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer
+;;;; Released under the MIT License. See protocol-beta/LICENSE for more information.
+
+(in-package #:protocol-beta)
+
+;;; Every condition the library signals on purpose inherits from
+;;; PROTOCOL-BETA-ERROR.  Decoding conditions carry the position of the octet
+;;; where the trouble was found and the path of fields that led to it.
+
+(define-condition protocol-beta-error (error)
+  ()
+  (:documentation "The superclass of every error PROTOCOL-BETA signals."))
+
+;;; Decoding
+
+(defun write-path (path stream)
+  "Write PATH, a list of field names, to STREAM as \" in field a.b\"."
+  (when path
+    (format stream " in field ~(~{~A~^.~}~)" path)))
+
+(define-condition decode-error (protocol-beta-error)
+  ((position :initarg :position :reader decode-error-position
+             :documentation "The index of the octet where the trouble was found.")
+   (path :initarg :path :initform '() :reader decode-error-path
+         :documentation "The names of the fields being read, outermost first."))
+  (:documentation "Octets that are not a valid encoding of the message asked for.")
+  (:report report-decode-error))
+
+(defgeneric describe-decode-error (condition stream)
+  (:documentation "Write what is wrong with the input to STREAM, without its position."))
+
+(defmethod describe-decode-error ((condition decode-error) stream)
+  "Say only that the input is invalid."
+  (write-string "Invalid input" stream))
+
+(defun report-decode-error (condition stream)
+  "Write to STREAM what is wrong, where, and in which field."
+  (describe-decode-error condition stream)
+  (format stream " at octet ~D" (decode-error-position condition))
+  (write-path (decode-error-path condition) stream)
+  (write-char #\. stream))
+
+(define-condition truncated-input (decode-error)
+  ()
+  (:documentation "The input, or the message it is part of, ends inside a value."))
+
+(defmethod describe-decode-error ((condition truncated-input) stream)
+  "Say that the input ends too early."
+  (write-string "The input ends inside a value" stream))
+
+(define-condition invalid-varint (decode-error)
+  ()
+  (:documentation "A variable-length integer of more than 64 bits or ten octets."))
+
+(defmethod describe-decode-error ((condition invalid-varint) stream)
+  "Say that a varint is too long."
+  (write-string "A variable-length integer has more than 64 bits" stream))
+
+(define-condition invalid-tag (decode-error)
+  ()
+  (:documentation "A field tag with field number 0, a number too large, an unknown wire type,
+or a group end that matches no group start."))
+
+(defmethod describe-decode-error ((condition invalid-tag) stream)
+  "Say that a tag is invalid."
+  (write-string "Invalid field tag" stream))
+
+(define-condition invalid-utf-8 (decode-error)
+  ()
+  (:documentation "A string field whose octets are not valid UTF-8."))
+
+(defmethod describe-decode-error ((condition invalid-utf-8) stream)
+  "Say that a string isn't UTF-8."
+  (write-string "A string is not valid UTF-8" stream))
+
+(define-condition limit-exceeded (decode-error)
+  ((kind :initarg :kind :reader limit-exceeded-kind
+         :documentation "Which limit: :SIZE or :DEPTH.")
+   (limit :initarg :limit :reader limit-exceeded-limit
+          :documentation "The limit that was in force."))
+  (:documentation "The input is larger or more deeply nested than the caller allows."))
+
+(defmethod describe-decode-error ((condition limit-exceeded) stream)
+  "Name the limit that was exceeded."
+  (format stream "The input exceeds the ~(~A~) limit of ~D"
+          (limit-exceeded-kind condition) (limit-exceeded-limit condition)))
+
+;;; Encoding
+
+(define-condition encode-error (protocol-beta-error)
+  ((value :initarg :value :initform nil :reader encode-error-value
+          :documentation "The value that can't be encoded.")
+   (path :initarg :path :initform '() :reader encode-error-path
+         :documentation "The names of the fields being written, outermost first.")
+   (reason :initarg :reason :initform "the value can't be encoded"
+           :reader encode-error-reason
+           :documentation "What is wrong, as a phrase."))
+  (:documentation "A message that has no valid encoding.")
+  (:report (lambda (condition stream)
+             (let ((*print-length* 8)
+                   (*print-level* 2)
+                   (*print-circle* nil))
+               (format stream "Can't encode ~S" (encode-error-value condition)))
+             (write-path (encode-error-path condition) stream)
+             (format stream ": ~A." (encode-error-reason condition)))))
+
+;;; Definitions
+
+(define-condition invalid-field-definition (protocol-beta-error)
+  ((class-name :initarg :class-name :reader invalid-field-definition-class-name
+               :documentation "The name of the message class.")
+   (slot-name :initarg :slot-name :initform nil
+              :reader invalid-field-definition-slot-name
+              :documentation "The name of the slot, or NIL if the class is at fault.")
+   (reason :initarg :reason :reader invalid-field-definition-reason
+           :documentation "What is wrong, as a phrase."))
+  (:documentation "A message class whose slots don't describe valid fields.")
+  (:report (lambda (condition stream)
+             (format stream "Message class ~S~@[, slot ~S~]: ~A."
+                     (invalid-field-definition-class-name condition)
+                     (invalid-field-definition-slot-name condition)
+                     (invalid-field-definition-reason condition)))))
