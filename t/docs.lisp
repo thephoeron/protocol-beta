@@ -101,6 +101,21 @@ shown, with that value and what it gave."
         (push (symbol-name symbol) missing)))
     (expect-equal '() (sort missing #'string<))))
 
+(deftest conditions-are-in-the-tree
+    (:suite docs :claim "The tree at the top of docs/conditions.md has every condition type")
+  (let ((names (loop for line in (page-lines (find "conditions" (pages)
+                                                   :key #'pathname-name :test #'equal))
+                     for start = (search (map 'string #'code-char '(#x2500 #x2500 #x20)) line)
+                     when start
+                       collect (string-upcase (subseq line (+ start 3)))))
+        (types '()))
+    (do-external-symbols (symbol '#:protocol-beta)
+      (when (and (find-class symbol nil)
+                 (not (eq symbol 'protocol-beta:protocol-beta-error))
+                 (subtypep symbol 'protocol-beta:protocol-beta-error))
+        (push (symbol-name symbol) types)))
+    (expect-equal (sort types #'string<) (sort names #'string<))))
+
 (deftest docs-examples-hold
     (:suite docs :claim "Every example in the documentation gives the value it shows")
   (dolist (page (pages))
