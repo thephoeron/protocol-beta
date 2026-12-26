@@ -88,10 +88,12 @@ its value."
           (t
            (destructuring-bind (package class) (cddr type)
              (handler-case (write-payload request (read-payload request (find-name class package)))
+               ;; Only the kind of error, because the rest can differ from one
+               ;; Lisp to another.
                (protocol-beta:decode-error (condition)
-                 (values "PARSE-ERROR" (princ-to-string condition)))
+                 (values "PARSE-ERROR" (symbol-name (type-of condition))))
                (protocol-beta:encode-error (condition)
-                 (values "SERIALIZE-ERROR" (princ-to-string condition)))))))))
+                 (values "SERIALIZE-ERROR" (symbol-name (type-of condition))))))))))
 
 (defun answer-request (octets)
   "The answer, as octets, to the ConformanceRequest that OCTETS encode."

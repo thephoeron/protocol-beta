@@ -13,7 +13,7 @@ says of cl-protobufs was read in its repository at commit `31a37a1`, of
 
 - **Speed decides.** It compiles code for each message, much of it for SBCL in
   particular. PROTOCOL-BETA goes through a table of a message's fields instead.
-- **You need JSON or the text format now.** Here they come with version 0.2.0.
+- **You need the text format now.** Here it comes with version 0.2.0.
 - **You use gRPC.** [qitab/grpc][] is built on cl-protobufs. Here services are
   read, and nothing is made of them.
 - **`protoc` and a C++ compiler are no trouble.** Its schema compiler is a plug-in
@@ -42,7 +42,8 @@ says of cl-protobufs was read in its repository at commit `31a37a1`, of
 | Syntaxes | proto2, proto3, Editions 2023 and 2024 | proto2, proto3 and Editions; its plug-in declares support up to 2026 |
 | Tested on | seven Lisps in CI, and LispWorks by hand | SBCL, CCL, ABCL and ECL in CI |
 | Google's conformance suite | [every binary test up to Edition 2024](tests.md#googles-conformance-suite) | no result in its repository |
-| JSON, text format | version 0.2.0 | yes |
+| JSON | yes, and every JSON test of the same suite passes | yes |
+| Text format | version 0.2.0 | yes |
 | Messages | instances of `message-class` | structures |
 | Unknown enum values | integers | keywords such as `:%undefined-5` |
 | Where to get it | GitHub | GitHub or Ultralisp; Quicklisp has only its ASDF helper |

@@ -210,9 +210,10 @@ reads it."
     (and (equal path (snake-path camel)) camel)))
 
 (defun snake-path (path)
-  "PATH, whose names are in lowerCamelCase, with underscores, or NIL if it has another
-character than ASCII letters, digits and dots."
-  (and (every (lambda (char)
+  "PATH, whose names are in lowerCamelCase, with underscores, or NIL if it is empty or
+has another character than ASCII letters, digits and dots."
+  (and (string/= path "")
+       (every (lambda (char)
                 (or (char<= #\a char #\z) (char<= #\A char #\Z) (ascii-digit-p char) (char= char #\.)))
               path)
        (with-output-to-string (out)

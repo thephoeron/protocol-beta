@@ -376,7 +376,8 @@
                       do (funcall function element)))" "(:map nil)"
   required-fields)
  ("integers aren't checked" "encoder"
-  "((:int32 :sint32 :sfixed32) (typep value (quote (signed-byte 32))))" "x"
+  "((:int32 :sint32 :sfixed32) (typep value '(signed-byte 32)))"
+  "((:int32 :sint32 :sfixed32) (integerp value))"
   wrong-values-are-refused)
  ("any value is a boolean" "encoder"
   "(unless (member value '(t nil))" "(unless t"
@@ -661,4 +662,195 @@
  ("UNPACK-ANY ignores its options" "well-known"
   "(apply #'decode-message (any-class any) (numbered-value any 2) options)"
   "(progn options (decode-message (any-class any) (numbered-value any 2)))"
-  any-holds-a-message))
+  any-holds-a-message)
+ ("a trailing comma is allowed" "json-reader"
+  "(funcall function)
+      (skip-blanks reader)
+      (when (take-char-p reader close)"
+  "(unless (next-char-p reader close) (funcall function))
+      (skip-blanks reader)
+      (when (take-char-p reader close)"
+  json-is-strict)
+ ("a value may have more after it" "json-reader"
+  "(when (skip-blanks reader)
+    (fail-text" "(when nil
+    (fail-text"
+  json-is-strict)
+ ("a control character is allowed in a string" "json-reader"
+  "(< (char-code char) 32)" "nil"
+  json-is-strict)
+ ("a number may start with a zero" "json-reader"
+  "(and (char= (char text whole) #\\0) (> whole-end (1+ whole)))" "nil"
+  json-is-strict)
+ ("a number may end in its point" "json-reader"
+  "(and (/= fraction whole-end) (= fraction fraction-end))" "nil"
+  json-is-strict)
+ ("a number may be of any length" "json-reader"
+  "(> (- (or exponent-end fraction-end) whole) +max-number-length+)" "nil"
+  json-is-strict)
+ ("an exponent may be of any size" "json-reader"
+  "(max -1000000
+                                         (min 1000000 (parse-integer text :start exponent :end exponent-end)))"
+  "(signum (parse-integer text :start exponent :end exponent-end))"
+  json-has-limits)
+ ("arrays nest without a limit" "json-reader"
+  "(descend reader)" "nil"
+  json-has-limits)
+ ("half of a surrogate pair is taken" "json-reader"
+  "(<= #xDC00 low #xDFFF)" "t"
+  json-is-strict)
+ ("a surrogate pair stays two characters" "json-reader"
+  "(+ #x10000 (ash (- code #xD800) 10) (- low #xDC00))" "code"
+  json-values-are-read)
+ ("the text's size isn't limited" "text-reader"
+  "(and max-size (> (length text) max-size))" "nil"
+  json-has-limits)
+ ("lines are counted from 0" "text-reader"
+  "(1+ (count #\\Newline text :end position))" "(count #\\Newline text :end position)"
+  json-is-strict)
+ ("columns are counted from the start of the text" "text-reader"
+  "(- position (or line-end -1))" "(1+ position)"
+  json-is-strict)
+ ("a field may come twice" "text-reader"
+  "(when (gethash key seen)" "(when nil"
+  json-fields)
+ ("two members of a oneof may come" "text-reader"
+  "(or (field-oneof field) field)" "field"
+  json-fields)
+ ("an integer may be out of range" "text-reader"
+  "(if (integer-fits-p value type) value (refuse))" "value"
+  json-numbers)
+ ("a fraction is rounded to an integer" "text-reader"
+  "(unless (integerp value)
+                    (fail-text reader \"The type ~(~A~) needs an integer\" type))"
+  "(setf value (round value))"
+  json-numbers)
+ ("a number too large for a float is infinite" "decode-json"
+  "(if (and (eq value :infinity) (not special-p)) (expt 10 400) value)" "value"
+  json-has-limits)
+ ("null is an element" "decode-json"
+  "(defun read-json-value (reader field)
+  \"Read one value of FIELD.\"
+  (skip-blanks reader)"
+  "(defun read-json-value (reader field)
+  \"Read one value of FIELD.\"
+  (when (read-json-null-p reader) (return-from read-json-value :unknown))"
+  json-null)
+ ("null counts as a value" "decode-json"
+  "(eq (well-known-kind (field-referent field)) :value)" "t"
+  json-null)
+ ("null isn't a value of a Value" "decode-json"
+  "(eq (well-known-kind (field-referent field)) :value)" "nil"
+  json-null)
+ ("a key of a map may come twice" "decode-json"
+  "(when (nth-value 1 (gethash key table))" "(when nil"
+  json-values-are-read json-lists-and-maps)
+ ("a field is found by the name of an extension" "decode-json"
+  "(and field (field-extension-p field) field)" "field"
+  json-fields)
+ ("an unknown field is skipped quietly" "decode-json"
+  "((eq (reader-unknown-fields reader) :discard)
+           (skip-json-value reader))" "(t (skip-json-value reader))"
+  json-fields)
+ ("an unknown name of an enum is skipped quietly" "decode-json"
+  "((eq (reader-unknown-fields reader) :discard) :unknown)" "(t :unknown)"
+  json-enums)
+ ("an unknown name of an enum stays in a list" "decode-json"
+  "(unless (eq value :unknown)
+                           (vector-push-extend value values))" "(vector-push-extend value values)"
+  json-enums)
+ ("an enum's value in quotes has to be a name" "decode-json"
+  "(eql (length name) (nth-value 1 (parse-json-number name 0 (length name))))" "nil"
+  json-enums)
+ ("the time isn't checked" "decode-json"
+  "(funcall check string seconds nanoseconds)" "nil"
+  json-times-are-checked)
+ ("an Any's type has to come first" "decode-json"
+  "(t (skip-json-value reader))))))" "(t (ascend reader) (return-from search))))))"
+  json-any)
+ ("an Any may have two values" "decode-json"
+  "(and (string= name \"value\") (null message))" "(string= name \"value\")"
+  json-any)
+ ("an Any may have two types" "decode-json"
+  "(when type-p" "(when nil"
+  json-any)
+ ("a missing required field is fine in JSON" "decode-json"
+  "(when check-required" "(when nil"
+  json-refuses-wrong-values)
+ ("a date's day isn't checked" "json-forms"
+  "(<= 1 day (month-days year month))" "(<= 1 day 31)"
+  json-times-are-checked)
+ ("every fourth year is a leap year" "json-forms"
+  "(or (plusp (mod year 100)) (zerop (mod year 400)))" "t"
+  json-times-are-checked)
+ ("a time zone counts the wrong way" "json-forms"
+  "(char= sign #\\+) 60 -60)" "(char= sign #\\-) 60 -60)"
+  json-times-are-checked)
+ ("a time zone may be a day ahead" "json-forms"
+  "(< hours 24)" "t"
+  json-times-are-checked)
+ ("a leap second is taken" "json-forms"
+  "(< second 60)" "(<= second 60)"
+  json-times-are-checked)
+ ("nanoseconds may have ten digits" "json-forms"
+  "(<= 1 count 9)" "(<= 1 count 10)"
+  json-times-are-checked)
+ ("a fraction of a second has as many digits as it needs" "json-forms"
+  "((zerop (mod nanoseconds 1000)) (values 6 1000))" "((zerop (mod nanoseconds 1000)) (values 5 10000))"
+  json-durations)
+ ("a short negative duration loses its sign" "json-forms"
+  "(or (minusp seconds) (minusp nanoseconds))" "(minusp seconds)"
+  json-durations)
+ ("a digit too many is taken in base 64" "json-forms"
+  "(unless (= (mod end 4) 1)" "(unless nil"
+  base-64-is-checked)
+ ("base 64 has only its first set of digits" "json-forms"
+  "(aref weights (char-code #\\-)) 62" "(aref weights (char-code #\\*)) 62"
+  base-64-round-trips)
+ ("a path that wouldn't come back is written" "json-forms"
+  "(and (equal path (snake-path camel)) camel)" "camel"
+  json-field-masks)
+ ("a path may be empty" "json-forms"
+  "(string/= path \"\")" "t"
+  json-field-masks)
+ ("a tie between two floats isn't read as the even one" "digits"
+  "(even-p (evenp bits))" "(even-p (oddp bits))"
+  floats-have-the-fewest-digits)
+ ("a power of two has neighbours as far on both sides" "digits"
+  "(and (zerop fraction) (> exponent 1))" "nil"
+  floats-have-the-fewest-digits)
+ ("the last digit isn't rounded" "digits"
+  "(or (not high-p) (< (* 2 rest) s))" "t"
+  floats-have-the-fewest-digits)
+ ("a large number is written with its zeros" "digits"
+  "(<= count power 21)" "(<= count power 22)"
+  floats-have-the-fewest-digits)
+ ("a small number is written with its zeros" "digits"
+  "(< -6 power 1)" "(< -7 power 1)"
+  floats-have-the-fewest-digits)
+ ("a control character is written as it is" "encode-json"
+  "(or (< code 32) (= code 127))" "(= code 127)"
+  json-strings-are-escaped)
+ ("a surrogate alone is written" "encode-json"
+  "(unless (whole-surrogates-p string)" "(unless t"
+  json-refuses-wrong-values)
+ ("an integer of 64 bits has no quotes" "encode-json"
+  "(member type '(:int64 :uint64 :sint64 :fixed64 :sfixed64))" "(member type '(:uint64 :sint64 :fixed64 :sfixed64 :int32))"
+  json-fields)
+ ("a number that an enum names is written as a number" "encode-json"
+  "(if (keywordp value) value (gethash number (enum-keywords enum)))" "(and (keywordp value) value)"
+  json-enums)
+ ("an infinite Value is written" "encode-json"
+  "(not (eq (classify-bits *double-format* (real-bits writer value :double)) :finite))" "nil"
+  json-refuses-wrong-values)
+ ("every field is written with its default" "encode-json"
+  "(and (field-implicit-p field) (not (eq (resolve-field field) :message)))" "(not (eq (resolve-field field) :message))"
+  json-defaults)
+ ("JSON nests without a limit" "encode-json"
+  "(call-nested writer (lambda (writer)
+                          (declare (ignore writer))"
+  "(funcall (lambda ()"
+  json-refuses-wrong-values)
+ ("an Any inside an Any loses its form" "encode-json"
+  "(cond ((json-kind (class-of packed))" "(cond (nil"
+  json-any))

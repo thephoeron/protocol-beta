@@ -27,12 +27,19 @@ pair."
     (fail-writing writer string "a string holds half of a surrogate pair"))
   (let ((stream (writer-stream writer)))
     (write-char #\" stream)
-    (loop for char across string
+    (loop for index from 0 below (length string)
+          for char = (char string index)
           for code = (char-code char)
-          do (cond ((or (char= char #\") (char= char #\\))
+          do (cond ((<= #xD800 code #xDBFF)
+                    ;; Where one character can stand for the pair, it does.
+                    (incf index)
+                    (write-code (+ #x10000 (ash (- code #xD800) 10)
+                                   (- (char-code (char string index)) #xDC00))
+                                stream))
+                   ((or (char= char #\") (char= char #\\))
                     (write-char #\\ stream)
                     (write-char char stream))
-                   ((or (< code 32) (= code 127)) (format stream "\\u~4,'0x" code))
+                   ((or (< code 32) (= code 127)) (format stream "\\u~(~4,'0x~)" code))
                    (t (write-char char stream))))
     (write-char #\" stream)))
 

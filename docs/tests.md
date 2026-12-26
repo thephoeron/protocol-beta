@@ -37,11 +37,11 @@ with the recommended tests enforced as well as the required ones:
 | Tests | Passed | Skipped | Failed |
 |---|---|---|---|
 | Binary input and output | 2864 | 2 | 0 |
-| With JSON on either side | 0 | 2924 | 0 |
+| With JSON on either side | 2922 | 2 | 0 |
 | With the text format on either side | 0 | 909 | 0 |
 
-JSON and the text format come with version 0.2.0. The two skipped binary tests
-are of a message in Google's unstable edition, which isn't for use.
+The text format comes with version 0.2.0. The four skipped tests are of a message in
+Google's unstable edition, which isn't for use.
 `t/data/conformance/failures.txt` is the list of known failures, and it is empty.
 
 The answers that the runner accepted are saved with their requests in
@@ -63,6 +63,8 @@ Every branch is taken on SBCL but these:
   file that shrinks while it is read.
 - `find-in-directory` with a name that its Lisp takes for a wild pathname, such as
   `*.proto`. SBCL and CMUCL take none for one; the other five take this branch.
+- `write-code` with a character that the Lisp has no code for. Only ABCL and CMUCL,
+  whose characters stop at 16 bits, take it.
 
 sb-cover also lists some lines that are not branches: the types of structure
 slots, and the lambda lists of functions whose keyword arguments have constants

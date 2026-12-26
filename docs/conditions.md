@@ -29,15 +29,27 @@ The superclass of every error the library signals.
 
 **Kind:** condition type, a subtype of `protocol-beta-error`.
 
-The octets are not a valid encoding of the message asked for. Its subtypes say
-why. Input from a stranger can cause no other error than these, so one handler
-for `decode-error` is enough.
+The octets, or the JSON, are not a valid encoding of the message asked for. Its
+subtypes say why. Input from a stranger can cause no other error than these, so
+one handler for `decode-error` is enough.
 
 ### `decode-error-position`
 
 **Kind:** reader function of `decode-error`.
 
-The index of the octet where the trouble was found.
+The index of the octet where the trouble was found, or of the character in a text.
+
+### `decode-error-line`
+
+**Kind:** reader function of `decode-error`.
+
+The line of the text where the trouble was found, from 1, or `nil` for octets.
+
+### `decode-error-column`
+
+**Kind:** reader function of `decode-error`.
+
+The column of the text where the trouble was found, from 1, or `nil` for octets.
 
 ### `decode-error-path`
 
@@ -81,6 +93,19 @@ more than five octets, or a group ends that was never started.
 **Kind:** condition type, a subtype of `decode-error`.
 
 A string field's octets are not valid UTF-8.
+
+## `invalid-text`
+
+**Kind:** condition type, a subtype of `decode-error`.
+
+[JSON](json.md) that isn't well-formed, or that doesn't fit the message asked for: a
+field that the message doesn't have, a number out of range, and so on.
+
+### `invalid-text-reason`
+
+**Kind:** reader function of `invalid-text`.
+
+What is wrong, as a sentence without its full stop.
 
 ## `unknown-field`
 

@@ -61,6 +61,15 @@
                (decf (reader-position reader)))
              (fail-text reader "Expected an escape sequence but found ~A" (char-text char))))))
 
+(defun plain-end (text start end)
+  "The index of the first character of TEXT from START to END that isn't just itself in a
+string, or END."
+  (declare (type simple-string text) (type index start end))
+  (loop for index of-type index from start below end
+        for char = (char text index)
+        until (or (char= char #\") (char= char #\\) (< (char-code char) 32))
+        finally (return index)))
+
 (defun read-json-string (reader)
   "Step over a string, and return what it stands for."
   (skip-blanks reader)
@@ -70,6 +79,8 @@
     (flet ((flush ()
              (write-string (reader-text reader) stream :start start :end (reader-position reader))))
       (loop
+        (setf (reader-position reader)
+              (plain-end (reader-text reader) (reader-position reader) (reader-end reader)))
         (let ((char (next-char reader)))
           (cond ((null char)
                  (fail-text reader "This string has no end"))
@@ -88,10 +99,9 @@
                  (take-char reader)
                  (read-json-escape reader stream)
                  (setf start (reader-position reader)))
-                ((< (char-code char) 32)
+                (t
                  (fail-text reader "A string can't hold ~A: write it as an escape sequence"
-                            (char-text char)))
-                (t (take-char reader))))))))
+                            (char-text char)))))))))
 
 ;;; Numbers
 

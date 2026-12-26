@@ -6,6 +6,17 @@ All notable changes to PROTOCOL-BETA are listed here. The format follows
 API may still change with a minor version. The 0.0.x versions are the
 milestones on the way to 0.1.0, and the 0.1.x ones those on the way to 0.2.0.
 
+## [0.1.2] - 2026-12-26
+
+A milestone on the way to 0.2.0: JSON.
+
+### Added
+
+- `encode-json` and `decode-json`, for Google's ProtoJSON format. Every JSON test of
+  Google's conformance suite that applies passes, the recommended ones too.
+- The condition `invalid-text`, and `decode-error-line` and `decode-error-column` for
+  errors in a text.
+
 ## [0.1.1] - 2026-12-26
 
 A milestone on the way to 0.2.0: Google's well-known types.
