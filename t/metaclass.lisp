@@ -133,6 +133,11 @@ slot specifications."
          :initargs (list (intern (symbol-name name) '#:keyword))
          :number number :field-type type options))
 
+(defun call (name &rest arguments)
+  "Call the function NAME, which exists only once a test has made its class.
+A compiler that sees such a name in a call warns that it is undefined."
+  (apply (fdefinition name) arguments))
+
 (deftest classes-made-at-run-time
     (:suite metaclass :claim "A class made with ENSURE-CLASS behaves as one written with DEFCLASS")
   (make-class 'made-message
@@ -142,11 +147,11 @@ slot specifications."
   (expect-equal '((1 made-a :int32 :optional) (2 made-b :int32 :optional) (3 made-count :int64 :optional))
                 (layout-summary 'made-message))
   (let ((message (make-instance 'made-message :made-a 5)))
-    (expect-equal 42 (funcall 'made-count message))
-    (expect-equal 5 (funcall 'made-a message))
-    (funcall (fdefinition '(setf made-b)) 6 message)
+    (expect-equal 42 (call 'made-count message))
+    (expect-equal 5 (call 'made-a message))
+    (call '(setf made-b) 6 message)
     (expect (not (slot-boundp message 'made-a)))
-    (expect-equal 6 (funcall 'made-b message))))
+    (expect-equal 6 (call 'made-b message))))
 
 (deftest redefinition
     (:suite metaclass :claim "Redefining a class replaces its fields, in its subclasses too")
@@ -164,7 +169,7 @@ slot specifications."
   (expect-equal '((5 changing-a :int32 :optional) (6 changing-b :string :optional)
                   (9 changing-c :bool :optional))
                 (layout-summary 'changing-below))
-  (expect-equal 2 (funcall 'changing-a (make-instance 'changing-below))))
+  (expect-equal 2 (call 'changing-a (make-instance 'changing-below))))
 
 (deftest plain-classes-stay-out
     (:suite metaclass :claim "Only message classes have fields, and a message class can inherit from an ordinary one")

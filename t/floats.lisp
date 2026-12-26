@@ -149,6 +149,12 @@
     (expect-equal 0 (rational (protocol-beta::bits-single 0))))
   (dolist (number (list 1/3 (ash 1 2000) (/ (ash 1 2000))))
     (expect-equal number (protocol-beta::float-exactly protocol-beta::*double-format* number)))
+  ;; LispWorks gives an infinity for a number out of range; no Lisp may stumble
+  ;; over one.
+  (loop for bits in '(#x7FF0000000000000 #xFFF0000000000000 #x7FF8000000000000)
+        for value = (protocol-beta::bits-double bits)
+        when (floatp value)
+          do (expect-equal nil (protocol-beta::float-equals-p value (ash 1 2000))))
   (expect-equal 1/4 (rational (protocol-beta::float-exactly protocol-beta::*double-format* 1/4))))
 
 (deftest too-large-for-the-format

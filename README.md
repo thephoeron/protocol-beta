@@ -49,9 +49,11 @@ The test suite runs on each of these in GitHub Actions, on Linux:
 | Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: 52 tests |
 | CLISP | 2.49.93+ (Ubuntu's package) | passes: 52 tests |
 | CMUCL | 21f (common-lisp.net binary release) | passes: 52 tests |
-| LispWorks | 8.1 | not run yet |
+| LispWorks | 8.1.2 (64-bit, on Windows, run by hand) | 51 of 52 tests passed; the fix for the last one hasn't been run there yet |
 
-Results are for version 0.0.1. Only SBCL's result decides whether a CI run
+Results are for version 0.0.1. The test that failed on LispWorks asks for a
+float of a number far out of range, where LispWorks returns an infinity instead
+of signalling; no message can take that path there. Only SBCL's result decides whether a CI run
 passes; each of the others shows its own. GCL is not tested, because Quicklisp
 does not support it. CI has no LispWorks; [docs/tests.md](docs/tests.md) says
 how to run the suite there.

@@ -125,13 +125,20 @@ Returns :FINITE, :INFINITY, :-INFINITY or :NAN."
         (- magnitude)
         magnitude)))
 
+(defun float-equals-p (float number)
+  "True if FLOAT is exactly NUMBER, a rational.  An infinity or a NaN never is."
+  ;; What RATIONAL does with those is up to the Lisp: most signal some error.
+  (handler-case (= (rational float) number)
+    (error () nil)))
+
 (defun float-exactly (format number)
   "NUMBER, a rational that FORMAT can represent, as a float, or NUMBER itself
 if this Lisp has no such float."
-  ;; Out of range, most Lisps signal an ARITHMETIC-ERROR, and ABCL a TYPE-ERROR.
+  ;; Out of range, most Lisps signal an ARITHMETIC-ERROR, ABCL signals a
+  ;; TYPE-ERROR and LispWorks returns an infinity.
   (let ((result (handler-case (coerce number (format-type format))
                   ((or arithmetic-error type-error) () nil))))
-    (if (and result (= (rational result) number))
+    (if (and result (float-equals-p result number))
         result
         number)))
 
